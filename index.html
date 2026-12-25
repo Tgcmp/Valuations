@@ -158,12 +158,12 @@
     .veredito.neg { color: var(--neg); }
     .rodape { margin-top: auto; }
     .metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 0; padding-top: .85rem; border-top: 1px solid var(--border); }
-    .metricas dt { font-size: .7rem; color: var(--muted); line-height: 1.25; min-height: 2.5em; }
+    .metricas { row-gap: .7rem; }
+    .metricas dt { font-size: .7rem; color: var(--muted); line-height: 1.25; }
     .metricas dd { margin: 0; font-weight: 700; font-size: .98rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
     dd.pos { color: var(--pos); }
     dd.neg { color: var(--neg); }
-    .extra { display: flex; justify-content: space-between; align-items: center; margin-top: .8rem; font-size: .8rem; color: var(--muted); }
-    .extra b { color: var(--text); }
+    .extra { display: flex; margin-top: .8rem; font-size: .8rem; }
     .abrir { margin-left: auto; font-weight: 700; color: var(--text); transition: translate .2s; }
     .card:hover .abrir { translate: 5px 0; }
     .vazio { grid-column: 1 / -1; color: var(--muted); padding: 2rem 0; text-align: center; }
@@ -203,7 +203,7 @@
     <div>
       <p class="marca"><span></span>ValorAção</p>
       <h1>Laudos de <em>Valuation</em></h1>
-      <p class="sub">Análises independentes de ações e fundos imobiliários: preço justo, cenários, riscos e fontes.</p>
+      <p class="sub">Análises independentes de ações e fundos imobiliários: preço-alvo, cenários, riscos e fontes.</p>
     </div>
     <div class="cena" aria-hidden="true">
       <div class="palco">
@@ -245,6 +245,8 @@
 
   <footer>
     Preços e indicadores são os da data-base de cada laudo, não são cotações em tempo real.<br>
+    Upside: quanto falta do preço atual até o preço-alvo. P/VP e P/L: estimativa do laudo para 2026 (ou último dado, quando não há). DY: últimos 12 meses ou último ano fechado.<br>
+    “—”: o laudo não traz o número ou ele não se aplica (empresa com prejuízo, por exemplo).<br>
     Material de estudo e apoio à decisão. Não constitui recomendação de investimento.
   </footer>
 
@@ -291,6 +293,12 @@
       return m ? parseFloat(m[0].replace(/\./g, '').replace(',', '.')) : null;
     }
 
+    const decimal = (n, casas) => n.toFixed(casas).replace('.', ',');
+    const comSinal = n => {
+      const t = decimal(Math.abs(n), 1);
+      return (t === '0,0' ? '' : n > 0 ? '+' : '−') + t + '%';
+    };
+
     function tom(v) {
       const t = v.toLowerCase();
       if (/não investir|venda|vender|evitar/.test(t)) return 'neg';
@@ -303,7 +311,8 @@
       const ticker = arquivo.replace(/^(laudo_|fii_|cobertura[ _])/i, '').replace(/\.html$/i, '').toUpperCase();
       const l = {
         arquivo, ticker, nome: ticker, setor: '', veredito: '', data: '', ordemData: '',
-        fii: !/^laudo_/i.test(arquivo), stats: {}
+        fii: !/^laudo_/i.test(arquivo),
+        rotuloPreco: 'Preço atual', preco: '', alvo: '', upside: '', pvp: '', dy: '', rotuloPL: 'P/L', pl: '', payout: ''
       };
       try {
         const res = await fetch(encodeURIComponent(arquivo));
@@ -333,13 +342,34 @@
           k: limpo(s.querySelector('.k')), v: limpo(s.querySelector('.v')), d: limpo(s.querySelector('.d'))
         }));
         const acha = re => stats.find(s => re.test(s.k));
-        l.stats = {
-          preco: acha(/^(preço atual|cotação|preço de ref)/i),
-          justo: acha(/^preço[- ](justo|alvo)/i),
-          pot:   acha(/^(upside|margem de seg|justo vs)/i),
-          dy:    acha(/^DY/i),
-          pvp:   acha(/^P\/VPA?$/i)
-        };
+        // Os mesmos campos para ações e FIIs, qualquer que seja o nome usado no laudo
+        const preco = acha(/^(preço atual|cotação|preço de ref)/i);
+        const alvo = acha(/^preço[- ](justo|alvo)/i);
+        const pot = acha(/^(upside|margem de seg|justo vs|alvo vs)/i);
+        const dy = acha(/^DY/i);
+        const pvp = acha(/^P\/VPA?$/i);
+        // Indicadores que não estão na capa vêm de <meta name="card:..."> no laudo
+        const meta = nome => doc.querySelector(`meta[name="card:${nome}"]`)?.content ?? '';
+
+        l.preco = preco?.v ?? '';
+        if (/refer/i.test(preco?.k ?? '')) l.rotuloPreco = 'Preço OPA';
+        l.alvo = alvo?.v ?? '';
+
+        // FIIs trazem "margem de segurança" (sobre o preço-alvo); o card mostra upside (sobre o preço atual)
+        let upside = pot && !/^margem/i.test(pot.k) ? numero(pot.v) : null;
+        if (upside === null && numero(l.preco) && numero(l.alvo) !== null) {
+          upside = (numero(l.alvo) / numero(l.preco) - 1) * 100;
+        }
+        if (upside !== null) l.upside = comSinal(upside);
+
+        // mantém a precisão do laudo (no máximo 2 casas) e sempre com "x"
+        const pvpTexto = pvp?.v ?? meta('pvp');
+        if (numero(pvpTexto) !== null) l.pvp = pvpTexto.replace(/\s*x$/i, '').replace(/(,\d\d)0+$/, '$1') + 'x';
+        const dyBruto = numero(dy?.v ?? meta('dy'));
+        if (dyBruto !== null) l.dy = decimal(dyBruto, 1) + '%';
+        l.payout = (dy?.d.match(/payout[^\d]*(\d+(?:,\d+)?%)/i) ?? [])[1] ?? '';
+        l.pl = meta('pl');
+        if (meta('pl-base')) l.rotuloPL = 'P/L ' + meta('pl-base');
 
         const m = [...topo, ...stats.map(s => s.d)].join(' | ').match(/(\d{2})\/(\d{2})\/(\d{4}|\d{2})\b/);
         if (m) {
@@ -351,25 +381,18 @@
       return l;
     }
 
-    function metrica(stat, colorir) {
-      if (!stat) return '';
-      const rotulo = stat.k.replace(/\s*\([^)]*\)/g, '');
-      let classe = '';
-      if (colorir) {
-        const n = numero(stat.v);
-        // entre -5% e +5% fica neutro: está perto do preço justo
-        if (n !== null && Math.abs(n) >= 5) classe = n > 0 ? 'pos' : 'neg';
-      }
-      return `<div><dt>${esc(rotulo)}</dt><dd class="${classe}">${esc(stat.v)}</dd></div>`;
-    }
+    const metrica = (rotulo, valor, classe = '') =>
+      `<div><dt>${esc(rotulo)}</dt><dd class="${classe}">${valor ? esc(valor) : '—'}</dd></div>`;
 
     function card(l, i) {
-      const s = l.stats;
-      const metricas = metrica(s.preco) + metrica(s.justo) + metrica(s.pot, true);
-      const extra = [
-        s.dy ? `DY 12m <b>${esc(s.dy.v)}</b>` : '',
-        s.pvp ? `P/VP <b>${esc(s.pvp.v)}</b>` : ''
-      ].filter(Boolean).join(' &nbsp;·&nbsp; ');
+      // entre -5% e +5% fica neutro: está perto do preço-alvo
+      const u = numero(l.upside);
+      const corUpside = u !== null && Math.abs(u) >= 5 ? (u > 0 ? 'pos' : 'neg') : '';
+      // mesma grade nos dois tipos; só o último campo muda (P/L não existe para FII)
+      const metricas =
+        metrica(l.rotuloPreco, l.preco) + metrica('Preço-alvo', l.alvo) + metrica('Upside', l.upside, corUpside) +
+        metrica('P/VP', l.pvp) + metrica('DY 12m', l.dy) +
+        (l.fii ? metrica('Payout', l.payout) : metrica(l.rotuloPL, l.pl));
 
       return `
         <a class="card" href="${esc(encodeURIComponent(l.arquivo))}" style="--d:${(i % 3) * 0.08}s">
@@ -380,8 +403,8 @@
           <div><div class="nome">${esc(l.nome)}</div><div class="setor">${esc(l.setor)}</div></div>
           ${l.veredito ? `<div class="veredito ${tom(l.veredito)}">${esc(l.veredito)}</div>` : ''}
           <div class="rodape">
-            ${metricas ? `<dl class="metricas">${metricas}</dl>` : ''}
-            <div class="extra"><span>${extra}</span><span class="abrir">Abrir →</span></div>
+            <dl class="metricas">${metricas}</dl>
+            <div class="extra"><span class="abrir">Abrir →</span></div>
           </div>
         </a>`;
     }
@@ -422,7 +445,7 @@
       }).join('');
 
       const f = semAcento(busca.value.trim());
-      const potencial = l => numero(l.stats.pot?.v) ?? -Infinity;
+      const potencial = l => numero(l.upside) ?? -Infinity;
       const comparar = {
         ticker: (a, b) => a.ticker.localeCompare(b.ticker),
         data: (a, b) => b.ordemData.localeCompare(a.ordemData) || a.ticker.localeCompare(b.ticker),
@@ -447,14 +470,14 @@
 
     // Faixa rolante: ticker + potencial de cada laudo
     function montarFita() {
-      const itens = laudos.filter(l => l.stats.pot).sort((a, b) => a.ticker.localeCompare(b.ticker));
+      const itens = laudos.filter(l => l.upside).sort((a, b) => a.ticker.localeCompare(b.ticker));
       if (!itens.length) return;
       const vezes = Math.ceil(12 / itens.length);
       const base = Array.from({ length: vezes }, () => itens).flat();
       // a segunda metade é uma cópia, só para a rolagem não ter emenda
       $('trilho').innerHTML = [...base, ...base].map((l, i) => `
         <a href="${esc(encodeURIComponent(l.arquivo))}" ${i >= itens.length ? 'tabindex="-1" aria-hidden="true"' : ''}>
-          <b>${esc(l.ticker)}</b> ${l.fii ? 'margem' : esc(l.stats.pot.k.replace(/\s*\([^)]*\)/g, '').toLowerCase())} ${esc(l.stats.pot.v)}
+          <b>${esc(l.ticker)}</b> upside ${esc(l.upside)}
         </a>`).join('');
       $('fita').hidden = false;
     }

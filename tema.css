@@ -68,3 +68,29 @@
 :root:not([data-theme="light"]) .toc a:hover { border-left-color: #4f9dff; }
 :root:not([data-theme="light"]) .card,
 :root:not([data-theme="light"]) .scenario { border-radius: 18px; }
+
+/* Botão de voltar à página principal. Fora da impressão: este arquivo só vale na tela. */
+.voltar-indice {
+  display: inline-flex !important;
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 100;
+  align-items: center; padding: .7rem 1.1rem; border-radius: 999px;
+  background: linear-gradient(135deg, #a56bff, #4f9dff);
+  color: #101116 !important; font: 700 .9rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-decoration: none !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  transition: translate .2s;
+}
+.voltar-indice:hover { translate: 0 -2px; }
+.voltar-indice:focus-visible { outline: 2px solid var(--ink, #fff); outline-offset: 3px; }
+body { padding-bottom: 4.5rem; }
+
+/* Celular e tablet: tabelas e gráficos largos rolam dentro do próprio quadro, em vez de
+   alargar a página (o que empurrava o botão de voltar para fora da vista). */
+@media (max-width: 1100px) {
+  .tablewrap, .bars { position: relative; overflow-x: auto !important; max-width: 100%; }
+  .layout > *, .grid-2 > *, .grid-3 > *, main > *, section > * { min-width: 0; }
+  .scenario-cards { flex-wrap: wrap; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important; }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+}
+@media (max-width: 700px) {
+  .grid-2 { grid-template-columns: minmax(0, 1fr) !important; }
+}
