@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vale VALE3 Valuation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+
+@media print{ .stat-row{ grid-template-columns:repeat(5,1fr); } .stat{ padding:12px 10px; } .stat .v{ font-size:17px; } .stat .k{ font-size:10px; } }
+
+/* tabela de premissas (ponte_preco.py): racional largo, números compactos */
+table.pr-tbl{ table-layout:fixed; width:100%; min-width:760px; }
+table.pr-tbl th:nth-child(1){width:14%} table.pr-tbl th:nth-child(2){width:7%} table.pr-tbl th:nth-child(3){width:8%} table.pr-tbl th:nth-child(4){width:8%}
+table.pr-tbl th:nth-child(5){width:8%} table.pr-tbl th:nth-child(6){width:11%} table.pr-tbl th:nth-child(7){width:44%}
+table.pr-tbl td, table.pr-tbl th{ white-space:normal !important; vertical-align:top; font-size:11.5px; padding:7px 6px; text-align:left !important; overflow-wrap:anywhere; word-break:break-word; hyphens:auto; }
+table.pr-tbl td:last-child{ font-size:10.5px !important; line-height:1.4; }
+@media print{ table.pr-tbl{ min-width:0 !important; } table.pr-tbl td, table.pr-tbl th{ font-size:8.4px !important; padding:4px 4px; } table.pr-tbl td:last-child{ font-size:7.8px !important; line-height:1.3; }
+  .tablewrap table.fin td:first-child{ min-width:0; }
+  #s17{ break-before:page; page-break-before:always; }
+  #s17 .tablewrap{ break-inside:auto; page-break-inside:auto; } #s17 table.pr-tbl{ break-inside:auto; page-break-inside:auto; } #s17 .tablewrap table.fin:not(.pr-tbl){ break-inside:avoid; page-break-inside:avoid; } }
+
+/* tela: nada de rolagem horizontal da página; tabela larga rola dentro do próprio quadro */
+.layout>*{ min-width:0; }
+@media screen{ .tablewrap{ overflow-x:auto; max-width:100%; } figure svg{ max-width:100%; height:auto; } table.pp-tbl td, table.pp-tbl th{ white-space:normal; }
+  table.pp-tbl td:nth-last-child(2){ min-width:200px; overflow-wrap:anywhere; } }
+@media screen and (max-width:700px){ .stat-row .stat:last-child{ grid-column:1/-1; } }
+</style>
+<link rel="stylesheet" href="tema.css" media="screen">
+</head>
+<body>
+
+<div class="masthead"><div class="masthead-inner">
+  <div class="eyebrow"><span>Equity Research &amp; Análise de Crédito</span><span class="dot"></span><span>Mineração — minério de ferro e metais básicos</span><span class="dot"></span><span>Data-base: 27/11/2026</span></div>
+  <h1>Vale S.A.<span class="ticker">VALE3 · ON</span></h1>
+  <p class="sub">FCFF em 3 cenários (volume × preço em US$, convertido a reais), histórico 2022–2025, 2026 por trimestre (1T26A–3T26A + 4T26E) e projeção 2027E–2030E. WACC único de 11,80%; cross-checks por DDM, múltiplos de mineradoras e transação comparável.</p>
+  <div class="reco-chip"><span class="arrow">●</span> Neutra — preço perto do valor justo</div>
+  <div class="stat-row">
+    <div class="stat"><div class="k">Preço atual (VALE3)</div><div class="v">R$ 57,19</div><div class="d">fechamento de 27/11/2026</div></div>
+    <div class="stat"><div class="k">Preço-alvo (Base)</div><div class="v pos">R$ 58,61</div><div class="d">faixa 47,22–69,70</div></div>
+    <div class="stat"><div class="k">Upside (Base)</div><div class="v pos">+2,5%</div><div class="d">preço-teto R$ 46,89</div></div>
+    <div class="stat"><div class="k">WACC (único)</div><div class="v">11,80%</div><div class="d">Ke 13,25% · g 4,0%</div></div>
+    <div class="stat"><div class="k">Implícito no preço</div><div class="v">g 3,86%</div><div class="d">WACC 11,92% · Ke 13,41%</div></div>
+  </div>
+</div></div>
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc"><div class="toc-title">Sumário</div>
+<a href="#s1"><span class="num">01</span>Resumo</a><a href="#s3"><span class="num">02</span>Setor</a><a href="#s5"><span class="num">03</span>Companhia</a><a href="#s9"><span class="num">04</span>Gráficos</a>
+<a href="#s10"><span class="num">05</span>Riscos</a><a href="#s11"><span class="num">06</span>Financeiro</a><a href="#s14"><span class="num">07</span>Market Cap</a><a href="#s15"><span class="num">08</span>Peers</a>
+<a href="#s16"><span class="num">09</span>Sensibilidade</a><a href="#s17"><span class="num">10</span>FCFF</a><a href="#s18"><span class="num">11</span>Conclusão</a><a href="#s20"><span class="num">12</span>Disclaimer</a></nav>
+<main>
+<section class="block" id="s1">
+<div class="block-head"><span class="block-num">01</span><h2>Página Inicial — Resumo</h2></div>
+
+<p class="lede">A Vale é uma das maiores produtoras de minério de ferro do mundo, com cobre e níquel na Vale Metais Básicos. Em 2025 vendeu 314 Mt de minério, com receita de R$ 213,6 bi e EBITDA proforma de R$ 88,2 bi; no 9M26 a receita somou R$ 156,2 bi. A ação fechou a R$ 57,19 (faixa de 52 semanas R$ 54,61–R$ 91,62). O Base vale <b>R$ 58,61</b> (+2,5%); o preço está entre o Conservador (R$ 47,22) e o Otimista (R$ 69,70) e 22% acima do preço-teto (R$ 46,89): <b>recomendação Neutra</b>.</p>
+<div class="callout warn"><div class="lbl">Por que o Base fica abaixo do sell-side</div>
+<p>Preços-alvo de referência: consenso médio R$ 83,59, BTG R$ 75,00, Genial R$ 78,50, BB R$ 89,00. Três diferenças mensuráveis: (1) a ponte deduz R$ 11,08/ação em obrigações fora da dívida líquida expandida da Vale (descaracterização, debêntures participativas, concessões ferroviárias, REFIS e benefícios) — sem elas o preço seria R$ 69,69; (2) o WACC em reais de 11,80% supera o custo real declarado pela Vale convertido (10,7%–11,5%); a 10,97% o Base iria a R$ 70,28; (3) minério de US$ 89–91/t em 2027E–30E, com EBITDA ajustado −11,5% e −14,9% contra o consenso em 2027 e 2028.</p></div>
+<div class="grid-2" style="margin-top:20px;">
+<div class="card"><h4 style="margin-top:0;">Destaques da tese</h4><ul class="clean">
+<li>3T26: produção de 88,4 Mt (−6% a/a), EBITDA proforma de US$ 3,51 bi e dívida líquida expandida de US$ 16,4 bi (meta de US$ 10–20 bi).</li>
+<li>Custo: C1 de US$ 23,1/t no 3T26; o Base leva a US$ 19,8/t em 2030E (guidance 2030: 18,0–19,5).</li>
+<li>Metais básicos: cobre do segmento de 279 kt (2025) a 375 kt em 2030E; a companhia mira 420–500 kt no total em 2030 e 700 kt em 2035.</li>
+<li>Proventos: política de 30% × (EBITDA ajustado − investimento corrente); no Base, dividendo de R$ 3,26/ação em 2027E (yield de 5,7% ao preço atual).</li>
+</ul></div>
+<div class="card"><h4 style="margin-top:0;">Principais riscos (seção 05)</h4><ul class="clean">
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Minério de ferro: US$ 1/t em todos os anos = ~R$ 4,24/ação (mantidos custos, câmbio e capex).</li>
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Oferta de Simandou e demanda de aço da China fracas, com a CMRG concentrando as compras.</li>
+<li><span class="sev medio" style="margin-right:8px;">Médio</span>Passivos de reparação e litígios: ação no Reino Unido (fase 2 entre abr/2027 e mar/2028) e contingências tributárias possíveis de R$ 39,7 bi.</li>
+<li><span class="sev medio" style="margin-right:8px;">Médio</span>Valor terminal concentra 79% do enterprise value: sensível a WACC e g.</li>
+</ul></div></div>
+<div class="pillrow"><span class="pill">Data da análise: 27/11/2026</span><span class="pill">Preço atual: R$ 57,19</span><span class="pill">Preço-alvo Base: R$ 58,61 (+2,5%)</span><span class="pill">Faixa: R$ 47,22 – R$ 69,70</span><span class="pill">Ponderado (25/50/25): R$ 58,54</span></div>
+<h3>Como chegamos ao preço justo</h3>
+<figure class="pp-fig">
+<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Ponte do preço justo VALE3</title><desc id="pp-d">Σ VP dos FCFF explícitos (anos projetados): 84.224; VP do valor terminal (Gordon): 312.476; Enterprise value: 396.700; (−) Dívida líquida na data-base: 86.251; (−) Minoritários e outros ajustes: 61.008; Equity value: 249.441</desc>
+<line x1="24" y1="250" x2="756" y2="250" style="stroke:var(--border,#CFD6CB)" stroke-width="1.5"/>
+<rect x="47.2" y="208.7" width="75.6" height="41.3" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<text x="85.0" y="201.7" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">84.224</text>
+<text x="85.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">21,2% do EV</text>
+<text x="85.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Σ VP dos FCFF</text>
+<text x="85.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">explícitos (anos</text>
+<text x="85.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">projetados)</text>
+<text x="85.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(1)</text>
+<rect x="169.2" y="55.6" width="75.6" height="153.2" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<line x1="122.8" y1="208.7" x2="169.2" y2="208.7" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="207.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">312.476</text>
+<text x="207.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">78,8% do EV</text>
+<text x="207.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">VP do valor</text>
+<text x="207.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">terminal</text>
+<text x="207.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(Gordon)</text>
+<text x="207.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(2)</text>
+<rect x="291.2" y="55.6" width="75.6" height="194.4" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="244.8" y1="55.6" x2="291.2" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="329.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">396.700</text>
+<text x="329.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% do EV</text>
+<text x="329.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Enterprise value</text>
+<text x="329.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(3)</text>
+<rect x="413.2" y="55.6" width="75.6" height="42.3" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="366.8" y1="55.6" x2="413.2" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="451.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−86.251</text>
+<text x="451.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">21,7% do EV</text>
+<text x="451.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Dívida líquida</text>
+<text x="451.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">na data-base</text>
+<text x="451.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(4)</text>
+<rect x="535.2" y="97.8" width="75.6" height="29.9" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="488.8" y1="97.8" x2="535.2" y2="97.8" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="573.0" y="90.8" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−61.008</text>
+<text x="573.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">15,4% do EV</text>
+<text x="573.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Minoritários e</text>
+<text x="573.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">outros ajustes</text>
+<text x="573.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(5)</text>
+<rect x="657.2" y="127.7" width="75.6" height="122.3" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="610.8" y1="127.7" x2="657.2" y2="127.7" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="695.0" y="120.7" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">249.441</text>
+<text x="695.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">62,9% do EV</text>
+<text x="695.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Equity value</text>
+<text x="695.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(6)</text>
+</svg>
+<figcaption>Ponte do preço justo VALE3 (Cenário Base, R$ MM): barras verdes somam valor, barras marrons deduzem, barras cinzas são totais. Preço justo = equity ÷ ações = R$ 58,61.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin pp-tbl">
+<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do EV (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
+<tr><td style="text-align:left;">(1) Σ VP dos FCFF explícitos (anos projetados)</td><td>73.781</td><td class="pos">84.224</td><td>92.318</td><td>21,2%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(VP do FCFF [L338, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L341</td></tr>
+<tr><td style="text-align:left;">(2) VP do valor terminal (Gordon)</td><td>274.441</td><td class="pos">312.476</td><td>351.554</td><td>78,8%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor terminal — Gordon [L342] × Fator de desconto (col. N) [L337]</td><td style="text-align:left;color:var(--ink-faint);">Base!L343</td></tr>
+<tr class="total"><td style="text-align:left;">(3) Enterprise value = (1) + (2)</td><td>348.222</td><td class="pos">396.700</td><td>443.872</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Soma do VP dos FCFF explícitos [L341] + VP do valor terminal [L343]</td><td style="text-align:left;color:var(--ink-faint);">Base!L344</td></tr>
+<tr><td style="text-align:left;">(4) (−) Dívida líquida na data-base</td><td>86.251</td><td class="pos">86.251</td><td>86.251</td><td>21,7%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Dívida líquida expandida sem arrendamentos [Premissas L41]</td><td style="text-align:left;color:var(--ink-faint);">Base!L345</td></tr>
+<tr><td style="text-align:left;">(5) (−) Minoritários e outros ajustes</td><td>61.008</td><td class="pos">61.008</td><td>61.008</td><td>15,4%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Não controladores (valor justo) [Base L346] + Outros ajustes (descaracterização,… [Base L347]</td><td style="text-align:left;color:var(--ink-faint);">Base!L346</td></tr>
+<tr class="total"><td style="text-align:left;">(6) Equity value = (3) − (4) − (5)</td><td>200.963</td><td class="pos">249.441</td><td>296.614</td><td>62,9%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Enterprise value [L344] − Dívida líquida expandida sem arrendamentos [L345] − Não controladores (valor justo) [L346] − Outros ajustes (descaracterização, debênt… [L347]</td><td style="text-align:left;color:var(--ink-faint);">Base!L348</td></tr>
+<tr><td style="text-align:left;">(7) (÷) Ações (MM)</td><td>4.255,8</td><td class="pos">4.255,8</td><td>4.255,8</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Ações em circulação (ex-tesouraria) [Premissas L20]</td><td style="text-align:left;color:var(--ink-faint);">Base!L349</td></tr>
+<tr class="total"><td style="text-align:left;">(8) PREÇO JUSTO (R$/ação) = (6) ÷ (7)</td><td>47,22</td><td class="pos">58,61</td><td>69,70</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Equity value [L348] ÷ Ações (MM) [L349]</td><td style="text-align:left;color:var(--ink-faint);">Base!L350</td></tr>
+<tr><td style="text-align:left;">Upside / (downside) vs preço atual</td><td>−17,4%</td><td class="pos">2,5%</td><td>21,9%</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"></td><td style="text-align:left;color:var(--ink-faint);"></td></tr>
+</table></div>
+<p class="methodnote">Leitura: o valor terminal responde por 79% do enterprise value. As deduções somam R$ 34,60/ação: dívida líquida expandida sem arrendamentos R$ 20,27 (financeira R$ 15,60, Brumadinho R$ 1,96, Samarco R$ 2,71), não controladores R$ 3,26 (valor da venda de 10% da Vale Metais Básicos) e outros ajustes R$ 11,08. Arrendamentos não entram na dívida porque os pagamentos saem do FCFF. O passo mais questionável é o terminal: ele carrega preço de minério, câmbio, custo e capex de 2030 para sempre. Vale Day em 01/12/2026, depois da data-base, não está no modelo.</p>
+</section>
+<section class="block" id="s3">
+<div class="block-head"><span class="block-num">02</span><h2>Análise do Setor</h2></div>
+
+<div class="two-col-text"><p>Mineração é cíclica e sem poder de preço: a receita é volume × preço em dólar × câmbio. O minério 61% Fe, referência da Vale, foi de US$ 120,2/t em 2022 a US$ 102,4 em 2025 e US$ 96,7 no 3T26; o 62% estava em US$ 90,69 em 27/11. As previsões coletadas, quase todas para 2027, vão de ~US$ 83 (Westpac, fim do ano) e 85 (Fitch) a 92 (Goldman, após corte) e 95 (UBS); a Vale planejou com US$ 85 (62% Fe). O Base usa 91 / 89 / 89 / 90 em 2027E–30E.</p>
+<p>Segundo a teleconferência do 3T26, a produção chinesa de aço bruto variou −3% nos 9M26, as importações de minério +4,1% e Simandou roda a ~50 Mt por ano, com minério de alta alumina. A companhia estima ~160 Mt de oferta transoceânica operando com perda, o que sustenta o suporte de custo que o Base usa como piso. Cobre (LME US$ 12.312/t em 27/11) e níquel (US$ 15.745/t) completam a exposição; a pesquisa de mercado indicava US$ 14.012 e US$ 16.928 para 2027.</p></div>
+<h3>Drivers e concorrência</h3>
+<ul class="clean">
+<li><b>Preço e qualidade:</b> o prêmio de qualidade sustenta o preço realizado; os finos saíram a US$ 10,8 abaixo da referência em 2025.</li>
+<li><b>Volume:</b> guidance de 335–345 Mt em 2026 (a Vale espera o piso) e ~360 Mt em 2030; ~5 Mt em risco em 2027 pela estratégia de valor sobre volume.</li>
+<li><b>Frete e energia:</b> frete spot em alta; se a posição aberta de 2027 fosse fechada hoje, o custo iria a ~US$ 24–25/t; 67% do bunker está protegido.</li>
+<li><b>Concorrentes:</b> BHP, Rio Tinto e Fortescue (Austrália) e a oferta nova de Simandou (Guiné); na B3, CSN Mineração é o par direto de ferrosos.</li>
+<li><b>Macro:</b> câmbio de R$ 5,25 (2026E) a R$ 5,57 (2030E), seguindo o Focus de 19/11.</li>
+</ul>
+<h3>Cadeia de valor</h3>
+<p>Mina (Sistemas Norte, Sudeste e Sul) → beneficiamento e pelotização → ferrovias (Carajás e Vitória-Minas) e portos próprios → frete marítimo até a Ásia → siderurgia. A integração logística é a vantagem de custo; em contrapartida, concessões ferroviárias geram obrigações (R$ 11,9 bi em 30/09) deduzidas na ponte.</p>
+<p class="src">Fontes (aba Fontes): F03 planilha 3T26; F06 guidance; F11 resultado e teleconferência 3T26; F13 preços; F17 previsões; F09 Focus. Participação de mercado e curva de custo global: sem fonte oficial coletada (lacuna).</p>
+</section>
+<section class="block" id="s5">
+<div class="block-head"><span class="block-num">03</span><h2>Companhia</h2></div>
+
+<h3 style="margin-top:0;">Estrutura societária, classe e free float</h3>
+<p>Sem controlador definido. Capital em ações ordinárias (VALE3 é a única classe negociada na B3; ADR VALE em Nova York) e 12 golden shares da União; 4.256 milhões de ações em circulação. Em 30/09/2026: Capital World 8,67%, Previ 6,81%, Mitsui 6,45% e BlackRock 5,45% do capital total; os demais acionistas detêm 3.040 milhões de ações. Liquidez alta: 31,8 milhões de ações em 27/11 (~R$ 1,8 bi). O preço-alvo vale por ação ordinária.</p>
+<p class="src">Fontes: ITR 3T26, nota 25 (F04); BRAPI (F07).</p>
+<h3>Modelo de negócios (US$, Excel — Cenário Base)</h3>
+<div class="grid-3"><div class="card"><h4 style="margin-top:0;">Minério de ferro</h4><p style="font-size:13.5px;margin-bottom:6px;">2025: receita US$ 30,1 bi · EBITDA US$ 13,8 bi (46%). 2027E: US$ 27,9 bi · US$ 9,4 bi.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Vendas de 314 Mt (2025); C1 US$ 21,3/t; finos, pelotas e ROM.</p></div><div class="card"><h4 style="margin-top:0;">Cobre</h4><p style="font-size:13.5px;margin-bottom:6px;">2025: receita US$ 4,5 bi · EBITDA US$ 2,8 bi (61%). 2027E: US$ 5,8 bi · US$ 3,7 bi.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Salobo e Sossego (Carajás); 279 kt vendidas em 2025; subprodutos (ouro) relevantes.</p></div><div class="card"><h4 style="margin-top:0;">Níquel</h4><p style="font-size:13.5px;margin-bottom:6px;">2025: receita US$ 4,3 bi · EBITDA US$ 0,7 bi (17%). 2027E: US$ 4,8 bi · US$ 1,2 bi.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Canadá e Indonésia; 173 kt em 2025; margem baixa, subprodutos (cobre, cobalto, platinoides).</p></div></div>
+<h3>Diferenciais competitivos e estratégia</h3>
+<ul class="clean">
+<li><b>Geologia e teor:</b> Carajás entrega minério de alto teor e baixa alumina, que ganha relevância em blends com Simandou; é a base do prêmio de qualidade.</li>
+<li><b>Logística própria:</b> ferrovia e porto integrados e contratos de frete de longo prazo (a companhia cita benefício de mais de US$ 3 bi frente ao spot em 2026) amortecem o spot.</li>
+<li><b>Opção de crescimento em cobre:</b> Salobo CPF aprovado e Bacaba, rumo a ~500 kt em 2030 e 700 kt em 2035; a Vale Metais Básicos tem sócio (Manara, 10%).</li>
+<li><b>Alocação de capital:</b> capex de US$ 5,5 bi em 2026E (guidance 5,4–5,7), abaixo de US$ 6 bi a partir de 2027; dívida líquida expandida na meta de US$ 10–20 bi. A diretoria considerou improvável dividendo extraordinário em 2026.</li>
+<li><b>Ponto fraco do moat:</b> licenças e segurança de barragens (Brumadinho, Mariana) e a dependência da China limitam o prêmio de múltiplo.</li>
+<li><b>Governança:</b> em 2026 o Conselho aplicou destituição a um então vice-presidente por vazamento de informações (ele renunciou em 27/07); em comunicado de 09/10 a companhia informou que a CVM abriu processo administrativo para apurar a atuação dele.</li>
+</ul>
+<p class="src">Fontes: F11 (teleconferência 3T26), F06 (Vale Day 2025 e revisões), F18 (Manara), F21 (comunicados).</p>
+</section>
+<section class="block" id="s9">
+<div class="block-head"><span class="block-num">04</span><h2>Gráficos — Receita e EBITDA</h2></div>
+
+<p style="break-after:avoid;">Receita líquida (R$ bi), 2022–2030E:</p><div class="bars"><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:97%;"></div></div><div class="val">227</div><div class="lbl">2022</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:89%;"></div></div><div class="val">208</div><div class="lbl">2023</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:88%;"></div></div><div class="val">206</div><div class="lbl">2024</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:91%;"></div></div><div class="val">214</div><div class="lbl">2025</div></div><div class="bar-col"><div class="bar proj" style="height:92%;"><div class="fill" style="height:92%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">214</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:90%;"><div class="fill" style="height:90%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">210</div><div class="lbl">2027E</div></div><div class="bar-col"><div class="bar proj" style="height:91%;"><div class="fill" style="height:91%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">212</div><div class="lbl">2028E</div></div><div class="bar-col"><div class="bar proj" style="height:95%;"><div class="fill" style="height:95%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">221</div><div class="lbl">2029E</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">233</div><div class="lbl">2030E</div></div></div>
+<p style="break-after:avoid;">EBITDA proforma (R$ bi), 2022–2030E:</p><div class="bars"><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:100%;"></div></div><div class="val">108</div><div class="lbl">2022</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:91%;"></div></div><div class="val">98</div><div class="lbl">2023</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:77%;"></div></div><div class="val">83</div><div class="lbl">2024</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:82%;"></div></div><div class="val">88</div><div class="lbl">2025</div></div><div class="bar-col"><div class="bar proj" style="height:72%;"><div class="fill" style="height:72%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">78</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:67%;"><div class="fill" style="height:67%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">73</div><div class="lbl">2027E</div></div><div class="bar-col"><div class="bar proj" style="height:70%;"><div class="fill" style="height:70%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">76</div><div class="lbl">2028E</div></div><div class="bar-col"><div class="bar proj" style="height:77%;"><div class="fill" style="height:77%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">83</div><div class="lbl">2029E</div></div><div class="bar-col"><div class="bar proj" style="height:85%;"><div class="fill" style="height:85%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">92</div><div class="lbl">2030E</div></div></div>
+<p class="methodnote">Barras tracejadas = projeção do Base. 2027E é o vale do ciclo projetado (minério mais baixo, antes do ganho de volume e custo); o EBITDA volta a R$ 92,3 bi em 2030E, perto de 2025 (R$ 88,2 bi).</p>
+<div class="tablewrap"><table class="fin"><tr><th>US$ MM</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th><th class="colhead-proj">2029E</th><th class="colhead-proj">2030E</th></tr><tr><td>Receita líquida (US$ MM)</td><td>43.839</td><td>41.784</td><td>38.056</td><td>38.403</td><td class="proj">40.826</td><td class="proj">37.990</td><td class="proj">38.612</td><td class="proj">39.989</td><td class="proj">41.917</td></tr><tr><td>EBITDA proforma (US$ MM)</td><td>20.911</td><td>19.744</td><td>15.392</td><td>15.869</td><td class="proj">14.769</td><td class="proj">13.182</td><td class="proj">13.832</td><td class="proj">15.044</td><td class="proj">16.567</td></tr><tr><td>— Minério de ferro</td><td>19.443</td><td>18.814</td><td>15.085</td><td>13.803</td><td class="proj">10.958</td><td class="proj">9.422</td><td class="proj">9.692</td><td class="proj">10.429</td><td class="proj">11.376</td></tr><tr><td>— Cobre</td><td>569</td><td>1.100</td><td>1.521</td><td>2.757</td><td class="proj">4.076</td><td class="proj">3.660</td><td class="proj">3.896</td><td class="proj">4.216</td><td class="proj">4.661</td></tr><tr><td>— Níquel</td><td>1.857</td><td>815</td><td>114</td><td>714</td><td class="proj">835</td><td class="proj">1.201</td><td class="proj">1.345</td><td class="proj">1.500</td><td class="proj">1.630</td></tr><tr><td>EBITDA ajustado (US$ MM)</td><td>19.760</td><td>18.601</td><td>14.840</td><td>15.458</td><td class="proj">13.983</td><td class="proj">12.882</td><td class="proj">13.532</td><td class="proj">14.844</td><td class="proj">16.567</td></tr></table></div>
+<p class="src">Excel — Cenário Base, seção 2 (DRE em US$ e R$). EBITDA proforma e ajustado na definição da Vale.</p>
+</section>
+<section class="block" id="s10">
+<div class="block-head"><span class="block-num">05</span><h2>Pontos de Risco</h2></div>
+<div class="tablewrap"><table class="risk-table"><tr><th style="width:22%;">Risco</th><th style="width:12%;">Severidade</th><th>Impacto e mitigante</th></tr><tr><td><b>Preço do minério de ferro</b></td><td><span class="sev alto">Alto</span></td><td>US$ 1/t do 4T26 em diante = ~R$ 4,24/ação; −US$ 5 → R$ 37,43 e −US$ 10 → R$ 16,24, mantidos custos, câmbio e capex (na prática frete, compras de terceiros e câmbio amortecem). Mitigantes: custo baixo, ~160 Mt de oferta com perda como piso, prêmio de Carajás.</td></tr><tr><td><b>China, CMRG e Simandou</b></td><td><span class="sev alto">Alto</span></td><td>Aço chinês em queda, compra centralizada pela CMRG em negociação e rampa de Simandou. Mitigantes: importações chinesas ainda em alta nos 9M26, Índia e Sudeste Asiático crescendo, blend com minério de baixa alumina.</td></tr><tr><td><b>Reparações e litígios (Mariana, Brumadinho, Reino Unido)</b></td><td><span class="sev medio">Médio</span></td><td>Desembolsos de reparação e descaracterização no Base: US$ 1,9 bi em 2027E. Ação inglesa contra a BHP (~442.000 autores; provisão adicional da Vale de R$ 2,45 bi em 2025; fase 2 entre abr/2027 e mar/2028) e ação na Holanda. Mitigante: acordo definitivo no Brasil, com municípios saindo do processo inglês.</td></tr><tr><td><b>Contencioso tributário</b></td><td><span class="sev medio">Médio</span></td><td>Perda possível de R$ 39,7 bi e posições fiscais incertas de R$ 48,7 bi, fora da ponte (= R$ 9,33/ação na primeira, antes de qualquer probabilidade). Mitigante: classificação como perda possível e REFIS já negociado.</td></tr><tr><td><b>Operação e licenças</b></td><td><span class="sev medio">Médio</span></td><td>Serra Norte limitou o 3T26; paradas judiciais em Minas (Fábrica e Viga em retomada parcial). C1 de 2026 perto do teto do guidance. Mitigantes: ramp-ups de Capanema, VGR1 e Serra Sul +20.</td></tr><tr><td><b>Frete e combustível</b></td><td><span class="sev medio">Médio</span></td><td>Spot a US$ 24–25/t para a posição aberta de 2027. Mitigantes: contratos de longo prazo e hedge de 67% do bunker.</td></tr><tr><td><b>Câmbio</b></td><td><span class="sev medio">Médio</span></td><td>Real 5% mais forte em toda a trajetória = −R$ 3,68/ação. Mitigante: queda do minério costuma vir com real mais fraco (hedge natural parcial).</td></tr><tr><td><b>Execução em metais básicos</b></td><td><span class="sev baixo">Baixo</span></td><td>Cobre do segmento precisa subir a 375 kt e o custo do níquel cair; o Base já corta ~25% do EBITDA de níquel que a Vale projetou para 2027.</td></tr></table></div><p class="src">Fontes: matriz minério × câmbio (aba Cenários), ITR 3T26 (F04), parecer 2025 (F02), teleconferência 3T26 (F11), comunicados (F21).</p>
+</section>
+<section class="block" id="s11">
+<div class="block-head"><span class="block-num">06</span><h2>Análise Financeira</h2></div>
+
+<h3 style="margin-top:0;">DRE resumida — 3 anos fechados + 2 projetados (Base)</h3><div class="tablewrap"><table class="fin"><tr><th>R$ MM</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Receita líquida</td><td>208.066</td><td>206.005</td><td>213.595</td><td class="proj">214.335</td><td class="proj">209.896</td></tr><tr><td>Crescimento a/a</td><td>−8,1%</td><td>−1,0%</td><td>3,7%</td><td class="proj">0,3%</td><td class="proj">−2,1%</td></tr><tr><td>EBITDA proforma</td><td>98.233</td><td>83.289</td><td>88.179</td><td class="proj">77.537</td><td class="proj">72.830</td></tr><tr><td>Margem EBITDA proforma</td><td>47,2%</td><td>40,4%</td><td>41,3%</td><td class="proj">36,2%</td><td class="proj">34,7%</td></tr><tr><td>EBITDA ajustado</td><td>92.594</td><td>80.121</td><td>85.890</td><td class="proj">73.411</td><td class="proj">71.172</td></tr><tr><td>EBIT</td><td>65.272</td><td>55.459</td><td>31.969</td><td class="proj">42.400</td><td class="proj">40.099</td></tr><tr><td>Margem EBIT</td><td>31,4%</td><td>26,9%</td><td>15,0%</td><td class="proj">19,8%</td><td class="proj">19,1%</td></tr><tr><td>EBT (antes do IR)</td><td>55.554</td><td>34.224</td><td>26.693</td><td class="proj">37.899</td><td class="proj">34.654</td></tr><tr><td>Margem EBT</td><td>26,7%</td><td>16,6%</td><td>12,5%</td><td class="proj">17,7%</td><td class="proj">16,5%</td></tr><tr class="total"><td>Lucro líquido (acionistas da Vale)</td><td>39.940</td><td>31.592</td><td>13.814</td><td class="proj">31.198</td><td class="proj">28.528</td></tr><tr><td>Margem líquida</td><td>19,2%</td><td>15,3%</td><td>6,5%</td><td class="proj">14,6%</td><td class="proj">13,6%</td></tr><tr><td>LPA (R$/ação)</td><td>9,29</td><td>7,40</td><td>3,24</td><td class="proj">7,33</td><td class="proj">6,70</td></tr></table></div>
+<p class="methodnote">2023–2025 em reais conforme CVM e releases; EBITDA proforma e ajustado na definição da Vale. 2025 inclui impairment de ativos de níquel. 2022 (no Excel) usa o EBITDA em US$ convertido, com resíduo de conversão declarado.</p>
+<h3>Ano em curso — 2026 por trimestre (resultado anual ainda não fechado)</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 1/2</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Receita líquida</td><td>48.680</td><td>53.012</td><td>54.462</td><td class="proj">58.181</td><td>156.154</td><td class="proj">214.335</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>47.411</td><td>49.807</td><td>56.701</td><td>59.676</td><td>153.919</td><td>213.595</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+2,7%</td><td style="white-space:nowrap;">+6,4%</td><td style="white-space:nowrap;">−3,9%</td><td style="white-space:nowrap;">−2,5%</td><td style="white-space:nowrap;">+1,5%</td><td style="white-space:nowrap;">+0,3%</td></tr>
+<tr><td style="text-align:left;">EBITDA proforma</td><td>20.444</td><td>20.511</td><td>18.023</td><td class="proj">18.559</td><td>58.978</td><td class="proj">77.537</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>18.752</td><td>19.366</td><td>23.938</td><td>26.123</td><td>62.056</td><td>88.179</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+9,0%</td><td style="white-space:nowrap;">+5,9%</td><td style="white-space:nowrap;">−24,7%</td><td style="white-space:nowrap;">−29,0%</td><td style="white-space:nowrap;">−5,0%</td><td style="white-space:nowrap;">−12,1%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;">Margem EBITDA proforma</td><td>42,0%</td><td>38,7%</td><td>33,1%</td><td class="proj">31,9%</td><td>37,8%</td><td class="proj">36,2%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>39,6%</td><td>38,9%</td><td>42,2%</td><td>43,8%</td><td>40,3%</td><td>41,3%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+2,44 p.p.</td><td style="white-space:nowrap;">−0,19 p.p.</td><td style="white-space:nowrap;">−9,13 p.p.</td><td style="white-space:nowrap;">−11,88 p.p.</td><td style="white-space:nowrap;">−2,55 p.p.</td><td style="white-space:nowrap;">−5,11 p.p.</td></tr>
+<tr><td style="text-align:left;">EBIT</td><td>12.668</td><td>11.342</td><td>7.177</td><td class="proj">11.213</td><td>31.187</td><td class="proj">42.400</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>10.886</td><td>10.983</td><td>16.084</td><td>(5.984)</td><td>37.953</td><td>31.969</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+16,4%</td><td style="white-space:nowrap;">+3,3%</td><td style="white-space:nowrap;">−55,4%</td><td style="white-space:nowrap;">−287,4%</td><td style="white-space:nowrap;">−17,8%</td><td style="white-space:nowrap;">+32,6%</td></tr>
+<tr class="total"><td style="text-align:left;">Lucro líquido (controladores)</td><td>9.953</td><td>6.847</td><td>6.436</td><td class="proj">7.962</td><td>23.236</td><td class="proj">31.198</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>8.164</td><td>12.081</td><td>14.617</td><td>(21.048)</td><td>34.862</td><td>13.814</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+21,9%</td><td style="white-space:nowrap;">−43,3%</td><td style="white-space:nowrap;">−56,0%</td><td style="white-space:nowrap;">−137,8%</td><td style="white-space:nowrap;">−33,3%</td><td style="white-space:nowrap;">+125,8%</td></tr>
+</table></div>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 2/2</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Vendas de minério de ferro (Mt)</td><td>69</td><td>80</td><td>86</td><td class="proj">88</td><td>235</td><td class="proj">323</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>66</td><td>77</td><td>86</td><td>85</td><td>229</td><td>314</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+3,9%</td><td style="white-space:nowrap;">+3,1%</td><td style="white-space:nowrap;">+0,3%</td><td style="white-space:nowrap;">+4,1%</td><td style="white-space:nowrap;">+2,3%</td><td style="white-space:nowrap;">+2,8%</td></tr>
+<tr><td style="text-align:left;">EBITDA proforma (US$)</td><td>3.895</td><td>4.066</td><td>3.508</td><td class="proj">3.300</td><td>11.469</td><td class="proj">14.769</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>3.212</td><td>3.424</td><td>4.399</td><td>4.834</td><td>11.035</td><td>15.869</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+21,3%</td><td style="white-space:nowrap;">+18,8%</td><td style="white-space:nowrap;">−20,3%</td><td style="white-space:nowrap;">−31,7%</td><td style="white-space:nowrap;">+3,9%</td><td style="white-space:nowrap;">−6,9%</td></tr>
+<tr><td style="text-align:left;">Custo C1 (US$/t)</td><td>23,60</td><td>24,10</td><td>23,10</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>21,00</td><td>22,20</td><td>20,70</td><td>21,30</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+US$ 2,60</td><td style="white-space:nowrap;">+US$ 1,90</td><td style="white-space:nowrap;">+US$ 2,40</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+<tr><td style="text-align:left;">Dívida líq. expandida (US$)</td><td>17.792</td><td>16.677</td><td>16.413</td><td class="proj">17.371</td><td>16.413</td><td class="proj">17.371</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>18.242</td><td>17.448</td><td>16.640</td><td>15.579</td><td>16.640</td><td>15.579</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−2,5%</td><td style="white-space:nowrap;">−4,4%</td><td style="white-space:nowrap;">−1,4%</td><td style="white-space:nowrap;">+11,5%</td><td style="white-space:nowrap;">−1,4%</td><td style="white-space:nowrap;">+11,5%</td></tr>
+</table></div>
+<p class="methodnote">Trimestres reportados (ITR e releases), isolados; comparativo: os mesmos trimestres de 2025 (o 4T25 carrega impairment). 4T26E = ano projetado menos o realizado no 9M26. O lucro de 2026E já tem R$ 23,2 bi realizados.</p>
+<h3>Quadro setorial — Siderurgia e mineração</h3>
+<div class="tablewrap"><table class="fin qs-tbl">
+<tr><th style="text-align:left;">Quadro setorial — Siderurgia e mineração</th><th>2023A</th><th>2024A</th><th>2025A</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th style="text-align:left;">Excel (Cenário Base)</th></tr>
+<tr><td style="text-align:left;">Receita líquida (R$ MM)</td><td>208.066</td><td>206.005</td><td>213.595</td><td class="pos">214.335</td><td class="pos">209.896</td><td style="text-align:left;color:var(--ink-faint);">linha 155</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (a/a)</td><td class="neg">−8,1%</td><td class="neg">−1,0%</td><td>3,7%</td><td class="pos">0,3%</td><td class="neg">−2,1%</td><td style="text-align:left;color:var(--ink-faint);">linha 156</td></tr>
+<tr><td style="text-align:left;">EBITDA (R$ MM)</td><td>98.233</td><td>83.289</td><td>88.179</td><td class="pos">77.537</td><td class="pos">72.830</td><td style="text-align:left;color:var(--ink-faint);">linha 157</td></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>47,2%</td><td>40,4%</td><td>41,3%</td><td class="pos">36,2%</td><td class="pos">34,7%</td><td style="text-align:left;color:var(--ink-faint);">linha 158</td></tr>
+<tr><td style="text-align:left;">EBIT (R$ MM)</td><td>65.272</td><td>55.459</td><td>31.969</td><td class="pos">42.400</td><td class="pos">40.099</td><td style="text-align:left;color:var(--ink-faint);">linha 170</td></tr>
+<tr><td style="text-align:left;">Lucro líquido (R$ MM)</td><td>39.940</td><td>31.592</td><td>13.814</td><td class="pos">31.198</td><td class="pos">28.528</td><td style="text-align:left;color:var(--ink-faint);">linha 181</td></tr>
+<tr><td style="text-align:left;">Margem líquida</td><td>19,2%</td><td>15,3%</td><td>6,5%</td><td class="pos">14,6%</td><td class="pos">13,6%</td><td style="text-align:left;color:var(--ink-faint);">linha 182</td></tr>
+<tr><td style="text-align:left;">Dívida líquida / EBITDA</td><td>0,9x</td><td>1,2x</td><td>1,0x</td><td class="pos">1,2x</td><td class="pos">1,3x</td><td style="text-align:left;color:var(--ink-faint);">linha 399</td></tr>
+<tr><td style="text-align:left;">Cobertura de juros (EBIT / desp. financeira)</td><td>5,5x</td><td>2,4x</td><td>4,0x</td><td class="pos">6,1x</td><td class="pos">5,9x</td><td style="text-align:left;color:var(--ink-faint);">linha 408</td></tr>
+<tr><td style="text-align:left;">ROIC</td><td>15,2%</td><td>11,7%</td><td>7,7%</td><td class="pos">9,7%</td><td class="pos">8,6%</td><td style="text-align:left;color:var(--ink-faint);">linha 407</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>20,9%</td><td>15,3%</td><td>7,5%</td><td class="pos">16,3%</td><td class="pos">13,8%</td><td style="text-align:left;color:var(--ink-faint);">linha 406</td></tr>
+<tr><td style="text-align:left;">Payout</td><td>70,0%</td><td>65,4%</td><td>144,6%</td><td class="pos">74,0%</td><td class="pos">48,7%</td><td style="text-align:left;color:var(--ink-faint);">linha 409</td></tr>
+<tr><td style="text-align:left;">Volume vendido (mil t)</td><td>300.919</td><td>306.652</td><td>314.358</td><td class="pos">323.100</td><td class="pos">325.000</td><td style="text-align:left;color:var(--ink-faint);">linha 100</td></tr>
+<tr><td style="text-align:left;">Preço médio por tonelada</td><td>113,25</td><td>102,54</td><td>95,85</td><td class="pos">93,72</td><td class="pos">85,99</td><td style="text-align:left;color:var(--ink-faint);">linha 110</td></tr>
+<tr><td style="text-align:left;">Custo caixa por tonelada</td><td>22,30</td><td>21,80</td><td>21,30</td><td class="pos">23,40</td><td class="pos">22,00</td><td style="text-align:left;color:var(--ink-faint);">linha 111</td></tr>
+</table></div>
+<h3>Endividamento, retorno e cobertura</h3><div class="tablewrap"><table class="fin"><tr><th></th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Dívida líquida financeira (R$ MM)</td><td>42.651</td><td>60.596</td><td>58.150</td><td class="proj">73.076</td><td class="proj">84.336</td></tr><tr><td>Dívida líq. expandida c/ arrendamento (R$ MM)</td><td>85.925</td><td>99.890</td><td>86.720</td><td class="proj">91.199</td><td class="proj">94.171</td></tr><tr><td>Dívida líq. expandida (US$ MM, definição Vale)</td><td>16.164</td><td>16.466</td><td>15.579</td><td class="proj">17.371</td><td class="proj">17.045</td></tr><tr><td>DL expandida ÷ EBITDA proforma</td><td>0,9x</td><td>1,2x</td><td>1,0x</td><td class="proj">1,2x</td><td class="proj">1,3x</td></tr><tr><td>DL ÷ EBITDA ajustado (definição Vale)</td><td>0,5x</td><td>0,7x</td><td>0,7x</td><td class="proj">1,0x</td><td class="proj">1,2x</td></tr><tr><td>ROE</td><td>20,9%</td><td>15,3%</td><td>7,5%</td><td class="proj">16,3%</td><td class="proj">13,8%</td></tr><tr><td>ROIC (EBIT × 66%)</td><td>15,2%</td><td>11,7%</td><td>7,7%</td><td class="proj">9,7%</td><td class="proj">8,6%</td></tr><tr><td>ROIC − WACC</td><td>3,4 p.p.</td><td class="neg">−0,1 p.p.</td><td class="neg">−4,2 p.p.</td><td class="proj neg">−2,1 p.p.</td><td class="proj neg">−3,2 p.p.</td></tr><tr><td>Cobertura de juros (EBIT ÷ desp. financeira)</td><td>5,5x</td><td>2,4x</td><td>4,0x</td><td class="proj">6,1x</td><td class="proj">5,9x</td></tr><tr><td>Capex ÷ D&A</td><td>1,9x</td><td>2,1x</td><td>1,9x</td><td class="proj">1,5x</td><td class="proj">1,7x</td></tr></table></div>
+<p class="methodnote">ROIC com a alíquota estatutária de 34% sobre a dívida expandida mais o patrimônio: fica abaixo do WACC (em reais) nos anos de preço baixo; com a alíquota caixa projetada de 16% o retorno sobe. A relação publicada pela Vale (dívida líquida ÷ EBITDA ajustado em US$) foi de 0,7x em 2025, reconciliada no Excel.</p>
+<h3>Cronograma da dívida em 30/09/2026 (principal)</h3><div class="tablewrap"><table class="fin"><tr><th>Vencimento</th><th>4T26</th><th>2027</th><th>2028</th><th>2029</th><th>2030–32</th><th>2033+</th><th>Total</th></tr><tr><td>Principal (R$ MM)</td><td>647</td><td>4.656</td><td>3.258</td><td>15.325</td><td>23.883</td><td>41.806</td><td>89.575</td></tr><tr><td>% do total</td><td>0,7%</td><td>5,2%</td><td>3,6%</td><td>17,1%</td><td>26,7%</td><td>46,7%</td><td>100,0%</td></tr></table></div>
+<p class="methodnote">Taxas médias: bônus em US$ 6,05%; debêntures em reais 7,54% (trocadas para dólar a 3,17%); contratos internacionais 5,28%–5,73%. O caixa projetado fica positivo nos três cenários (mínimo de R$ 12,9 bi no Conservador), com captações líquidas de rolagem em 2027E–29E.</p>
+<h3>Proventos — histórico e projeção</h3><div class="tablewrap"><table class="fin"><tr><th></th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th></tr><tr><td>Dividendos e JCP pagos (R$ MM)</td><td>34.157</td><td>27.967</td><td>20.663</td><td>19.971</td><td class="proj">23.090</td><td class="proj">13.893</td><td class="proj">14.903</td></tr><tr><td>Recompra de ações (R$ MM)</td><td>30.640</td><td>13.593</td><td>2.054</td><td>0</td><td class="proj">1.091</td><td class="proj">0</td><td class="proj">0</td></tr><tr><td>Dividendo por ação (R$)</td><td>7,62</td><td>6,50</td><td>4,84</td><td>4,68</td><td class="proj">5,43</td><td class="proj">3,26</td><td class="proj">3,50</td></tr><tr><td>Payout sobre o lucro do ano</td><td>35,6%</td><td>70,0%</td><td>65,4%</td><td>144,6%</td><td class="proj">74,0%</td><td class="proj">48,7%</td><td class="proj">49,3%</td></tr><tr><td>Dividend yield</td><td>8,6%</td><td>8,4%</td><td>8,9%</td><td>6,5%</td><td class="proj">9,5%</td><td class="proj">5,7%</td><td class="proj">6,1%</td></tr></table></div>
+<h3>Múltiplos (histórico a preço de fim de ano; projeção ao preço atual)</h3><div class="tablewrap"><table class="fin"><tr><th></th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>EV/Receita</td><td>2,0x</td><td>1,6x</td><td>1,9x</td><td class="proj">1,6x</td><td class="proj">1,6x</td></tr><tr><td>EV/EBIT</td><td>6,5x</td><td>6,1x</td><td>12,5x</td><td class="proj">8,0x</td><td class="proj">8,5x</td></tr><tr><td>EV/EBITDA proforma</td><td>4,3x</td><td>4,1x</td><td>4,5x</td><td class="proj">4,4x</td><td class="proj">4,7x</td></tr><tr><td>P/L</td><td>8,3x</td><td>7,4x</td><td>22,2x</td><td class="proj">7,8x</td><td class="proj">8,5x</td></tr><tr><td>P/VPA</td><td>1,7x</td><td>1,1x</td><td>1,7x</td><td class="proj">1,3x</td><td class="proj">1,2x</td></tr><tr><td>LPA (R$)</td><td>9,29</td><td>7,40</td><td>3,24</td><td class="proj">7,33</td><td class="proj">6,70</td></tr><tr><td>Payout (pagos ÷ lucro)</td><td>70,0%</td><td>65,4%</td><td>144,6%</td><td class="proj">74,0%</td><td class="proj">48,7%</td></tr></table></div>
+<p class="src">Excel — Cenário Base, seções 2, 3 e 6; Premissas (cronograma).</p>
+</section>
+<section class="block" id="s14">
+<div class="block-head"><span class="block-num">07</span><h2>Market Cap</h2></div>
+
+<p>O valor de mercado é de <b>R$ 243 bi</b> (4.256 milhões de ações a R$ 57,19). Somando dívida líquida expandida sem arrendamentos (R$ 86,3 bi), não controladores (R$ 13,9 bi) e outros ajustes (R$ 47,2 bi), o EV de mercado na mesma base do DCF é de R$ 391 bi (5,0x o EBITDA proforma de 2026E; 5,4x o de 2027E). O EV do Base é R$ 397 bi (1,02x o de mercado) e o equity, R$ 249 bi (1,02x o valor de mercado).</p>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">O que o preço embute (mantendo o resto do Base)</th><th>Implícito</th><th>Base</th></tr><tr><td style="text-align:left;">g na perpetuidade</td><td>3,86%</td><td>4,00%</td></tr><tr><td style="text-align:left;">WACC</td><td>11,92%</td><td>11,80%</td></tr><tr><td style="text-align:left;">Ke (mesmos pesos e Kd)</td><td>13,41%</td><td>13,25%</td></tr><tr><td style="text-align:left;">Minério 61% Fe em 2030E (deslocamento uniforme da curva)</td><td>US$ 89,66/t</td><td>US$ 90,00/t</td></tr></table></div>
+<p class="methodnote">Os quatro números dizem o mesmo: ao preço de hoje o mercado está muito perto das premissas do Base.</p>
+<p class="src">Excel — Cenários (reverse, bisseção do WACC e matriz setorial); Premissas (ponte).</p>
+</section>
+<section class="block" id="s15">
+<div class="block-head"><span class="block-num">08</span><h2>Peers — Comparáveis</h2></div>
+
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Empresa</th><th>EV/EBITDA</th><th>P/L</th><th>P/L futuro</th><th>Margem EBITDA</th><th>ROE</th><th>DL/EBITDA</th><th>Yield</th></tr><tr><td style="text-align:left;"><b>Vale (VALE3)</b></td><td>4,4x</td><td>7,8x</td><td>8,5x</td><td>41,3%</td><td>7,5%</td><td>1,0x</td><td>8,2%</td></tr><tr><td style="text-align:left;">CSN Mineração (CMIN3)</td><td>8,2x</td><td>21,9x</td><td>101,2x</td><td>24,0%</td><td>19,2%</td><td>0,7x</td><td>12,0%</td></tr><tr><td style="text-align:left;">CSN (CSNA3)</td><td>8,8x</td><td>n/s</td><td>—</td><td>13,2%</td><td>−26,5%</td><td>7,9x</td><td>—</td></tr><tr><td style="text-align:left;">Gerdau (GGBR4)</td><td>5,2x</td><td>17,6x</td><td>8,2x</td><td>15,8%</td><td>4,9%</td><td>0,9x</td><td>2,4%</td></tr><tr><td style="text-align:left;">Usiminas (USIM5)</td><td>1,9x</td><td>4,2x</td><td>5,4x</td><td>18,0%</td><td>6,0%</td><td>0,6x</td><td>—</td></tr><tr><td style="text-align:left;">CBA (CBAV3)</td><td>6,4x</td><td>6,9x</td><td>15,4x</td><td>17,0%</td><td>18,1%</td><td>2,0x</td><td>0,4%</td></tr><tr><td style="text-align:left;">BHP (BHP)</td><td>6,7x</td><td>18,9x</td><td>15,8x</td><td>50,9%</td><td>17,5%</td><td>0,5x</td><td>4,6%</td></tr><tr><td style="text-align:left;">Rio Tinto (RIO)</td><td>6,4x</td><td>10,5x</td><td>9,8x</td><td>37,1%</td><td>16,9%</td><td>0,8x</td><td>6,0%</td></tr><tr><td style="text-align:left;">Fortescue (FMG)</td><td>3,8x</td><td>10,5x</td><td>15,8x</td><td>48,1%</td><td>14,2%</td><td>0,1x</td><td>7,6%</td></tr><tr><td style="text-align:left;"><b>Mediana dos 8 peers</b></td><td>6,4x</td><td>10,5x</td><td>—</td><td>21,0%</td><td>15,5%</td><td>0,8x</td><td>—</td></tr></table></div>
+<p class="methodnote">StockAnalysis (S&amp;P Global), 27/11/2026, últimos 12 meses; Vale: EV/EBITDA e P/L de 2026E ao preço atual, P/L futuro = preço ÷ LPA 2027E, margem, ROE e alavancagem de 2025. BHP, Fortescue e Rio em moeda local; CSNA3 com prejuízo (P/L n/s).</p>
+<h3>Múltiplos forward × histórico da própria Vale</h3>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Múltiplo</th><th>Média 2022–25</th><th>Mín–máx 2022–25</th><th>2026E</th><th>2027E</th><th>2028E</th></tr><tr><td style="text-align:left;">EV/EBITDA proforma</td><td>4,3x</td><td>4,1x–4,5x</td><td>4,4x</td><td>4,7x</td><td>4,5x</td></tr><tr><td style="text-align:left;">P/L</td><td>10,5x</td><td>4,2x–22,2x</td><td>7,8x</td><td>8,5x</td><td>8,1x</td></tr></table></div>
+<h3>Benchmarking — Vale × mediana dos peers</h3>
+<figure class="radar-fig">
+<svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="rd-t">Benchmarking Vale vs Mediana peers</title><desc id="rd-d">Margem EBITDA: Vale 69% × Mediana peers 35%; ROE: Vale 25% × Mediana peers 52%; Alavancagem (DL ÷ EBITDA): Vale 75% × Mediana peers 80%; CAPEX/Receita (menor = mais leve): Vale 37% × Mediana peers 39%; Dividend yield (12m): Vale 68% × Mediana peers 44%</desc>
+<polygon points="380.0,205.0 418.0,232.6 403.5,277.4 356.5,277.4 342.0,232.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,165.0 456.1,220.3 427.0,309.7 333.0,309.7 303.9,220.3" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,125.0 494.1,207.9 450.5,342.1 309.5,342.1 265.9,207.9" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,85.0 532.2,195.6 474.0,374.4 286.0,374.4 227.8,195.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<line x1="380.0" y1="245" x2="380.0" y2="85.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="532.2" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="474.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="286.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="227.8" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<polygon points="380.0,189.0 458.8,219.4 455.7,349.2 342.9,296.0 312.4,223.0" style="fill:var(--ink-muted,#4A5550);stroke:var(--ink-muted,#4A5550)" fill-opacity="0.1" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="380.0" cy="189.0" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="458.8" cy="219.4" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="455.7" cy="349.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="342.9" cy="296.0" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="312.4" cy="223.0" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<polygon points="380.0,134.9 418.0,232.6 450.9,342.6 344.8,293.5 275.9,211.2" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.2" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="380.0" cy="134.9" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="418.0" cy="232.6" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="450.9" cy="342.6" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="344.8" cy="293.5" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="275.9" cy="211.2" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<text x="380.0" y="70.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">Margem EBITDA</tspan></text>
+<text x="551.2" y="189.4" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="551.2" dy="0">ROE</tspan></text>
+<text x="485.8" y="404.6" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="485.8" dy="0">Alavancagem (DL ÷</tspan><tspan x="485.8" dy="17">EBITDA)</tspan></text>
+<text x="274.2" y="404.6" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="274.2" dy="0">CAPEX/Receita (menor</tspan><tspan x="274.2" dy="17">= mais leve)</tspan></text>
+<text x="208.8" y="189.4" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="208.8" dy="0">Dividend yield (12m)</tspan></text>
+<line x1="195.0" y1="476" x2="230.0" y2="476" style="stroke:var(--accent,#2F5D50)" stroke-width="5" stroke-linecap="round"/><text x="238.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Vale</text>
+<line x1="400.0" y1="476" x2="435.0" y2="476" style="stroke:var(--ink-muted,#4A5550)" stroke-width="5" stroke-linecap="round"/><text x="443.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Mediana peers</text>
+</svg>
+<figcaption>Benchmarking Vale vs Mediana peers — score 0–100% por banda fixa (100% = melhor extremo; eixos "menor = melhor" invertidos). Valores no quadro abaixo.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin radar-tbl">
+<tr><th style="text-align:left;">Indicador (eixo do radar)</th><th>Vale</th><th>Mediana peers</th><th>Score Vale</th><th>Score setor</th></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>41,3%</td><td>21,0%</td><td>69%</td><td>35%</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>7,5%</td><td>15,5%</td><td>25%</td><td>52%</td></tr>
+<tr><td style="text-align:left;">Alavancagem (DL ÷ EBITDA)</td><td>1,0x</td><td>0,8x</td><td>75%</td><td>80%</td></tr>
+<tr><td style="text-align:left;">CAPEX/Receita (menor = mais leve)</td><td>15,6%</td><td>15,1%</td><td>37%</td><td>39%</td></tr>
+<tr><td style="text-align:left;">Dividend yield (12m)</td><td>8,2%</td><td>5,3%</td><td>68%</td><td>44%</td></tr>
+</table></div>
+<h3>Transações passadas do setor</h3>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Transação</th><th style="text-align:left;">Comprador</th><th>Data</th><th>EV/EBITDA pago</th><th>Fonte</th></tr><tr><td style="text-align:left;">Vale Base Metals — 10% (EV implícito de 100%; US$ MM)</td><td style="text-align:left;">Manara Minerals (Ma'aden/PIF)</td><td>27/07/2023</td><td>10,4x</td><td>F18</td></tr><tr><td style="text-align:left;">CSN Mineração — 10,74% (R$ MM)</td><td style="text-align:left;">Itochu</td><td>06/11/2024</td><td>5,9x</td><td>F19</td></tr><tr><td style="text-align:left;">OZ Minerals — 100% (A$ MM)</td><td style="text-align:left;">BHP</td><td>22/12/2022</td><td>13,9x</td><td>F20</td></tr></table></div>
+<div class="callout"><div class="lbl">Leitura</div><p>A Vale negocia abaixo de BHP e Rio Tinto em EV/EBITDA (Fortescue está abaixo dela), abaixo das três em P/L futuro e em linha com a própria história de EV/EBITDA. O desconto é coerente com custo de capital em reais, passivos de reparação e concentração em minério/China. Por isso os múltiplos de pares entram como cross-check, não como âncora; as transações de cobre e metais básicos (VBM, OZ Minerals) não são aplicadas ao EBITDA consolidado — só a de minério de ferro (CSN Mineração) entra no football field.</p></div>
+<p class="src">Excel — Peers (tabela, transações e BENCHMARKING) e Cenário Base, seção 6; F08, F18, F19, F20.</p>
+</section>
+<section class="block" id="s16">
+<div class="block-head"><span class="block-num">09</span><h2>Análise de Sensibilidade</h2></div>
+
+<h3 style="margin-top:0;">WACC × g (fórmulas vivas do Excel)</h3><div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ g</th><th>3,0%</th><th>3,5%</th><th>4,0%</th><th>4,5%</th><th>5,0%</th></tr><tr><th>10,14%</th><td>70,42</td><td>77,22</td><td>85,12</td><td>94,42</td><td>105,53</td></tr><tr><th>10,97%</th><td>58,95</td><td>64,23</td><td>70,28</td><td>77,26</td><td>85,41</td></tr><tr><th>11,80%</th><td>49,65</td><td>53,86</td><td class="hl">58,61</td><td>64,02</td><td>70,21</td></tr><tr><th>12,63%</th><td>41,96</td><td>45,39</td><td>49,20</td><td>53,49</td><td>58,34</td></tr><tr><th>13,46%</th><td>35,51</td><td>38,34</td><td>41,46</td><td>44,92</td><td>48,80</td></tr></table></div>
+<p class="methodnote">Célula destacada = Base. Um passo acima no WACC (12,63%) leva o preço a R$ 49,20 (−16%); um passo abaixo (10,97%), a R$ 70,28 (+20%). A linha de 13,46% equivale ao WACC com o beta setorial (13,47%).</p>
+<h3>Matriz do setor: preço do minério × câmbio</h3><div class="tablewrap"><table class="sensitivity"><tr><th>Câmbio \ minério (Δ US$/t)</th><th>−10</th><th>−5</th><th>0</th><th>+5</th><th>+10</th></tr><tr><th>−10%</th><td>13,12</td><td>32,19</td><td>51,25</td><td>70,32</td><td>89,38</td></tr><tr><th>−5%</th><td>14,68</td><td>34,81</td><td>54,93</td><td>75,06</td><td>95,18</td></tr><tr><th>0%</th><td>16,24</td><td>37,43</td><td class="hl">58,61</td><td>79,80</td><td>100,98</td></tr><tr><th>+5%</th><td>17,81</td><td>40,05</td><td>62,29</td><td>84,54</td><td>106,78</td></tr><tr><th>+10%</th><td>19,37</td><td>42,67</td><td>65,97</td><td>89,28</td><td>112,58</td></tr></table></div>
+<p class="methodnote">Colunas: deslocamento uniforme da curva do Base do 4T26 em diante (2030E: US$ 80 a 100/t); linhas: variação percentual da trajetória de câmbio. Aproximação: custos, capex e tributos do Base. A faixa é muito mais larga que a banda dos cenários: o preço do minério é o risco dominante.</p>
+<h3>WACC × múltiplo de saída (cross-check do valor terminal)</h3><div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ EV/EBITDA de saída</th><th>4,0x</th><th>4,5x</th><th>5,0x</th><th>5,5x</th><th>6,0x</th></tr><tr><th>10,14%</th><td>44,35</td><td>51,65</td><td>58,95</td><td>66,25</td><td>73,55</td></tr><tr><th>10,97%</th><td>42,19</td><td>49,27</td><td>56,34</td><td>63,42</td><td>70,50</td></tr><tr><th>11,80%</th><td>40,10</td><td>46,97</td><td class="hl">53,83</td><td>60,70</td><td>67,56</td></tr><tr><th>12,63%</th><td>38,09</td><td>44,75</td><td>51,41</td><td>58,07</td><td>64,73</td></tr><tr><th>13,46%</th><td>36,15</td><td>42,62</td><td>49,08</td><td>55,54</td><td>62,00</td></tr></table></div>
+<h3>Testes de ponte e método (Base)</h3>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Teste</th><th>Preço por ação</th><th>vs. Base</th></tr><tr><td style="text-align:left;">Base (Gordon)</td><td>R$ 58,61</td><td>—</td></tr><tr><td style="text-align:left;">Valor terminal por múltiplo de saída 5,0x</td><td>R$ 53,83</td><td>−8,2%</td></tr><tr><td style="text-align:left;">Só dívida líquida expandida (sem outros ajustes)</td><td>R$ 69,69</td><td>+18,9%</td></tr><tr><td style="text-align:left;">Deduzindo também o descomissionamento (ARO) líquido de IR</td><td>R$ 55,44</td><td>−5,4%</td></tr><tr><td style="text-align:left;">WACC com beta setorial (g do Base)</td><td>R$ 41,46</td><td>−29,3%</td></tr></table></div>
+<p class="src">Excel — Cenários (matrizes) e Cenário Base, seção 4.</p>
+</section>
+<section class="block" id="s17">
+<div class="block-head"><span class="block-num">10</span><h2>Fluxo de Caixa Descontado (FCFF)</h2></div>
+
+<h3 style="margin-top:0;">Premissas que sustentam o preço</h3>
+<p class="src">Valores do 1º ao último ano projetado nos três cenários; todas as premissas, com fonte e racional, estão na aba Premissas do Excel.</p>
+<div class="tablewrap"><table class="fin pr-tbl">
+<tr><th style="text-align:left;">Premissa que move o preço</th><th>Histórico (último ano)</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th style="text-align:left;">Base da escolha · Fonte</th><th style="text-align:left;">Racional — por que este valor</th></tr>
+<tr><td style="text-align:left;">Vendas de finos de minério de ferro<span style="color:var(--ink-faint);"> (Mt)</span></td><td>273,0</td><td>281,9 → 295,5</td><td class="pos">282,2 → 297,0</td><td>282,5 → 298,0</td><td style="text-align:left;">Guidance da companhia · F03; F06; F11</td><td style="text-align:left;font-size:0.85em;">2026E: 9M26 204,9 + 4T26E ~77,3 (produção no piso do guidance 335-345 Mt). 2027E 283: teleconferência indica ~5 Mt em risco; 2028-30E sobem para 297, com vendas totais de 345 Mt em 2030 (~96% da produção de ~360 Mt do guidance). Alerta de faixa: acima de 2023-25 (257-273) pelos ramp-ups (Capanema, VGR1, Serra Sul +20). Cairia com novas restrições em Serra Norte.</td></tr>
+<tr><td style="text-align:left;">Preço de referência do minério de ferro 61% Fe (US$/dmt)<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>102,40</td><td>99,00 → 89,50</td><td class="pos">99,20 → 90,00</td><td>99,35 → 90,25</td><td style="text-align:left;">Consenso de mercado · F03; F13; F17; F23</td><td style="text-align:left;font-size:0.85em;">2026E 99,2 = 9M26 (103,6/105,0/96,7 ponderado por vendas, ~101,7) e 4T26 ~92 (spot 62% US$ 90,7 em 27/11). 2027E 91 (Goldman 92, UBS 95, Westpac/Austrália ~83); 2028-29E 89 e 2030E 90 nominal ≈ queda real, entre o planejamento da Vale (85, 62% Fe) e o suporte de custo de ~US$ 90 citado pelo Goldman. Alerta de faixa: abaixo da faixa 2023-25 (102-120) porque Simandou e a demanda fraca da China deslocam o preço. Cairia com Simandou mais rápido; subiria com estímulo na China ou paradas de oferta.</td></tr>
+<tr><td style="text-align:left;">Prêmio (desconto) realizado dos finos vs 61% Fe<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>−10,80</td><td>−9,90 → −9,50</td><td class="pos">−9,90 → −9,50</td><td>−9,90 → −9,50</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">Realizado − referência: −12,1/−11,7/−14,1/−10,8 em 2022-25 e −9,9 no 9M26 (fretes e ajustes provisórios). −9,5 de 2027 em diante: mais minério de médio teor de Carajás no mix e prêmio por baixa alumina. Alerta de faixa: melhor que 2023-25 pelo mix; igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Vendas de pelotas<span style="color:var(--ink-faint);"> (Mt)</span></td><td>32,8</td><td>33,2 → 40,0</td><td class="pos">33,2 → 40,0</td><td>33,2 → 40,0</td><td style="text-align:left;">Guidance da companhia · F06</td><td style="text-align:left;font-size:0.85em;">2026E 33,2 (9M26 24,2; guidance de aglomerados 30-34 Mt). Sobe 2 Mt/ano até 40 em 2030E, bem abaixo do guidance 2030 de 60-70 Mt de aglomerados (inclui briquetes, ainda sem prazo claro). Alerta de faixa: 40 acima de 2023-25. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Prêmio realizado das pelotas vs 61% Fe<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>31,60</td><td>33,00 → 32,00</td><td class="pos">33,00 → 32,00</td><td>33,00 → 32,00</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">Realizado − referência: 68/42/45/32 em 2022-25 e ~33 no 9M26; 32 a partir de 2027 (repete 2025, mercado de pelotas pressionado). Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Outras receitas de ferrosos e logística<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>725</td><td>690 → 700</td><td class="pos">690 → 700</td><td>690 → 700</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">Receita de Ferrosos − finos − pelotas: 483/518/715/726 em 2022-25 e 513 no 9M26; 700 estável. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Vendas de ROM<span style="color:var(--ink-faint);"> (Mt)</span></td><td>8,5</td><td>7,7 → 8,0</td><td class="pos">7,7 → 8,0</td><td>7,7 → 8,0</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">8,2/8,3/8,0/8,5 Mt em 2022-25 e 5,7 no 9M26; 8,0 Mt estáveis. Alerta de faixa: 7,7 em 2026E abaixo de 2023-25 pelo 9M26 menor. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Custo caixa C1 (ex-compras de terceiros)<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>21,30</td><td>23,45 → 19,90</td><td class="pos">23,40 → 19,80</td><td>23,38 → 19,70</td><td style="text-align:left;">Guidance da companhia · F06; F11</td><td style="text-align:left;font-size:0.85em;">2026E 23,4: guidance 22,5-23,5 e teleconferência indica perto do teto (9M26 23,6). Caminha para 19,8 em 2030E, pouco acima do guidance 2030 de 18-19,5 (real, câmbio 5,50), pela inflação nominal e câmbio. Alerta de faixa: 2029-30E abaixo de 2023-25 (21,3-22,3) via ramp-up de ativos de baixo custo e programa de produtividade.</td></tr>
+<tr><td style="text-align:left;">Demais custos por tonelada vendida (além do C1)<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>30,64</td><td>36,45 → 32,80</td><td class="pos">36,40 → 32,70</td><td>36,37 → 32,65</td><td style="text-align:left;">Guidance da companhia · F03; F06; F11</td><td style="text-align:left;font-size:0.85em;">Custo implícito (receita − EBITDA de Ferrosos) ÷ t vendida − C1: 31,6/28,4/31,5/30,6 em 2022-25 e 35,8 no 9M26 (bunker e frete). 4T26E ~38 (all-in acima do 3T26). Recua para 32,7 em 2030E: o all-in guidance 2030 &lt; US$ 50 vira ~US$ 52,5 de custo total por t (conservador vs guidance). Frete 2027 marcado a mercado seria ~US$ 24-25/t (teleconferência), parcialmente protegido (67% do bunker a US$ 78/bbl). Alerta de faixa: acima de 2023-25.</td></tr>
+<tr><td style="text-align:left;">Vendas de cobre — segmento Cobre (Salobo, Sossego e outros)<span style="color:var(--ink-faint);"> (kt)</span></td><td>279,0</td><td>307,5 → 369,0</td><td class="pos">308,0 → 375,0</td><td>308,5 → 379,0</td><td style="text-align:left;">Guidance da companhia · F06</td><td style="text-align:left;font-size:0.85em;">2026E 308: 9M26 220 + 4T26E ~88 (guidance total 360-380 kt, metade superior; o segmento é ~80% do total, resto no níquel). Rumo a ~375 em 2030E, coerente com o guidance total de 420-500 kt em 2030 (Salobo CPF, Bacaba). Alerta de faixa: acima de 2023-25 (234-279).</td></tr>
+<tr><td style="text-align:left;">Preço do cobre LME<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>9.945</td><td>13.340 → 13.400</td><td class="pos">13.380 → 13.500</td><td>13.420 → 13.600</td><td style="text-align:left;">Consenso de mercado · F13; F17</td><td style="text-align:left;font-size:0.85em;">2026E: 1T-3T26 12.844/13.329/14.104 e 4T26 ~13.300 (out ~14.500, nov ~13.200, spot 12.311 em 27/11). 2027E 13.000: entre o spot e as previsões (pesquisa Reuters de 29/10: 14.012, anterior à queda de novembro); alta nominal leve até 13.500. Alerta de faixa: acima de 2023-25 (8,5-9,9 mil) pelo novo patamar de 2026.</td></tr>
+<tr><td style="text-align:left;">Prêmio (desconto) realizado do cobre vs LME<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>−182</td><td>450 → −100</td><td class="pos">450 → −100</td><td>450 → −100</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">−745/−518/−336/−182 em 2022-25 e +750 médio no 9M26 (ajuste de preços provisórios na alta); 4T26 negativo com a queda → +450 no ano; −100 depois (TC/RC baixos). Alerta de faixa: desconto menor que o de 2023-25 pelos TC/RC baixos e ajustes de preço. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Fator de subprodutos do cobre (receita ÷ volume × preço)<span style="color:var(--ink-faint);"> (x)</span></td><td>1,6554</td><td>1,4450 → 1,4500</td><td class="pos">1,4450 → 1,4500</td><td>1,4450 → 1,4500</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">1,33/1,38/1,43/1,66 em 2022-25 e 1,44 no 9M26 (ouro de Salobo). 1,45 = média 2023-25 (1,49) ligeiramente abaixo, sem supor ouro no pico. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Custo por tonelada de cobre (receita − EBITDA)<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>6.280</td><td>6.750 → 7.000</td><td class="pos">6.750 → 7.000</td><td>6.750 → 7.000</td><td style="text-align:left;">Histórico (média/tendência) · F03; F06</td><td style="text-align:left;font-size:0.85em;">(Receita − EBITDA do segmento) ÷ t: 7.289/6.312/6.484/6.280 em 2022-25 e 6.809 no 9M26; 6.750-7.000 (inflação parcialmente diluída por volume). Alerta de faixa pequeno. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Vendas de níquel<span style="color:var(--ink-faint);"> (kt)</span></td><td>173,0</td><td>189,0 → 215,0</td><td class="pos">189,0 → 215,0</td><td>189,0 → 215,0</td><td style="text-align:left;">Guidance da companhia · F06</td><td style="text-align:left;font-size:0.85em;">2026E 189: 9M26 139 + 4T26E ~50 (guidance 185-200 kt, metade superior). 215 em 2030E, piso do guidance 2030 de 210-250 kt. Alerta de faixa: acima de 2023-25 (155-173). Igual nos 3 cenários (sensibilidade pequena: margem baixa).</td></tr>
+<tr><td style="text-align:left;">Preço do níquel LME<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>15.160</td><td>16.850 → 17.300</td><td class="pos">16.880 → 17.500</td><td>16.890 → 17.800</td><td style="text-align:left;">Consenso de mercado · F13; F17</td><td style="text-align:left;font-size:0.85em;">2026E: 17.356/18.131/16.573 e 4T26 ~15.600 (spot 15.745). 2027E 16.300: entre o spot e a pesquisa de ~16.900; sobe devagar até 17.500 (superávit indonésio). Alerta de faixa: abaixo do máximo de 2023.</td></tr>
+<tr><td style="text-align:left;">Prêmio realizado do níquel vs LME<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>396</td><td>15 → 100</td><td class="pos">15 → 100</td><td>15 → 100</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">−1.936/+356/+266/+396 em 2022-25 e ~0 no 9M26; +100 conservador. Alerta de faixa: abaixo de 2023-25 porque o 9M26 realizou ~0 (desconto prudente). Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Fator de subprodutos do níquel<span style="color:var(--ink-faint);"> (x)</span></td><td>1,6049</td><td>1,5600 → 1,5500</td><td class="pos">1,5600 → 1,5500</td><td>1,5600 → 1,5500</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">1,29/1,29/1,39/1,61 em 2022-25 e 1,57 no 9M26 (cobre, cobalto e PGMs do Canadá); 1,55. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Custo por tonelada de níquel (receita − EBITDA)<span style="color:var(--ink-faint);"> (US$/t)</span></td><td>20.838</td><td>21.940 → 19.700</td><td class="pos">21.940 → 19.700</td><td>21.940 → 19.700</td><td style="text-align:left;">Guidance da companhia · F03; F06</td><td style="text-align:left;font-size:0.85em;">20.177/23.375/23.052/20.838 em 2022-25 e 22.273 no 9M26 (paradas programadas). 2027E 19.100: Vale projeta EBITDA de níquel de ~US$ 1,6 bi em 2027 com LME 16 mil (12/05/2026); o Base entrega ~US$ 1,2 bi (haircut de 25%). Alerta de faixa: abaixo de 2023-25 após as paradas de 2026; invalida se a otimização no Canadá não entregar. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">EBITDA de outros itens de Metais Básicos<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>−116</td><td>−100</td><td class="pos">−100</td><td>−100</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">67 (2022), 48, −182, −116 em 2023-25 e −74 no 9M26; −100/ano. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">EBITDA proforma não alocado (corporativo)<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>−1.289</td><td>−1.000</td><td class="pos">−1.000</td><td>−1.000</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">−1.025/−1.033/−1.146/−1.289 em 2022-25 e −717 no 9M26 (~−950 anualizado); −1.000. Alerta de faixa: menos negativo que 2024-25, em linha com o ritmo do 9M26. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Câmbio médio (R$/US$)<span style="color:var(--ink-faint);"> (R$/US$)</span></td><td>5,56</td><td>5,25 → 5,57</td><td class="pos">5,25 → 5,57</td><td>5,25 → 5,57</td><td style="text-align:left;">Macro (Focus/Bacen) · F09; F10</td><td style="text-align:left;font-size:0.85em;">2026E 5,25 = 9M26 efetivo 5,14 (receita R$ ÷ US$) e 4T26 a ~5,52 (PTAX out 5,13, nov 5,67; Focus fim de 2026 5,55). 2027-30 = média entre fins de ano do Focus de 19/11 (5,55/5,50/5,50/5,547/5,60). Igual nos 3 cenários para isolar preço, volume e custo; cada ±5% está na sensibilidade. Alerta de faixa: 2030E 5,57 marginalmente acima do máximo 2023-25 (5,56), seguindo o Focus.</td></tr>
+<tr><td style="text-align:left;">Investimento de manutenção<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>4.371</td><td>4.350 → 4.500</td><td class="pos">4.350 → 4.500</td><td>4.350 → 4.500</td><td style="text-align:left;">Guidance da companhia · F06</td><td style="text-align:left;font-size:0.85em;">2023-25: 4.269/4.538/4.371; guidance ~4,5 bi em 2026 e 2027+; 2026E 4.350 (total no piso de 5,4-5,7). Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Investimento de crescimento<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>1.136</td><td>1.100 → 1.300</td><td class="pos">1.100 → 1.300</td><td>1.100 → 1.300</td><td style="text-align:left;">Guidance da companhia · F06</td><td style="text-align:left;font-size:0.85em;">2023-25: 1.651/1.462/1.136; guidance ~1,1 (2026) e ~1,4 (2027+) com total &lt; US$ 6 bi; 1,25-1,30 deixa folga e bate com o consenso de capex (5,74-5,76 bi). Alerta de faixa: 2026E (1,10) pouco abaixo do mínimo 2023-25, em linha com o guidance. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Pagamentos de arrendamento<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>174</td><td>170</td><td class="pos">170</td><td>170</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">224/233/202/174 em 2022-25 e 125 no 9M26; US$ 170 mi/ano (deduzidos do FCFF; novos contratos = pagamentos). Alerta de faixa: abaixo de 2023-24. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">D&amp;A (% do imobilizado + intangível de abertura)<span style="color:var(--ink-faint);"> (%)</span></td><td>5,5%</td><td>6,4% → 6,2%</td><td class="pos">6,4% → 6,2%</td><td>6,4% → 6,2%</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">5,3%/5,7%/5,5% em 2023-25 e ~6,4% anualizado no 9M26 (R$ 13,8 bi); 6,2%-6,4%. Alerta de faixa: acima de 2023-25 pelo ritmo de 2026. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Alíquota caixa de IR/CSLL sobre o EBIT operacional<span style="color:var(--ink-faint);"> (%)</span></td><td>55,8%</td><td>16,0%</td><td class="pos">16,0%</td><td>16,0%</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">IR pago em caixa, já com o REFIS, foi 11%-16% do (EBITDA proforma − D&amp;A) em 2023-25 e 9%-11% nos trimestres de 2026 (planilha, DFC em US$); benefícios regionais e JCP. A alíquota efetiva contábil oscila muito. 16% fica no topo do caixa observado e abaixo da estatutária de 34% (o saldo do REFIS está na ponte). Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Fim do 1º exercício projetado<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>31/12/2026</td><td class="pos">31/12/2026</td><td>31/12/2026</td><td style="text-align:left;">Regulatório/contratual · F04</td><td style="text-align:left;font-size:0.85em;">Exercício social = ano civil.</td></tr>
+<tr><td style="text-align:left;">Data-base do balanço (última dívida líquida reportada)<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>30/09/2026</td><td class="pos">30/09/2026</td><td>30/09/2026</td><td style="text-align:left;">Regulatório/contratual · F04</td><td style="text-align:left;font-size:0.85em;">ITR 3T26 (30/09/2026, divulgado em 29/10/2026) é o último balanço; só entram no DCF os fluxos posteriores a esta data (4T26 em diante).</td></tr>
+<tr><td style="text-align:left;">Capex já realizado no ano (até 30/09/2026)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>19.963</td><td class="pos">19.963</td><td>19.963</td><td style="text-align:left;">Regulatório/contratual · F04</td><td style="text-align:left;font-size:0.85em;">DFC 9M26: adições ao imobilizado e intangível R$ 19.963 mi; entra no capex do período parcial.</td></tr>
+<tr><td style="text-align:left;">Outras receitas/eliminações (% de cobre + níquel)<span style="color:var(--ink-faint);"> (%)</span></td><td>−6,3%</td><td>−5,3% → −5,5%</td><td class="pos">−5,3% → −5,5%</td><td>−5,3% → −5,5%</td><td style="text-align:left;">Histórico (média/tendência) · F03</td><td style="text-align:left;font-size:0.85em;">Receita total − Ferrosos − Cobre − Níquel: +22% (2022, inclui outros negócios), +5% (2023), −3% (2024), −6% (2025) e −5% (9M26); −5,5% (eliminações). Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de recebimento (DSO)<span style="color:var(--ink-faint);"> (dias)</span></td><td>21,60</td><td>24</td><td class="pos">24</td><td>24</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">36/36/26/22 dias em 2022-25 e ~26 em set/26 (UDM); 24 dias. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de estoques (DIO, sobre custos caixa)<span style="color:var(--ink-faint);"> (dias)</span></td><td>95,07</td><td>88</td><td class="pos">88</td><td>88</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">72/75/85/95 dias em 2022-25 e ~88 em set/26; 88. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de pagamento (DPO, sobre custos caixa)<span style="color:var(--ink-faint);"> (dias)</span></td><td>89,12</td><td>95</td><td class="pos">95</td><td>95</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">72/85/78/89 dias em 2022-25 e ~99 em set/26 (extensão de prazos citada no 3T26); 95. Alerta de faixa explicado. Igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">NCG na data-base<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>11.392</td><td class="pos">11.392</td><td>11.392</td><td style="text-align:left;">Regulatório/contratual · F04</td><td style="text-align:left;font-size:0.85em;">= contas a receber + estoques − fornecedores (mesma definição da NCG do modelo).</td></tr>
+<tr><td style="text-align:left;">WACC<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>11,80%</td><td class="pos">11,80%</td><td>11,80%</td><td style="text-align:left;">Consenso de mercado · ANL</td><td style="text-align:left;font-size:0.85em;">Ke × E/(D+E) + Kd líq. × D/(D+E); mesmo valor nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Data do valuation<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>27/11/2026</td><td class="pos">27/11/2026</td><td>27/11/2026</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">Data da análise: referência do preço (fechamento de 27/11/2026) e dos prazos de desconto; Focus 19/11, PTAX e preços de commodities de 27/11.</td></tr>
+<tr><td style="text-align:left;">Crescimento na perpetuidade (g, nominal em R$)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>3,50%</td><td class="pos">4,00%</td><td>4,50%</td><td style="text-align:left;">Macro (Focus/Bacen) · F09</td><td style="text-align:left;font-size:0.85em;">4,0% nominal em reais ≈ IPCA de longo prazo do Focus (3,95% em 2030), crescimento real próximo de zero: mineração madura em minério, crescimento em cobre já no período explícito. Piso da faixa de 4-6% da casa.</td></tr>
+<tr><td style="text-align:left;">Dívida líquida expandida sem arrendamentos<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>86.251</td><td class="pos">86.251</td><td>86.251</td><td style="text-align:left;">Regulatório/contratual · F03</td><td style="text-align:left;font-size:0.85em;">= financeira líquida + Brumadinho + Samarco. Dívida líquida expandida publicada: US$ 16.413 mi, que inclui arrendamentos de US$ 602 mi (deduzidos do FCFF, por isso fora aqui).</td></tr>
+<tr><td style="text-align:left;">Participação de não controladores (valor justo)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>13.858</td><td class="pos">13.858</td><td>13.858</td><td style="text-align:left;">Benchmark de peers · F18</td><td style="text-align:left;font-size:0.85em;">= valor da transação de 10% da VBM × PTAX; supera o valor contábil (R$ 4.960 mi) porque o FCFF consolida 100% da VBM.</td></tr>
+<tr><td style="text-align:left;">Outros ajustes à ponte (fora da dívida expandida)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>47.151</td><td class="pos">47.151</td><td>47.151</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">= descaracterização + VP das despesas incorridas 2030-35 + debêntures participativas + concessões ferroviárias + REFIS + benefícios a empregados líquidos de IR. Obrigações que a Vale não soma na dívida líquida expandida e que o FCFF não paga.</td></tr>
+<tr><td style="text-align:left;">Ações em circulação (ex-tesouraria)<span style="color:var(--ink-faint);"> (MM)</span></td><td>—</td><td>4.255,8</td><td class="pos">4.255,8</td><td>4.255,8</td><td style="text-align:left;">Regulatório/contratual · F04</td><td style="text-align:left;font-size:0.85em;">ITR 3T26, nota 25: 4.439.159.764 ações emitidas − 183.396.969 em tesouraria = 4.255.762.795 (inclui 12 golden shares do Governo).</td></tr>
+</table></div>
+<h3>Narrativa</h3>
+<ul class="clean">
+<li><b>Receita</b> = volumes × preços em US$ (minério com prêmio de produto; cobre e níquel com fator de subprodutos) × câmbio. Vendas de minério de 323 Mt (2026E) a 345 Mt (2030E).</li>
+<li><b>Margem</b> de 36,2% (2026E) a 39,5% (2030E): o C1 cai de US$ 23,4 para 19,8/t e os demais custos por tonelada recuam; 2025 foi 41,3%.</li>
+<li><b>Capex</b> de US$ 5,8 bi em 2027E (manutenção 4,5 + crescimento 1,2), sem salto no terminal.</li>
+<li><b>Fluxo caixa:</b> EBITDA proforma menos coligadas e streaming (não caixa), mais dividendos recebidos; IR de 16% sobre o EBIT operacional; arrendamentos deduzidos; reparações, descaracterização, debêntures e concessões só na ponte.</li>
+<li><b>Período parcial:</b> primeiro fluxo é o 4T26 (25,2% do ano), descontado o capex já realizado no 9M26; dívida líquida de 30/09/2026.</li>
+</ul>
+<h3>Fluxo de caixa livre (Base)</h3><div class="tablewrap"><table class="fin"><tr><th>R$ MM</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th><th class="colhead-proj">2029E</th><th class="colhead-proj">2030E</th></tr><tr><td>EBITDA proforma</td><td class="proj">77.537</td><td class="proj">72.830</td><td class="proj">76.077</td><td class="proj">83.045</td><td class="proj">92.278</td></tr><tr><td>EBITDA caixa operacional</td><td class="proj">60.916</td><td class="proj">59.017</td><td class="proj">62.327</td><td class="proj">70.073</td><td class="proj">80.581</td></tr><tr><td>(−) IR sobre o EBIT operacional</td><td class="proj">−6.784</td><td class="proj">−6.416</td><td class="proj">−6.857</td><td class="proj">−7.966</td><td class="proj">−9.522</td></tr><tr><td>NOPAT</td><td class="proj">35.616</td><td class="proj">33.683</td><td class="proj">35.997</td><td class="proj">41.822</td><td class="proj">49.989</td></tr><tr><td>(+) D&A</td><td class="proj">18.515</td><td class="proj">18.918</td><td class="proj">19.473</td><td class="proj">20.284</td><td class="proj">21.070</td></tr><tr><td>(−) Capex</td><td class="proj">−28.612</td><td class="proj">−31.769</td><td class="proj">−31.625</td><td class="proj">−32.016</td><td class="proj">−32.306</td></tr><tr><td>(−) Variação da NCG</td><td class="proj">3.214</td><td class="proj">297</td><td class="proj">−177</td><td class="proj">−524</td><td class="proj">−770</td></tr><tr><td>(−) Pagamentos de arrendamento</td><td class="proj">−892</td><td class="proj">−939</td><td class="proj">−935</td><td class="proj">−938</td><td class="proj">−947</td></tr><tr class="total"><td>FCFF (ano cheio)</td><td class="proj">27.841</td><td class="proj">20.190</td><td class="proj">22.733</td><td class="proj">28.629</td><td class="proj">37.036</td></tr><tr><td>FCFF a descontar</td><td class="proj">4.692</td><td class="proj">20.190</td><td class="proj">22.733</td><td class="proj">28.629</td><td class="proj">37.036</td></tr><tr><td>Fator de desconto</td><td class="proj">0,99</td><td class="proj">0,89</td><td class="proj">0,79</td><td class="proj">0,71</td><td class="proj">0,63</td></tr><tr class="total"><td>VP do FCFF</td><td class="proj">4.643</td><td class="proj">17.872</td><td class="proj">17.992</td><td class="proj">20.266</td><td class="proj">23.450</td></tr></table></div>
+<h3>Custo de capital — wacc.less.style (27/11/2026), igual nos 3 cenários</h3><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Componente</th><th>Valor</th><th style="text-align:left;">Fonte / data</th></tr><tr><td style="text-align:left;">Taxa livre de risco (EUA)</td><td>4,10%</td><td style="text-align:left;">Fernandez (wacc.less.style, 27/11)</td></tr><tr><td style="text-align:left;">Prêmio de mercado (EUA)</td><td>5,50%</td><td style="text-align:left;">Fernandez</td></tr><tr><td style="text-align:left;">β desalavancado</td><td>0,72</td><td style="text-align:left;">mediana dos 8 peers (0,72); setor Damodaran 1,05</td></tr><tr><td style="text-align:left;">β alavancado</td><td>0,90</td><td style="text-align:left;">Hamada, D/E 37,0%, IR 34%</td></tr><tr><td style="text-align:left;">Prêmio de tamanho</td><td>0,33%</td><td style="text-align:left;">Kroll</td></tr><tr><td style="text-align:left;">Risco-país</td><td>2,13%</td><td style="text-align:left;">Damodaran (05/01/26)</td></tr><tr><td style="text-align:left;">Diferencial de inflação BR−EUA</td><td>1,76%</td><td style="text-align:left;">Focus IPCA 2030 3,95% × FRED T10YIE 2,15%</td></tr><tr><td style="text-align:left;"><b>Ke</b></td><td><b>13,25%</b></td><td style="text-align:left;"></td></tr><tr><td style="text-align:left;">Kd = CDI esperado + spread</td><td>11,19% + 0,78% = 11,97%</td><td style="text-align:left;">Focus Selic 2027–30; ICR 4,71 (A2/A)</td></tr><tr><td style="text-align:left;">Kd pós-IR</td><td>7,90%</td><td style="text-align:left;">34%</td></tr><tr><td style="text-align:left;">Pesos E / D</td><td>73% / 27%</td><td style="text-align:left;">dívida bruta sem IFRS16 (30/09) ÷ market cap (27/11)</td></tr><tr><td style="text-align:left;"><b>WACC</b></td><td><b>11,80%</b></td><td style="text-align:left;">site: 11,82% (arredondamento do β)</td></tr></table></div>
+<p class="methodnote">Convenção dólar + risco-país. O βU setorial (Metals &amp; Mining, 1,05) difere mais de 0,3 da mediana dos peers (0,72), que prevaleceu; com 1,05 o WACC seria 13,47%. A Vale usa taxa real após IR de 6,5%–7,3% em US$ nos testes de impairment de 2025 (≈ 10,7%–11,5% em reais nominais). Focus de 19/11.</p>
+<h3>Enterprise value → preço justo</h3><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Enterprise value → preço (Base)</th><th>R$ MM</th><th>R$/ação</th></tr><tr><td style="text-align:left;">Σ VP dos FCFF explícitos (4T26E–2030E)</td><td>84.224</td><td>19,79</td></tr><tr><td style="text-align:left;">(+) VP do valor terminal</td><td>312.476</td><td>73,42</td></tr><tr><td style="text-align:left;"><b>Enterprise value</b></td><td><b>396.700</b></td><td><b>93,21</b></td></tr><tr><td style="text-align:left;">(−) Dívida financeira líquida com swaps (US$ à PTAX 5,543)</td><td>−66.372</td><td>−15,60</td></tr><tr><td style="text-align:left;">(−) Provisões de Brumadinho</td><td>−8.345</td><td>−1,96</td></tr><tr><td style="text-align:left;">(−) Samarco / coligadas e JVs</td><td>−11.534</td><td>−2,71</td></tr><tr><td style="text-align:left;">(−) Não controladores (valor de transação)</td><td>−13.858</td><td>−3,26</td></tr><tr><td style="text-align:left;">(−) Descaracterização de barragens</td><td>−10.845</td><td>−2,55</td></tr><tr><td style="text-align:left;">(−) Despesas incorridas 2030–35 (valor presente)</td><td>−3.244</td><td>−0,76</td></tr><tr><td style="text-align:left;">(−) Debêntures participativas</td><td>−12.143</td><td>−2,85</td></tr><tr><td style="text-align:left;">(−) Concessões ferroviárias</td><td>−11.884</td><td>−2,79</td></tr><tr><td style="text-align:left;">(−) REFIS</td><td>−5.129</td><td>−1,21</td></tr><tr><td style="text-align:left;">(−) Benefícios a empregados, líquidos de IR</td><td>−3.905</td><td>−0,92</td></tr><tr><td style="text-align:left;"><b>Equity value</b></td><td><b>249.441</b></td><td><b>58,61</b></td></tr></table></div>
+<h3>Valor terminal — Gordon × múltiplo de saída</h3>
+<div class="grid-2"><div class="card"><h4 style="margin-top:0;">Gordon (principal)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">R$ 494 bi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">FCFF 2030E × (1+g)/(WACC−g) = 5,3x o EBITDA proforma de 2030E; preço R$ 58,61.</p></div>
+<div class="card"><h4 style="margin-top:0;">Múltiplo de saída (cross-check)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">R$ 461 bi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">EBITDA 2030E × 5,0x (entre a história da ação e os pares); preço R$ 53,83.</p></div></div>
+<h3>Cenários</h3><div class="scenario-cards"><div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 47,22</div><div class="up neg">−17,4% vs. preço · −19,4% vs. Base</div><div class="assump">WACC <b>11,80%</b> · g <b>3,5%</b> · prob. <b>25%</b><br>Minério 61% (US$/t): <b>99,0 / 89,0 / 88,0 / 88,5 / 89,5</b><br>Vendas (Mt): 323 / 324 / 330 / 336 / 344<br>C1 (US$/t): 23,4 / 22,1 / 21,2 / 20,5 / 19,9<br>Cobre (mil US$/t): 13,3 / 12,7 / 12,7 / 12,9 / 13,4<br>EBITDA 2027E: R$ 67,2 bi<br>Oferta nova pesa em 2027; volume, custo, cobre e níquel um pouco piores.</div></div><div class="scenario base"><div class="tt">Base</div><div class="px">R$ 58,61</div><div class="up pos">+2,5% vs. preço</div><div class="assump">WACC <b>11,80%</b> · g <b>4,0%</b> · prob. <b>50%</b><br>Minério 61% (US$/t): <b>99,2 / 91,0 / 89,0 / 89,0 / 90,0</b><br>Vendas (Mt): 323 / 325 / 332 / 338 / 345<br>C1 (US$/t): 23,4 / 22,0 / 21,0 / 20,3 / 19,8<br>Cobre (mil US$/t): 13,4 / 13,0 / 13,0 / 13,2 / 13,5<br>EBITDA 2027E: R$ 72,8 bi<br>Minério perto do suporte de custo; ganho de volume e produtividade.</div></div><div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 69,70</div><div class="up pos">+21,9% vs. preço · +18,9% vs. Base</div><div class="assump">WACC <b>11,80%</b> · g <b>4,5%</b> · prob. <b>25%</b><br>Minério 61% (US$/t): <b>99,3 / 92,0 / 90,0 / 89,5 / 90,2</b><br>Vendas (Mt): 323 / 326 / 334 / 340 / 346<br>C1 (US$/t): 23,4 / 21,9 / 20,8 / 20,1 / 19,7<br>Cobre (mil US$/t): 13,4 / 13,2 / 13,2 / 13,3 / 13,6<br>EBITDA 2027E: R$ 76,5 bi<br>China melhor, entrega antecipada de custo e cobre.</div></div></div>
+<p class="methodnote">Mesmo WACC nos 3; g de 3,5% / 4,0% / 4,5%; preço das pontas dentro de ±20% do Base. A banda estreita limita a distância entre as curvas de minério: os cenários não são estresses — para isso use a matriz minério × câmbio. DDM de conferência (dividendos ao Ke): R$ 43,90 / R$ 52,43 / R$ 61,51.</p>
+<h3>Football field — faixa de preço por método</h3>
+<figure class="ff-fig">
+<svg class="ff" viewBox="0 0 760 422" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="ff-t">Football field VALE3</title><desc id="ff-d">DFC: R$ 47,22 a R$ 69,70 (central R$ 58,61); DDM: R$ 43,90 a R$ 61,51 (central R$ 52,43); Múltiplos de peers — EV/EBITDA: R$ 44,58 a R$ 125,80 (central R$ 95,20); Múltiplos de peers — P/L futuro: R$ 65,89 a R$ 106,18 (central R$ 105,64); Transação comparável de minério de ferro — EBITDA 2026E Conservador / Base / Otimista: R$ 71,86 a R$ 73,58 (central R$ 72,86); preço atual R$ 57,19</desc>
+<line x1="300.0" y1="42" x2="300.0" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="300.0" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">40</text>
+<line x1="342.4" y1="42" x2="342.4" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="342.4" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">50</text>
+<line x1="384.8" y1="42" x2="384.8" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="384.8" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">60</text>
+<line x1="427.2" y1="42" x2="427.2" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="427.2" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">70</text>
+<line x1="469.6" y1="42" x2="469.6" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="469.6" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">80</text>
+<line x1="512.0" y1="42" x2="512.0" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="512.0" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">90</text>
+<line x1="554.4" y1="42" x2="554.4" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="554.4" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">100</text>
+<line x1="596.8" y1="42" x2="596.8" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="596.8" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">110</text>
+<line x1="639.2" y1="42" x2="639.2" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="639.2" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">120</text>
+<line x1="681.6" y1="42" x2="681.6" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="681.6" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">130</text>
+<line x1="724.0" y1="42" x2="724.0" y2="382" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="724.0" y="400" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">140</text>
+<text x="512.0" y="418" text-anchor="middle" font-size="12.5" style="fill:var(--ink-muted,#3F4B44)">R$ por ação</text>
+<line x1="372.9" y1="36" x2="372.9" y2="382" style="stroke:var(--kraft,#9C6B3E)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="378.9" y="30" text-anchor="start" font-size="14" font-weight="700" style="fill:var(--kraft,#9C6B3E)">Preço atual R$ 57,19</text>
+<rect x="330.6" y="54" width="95.3" height="22" rx="3" style="fill:var(--accent,#2F5D50)"/>
+<line x1="378.9" y1="51" x2="378.9" y2="79" style="stroke:#FFFFFF" stroke-width="3"/>
+<text x="323.6" y="69.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">47,22</text>
+<text x="432.9" y="69.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">69,70</text>
+<text x="378.9" y="93" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">58,61</text>
+<text x="12" y="68"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DFC</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Principal — define o preço-alvo</tspan></text>
+<rect x="316.5" y="116.0" width="74.7" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="352.7" y1="113.0" x2="352.7" y2="141.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="309.5" y="131.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">43,90</text>
+<text x="398.2" y="131.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">61,51</text>
+<text x="352.7" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">52,43</text>
+<text x="12" y="130.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DDM</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="319.4" y="178.0" width="344.4" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="534.0" y1="175.0" x2="534.0" y2="203.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="312.4" y="193.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">44,58</text>
+<text x="670.8" y="193.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">125,80</text>
+<text x="534.0" y="217.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">95,20</text>
+<text x="12" y="192.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="409.8" y="234.0" width="170.8" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.18" stroke-width="1.5"/>
+<line x1="578.3" y1="231.0" x2="578.3" y2="259.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="402.8" y="249.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">65,89</text>
+<text x="587.6" y="249.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">106,18</text>
+<text x="578.3" y="273.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">105,64</text>
+<text x="12" y="248.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — P/L futuro</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check de peso baixo — P/L futuro de só</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">3 mineradoras globais</tspan></text>
+<rect x="435.1" y="296.0" width="7.3" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="439.3" y1="293.0" x2="439.3" y2="321.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="428.1" y="311.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">71,86</text>
+<text x="449.4" y="311.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">73,58</text>
+<text x="439.3" y="335.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">72,86</text>
+<text x="12" y="310.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Transação comparável de minério de</tspan><tspan x="12" dy="16" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">ferro — EBITDA 2026E Conservador /</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+</svg>
+<figcaption>Football field VALE3 — faixa de preço por método (R$/ação): barra = mínimo a máximo, traço = central; barra cheia = método principal (define o preço-alvo), barra clara = cross-check (a mais clara, de peso baixo), tracejada = referência. Linha tracejada = preço atual.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin ff-tbl">
+<tr><th style="text-align:left;">Método (R$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
+<tr><td style="text-align:left;">DFC <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 47,22</td><td>R$ 58,61</td><td>R$ 69,70</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
+<tr><td style="text-align:left;">DDM <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 43,90</td><td>R$ 52,43</td><td>R$ 61,51</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — EV/EBITDA</td><td>R$ 44,58</td><td>R$ 95,20</td><td>R$ 125,80</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — P/L futuro</td><td>R$ 65,89</td><td>R$ 105,64</td><td>R$ 106,18</td><td style="text-align:left;">Cross-check de peso baixo — P/L futuro de só 3 mineradoras globais</td></tr>
+<tr><td style="text-align:left;">Transação comparável de minério de ferro — EBITDA 2026E Conservador / Base / Otimista <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 71,86</td><td>R$ 72,86</td><td>R$ 73,58</td><td style="text-align:left;">Cross-check</td></tr>
+<tr class="total"><td style="text-align:left;">Preço atual VALE3</td><td colspan="3" style="text-align:center;">R$ 57,19</td><td style="text-align:left;">Cotação de referência</td></tr>
+</table></div>
+<p class="methodnote">O preço (R$ 57,19) está dentro da faixa do FCFF, que define o preço-alvo, e acima do DDM Base. Os cross-checks de mercado (múltiplos de mineradoras e a transação de minério de ferro) ficam na maior parte acima, o que é compatível com custos de capital menores que o WACC em reais usado aqui. A faixa de EV/EBITDA dos pares é larga (4 empresas); a de P/L usa só 3 mineradoras globais e tem peso baixo.</p>
+</section>
+<section class="block" id="s18">
+<div class="block-head"><span class="block-num">11</span><h2>Conclusão</h2></div>
+
+<h3 style="margin-top:0;">Alinhamento com o consenso (Base / consenso)</h3><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Indicador</th><th>2026E</th><th>dif.</th><th>2027E</th><th>dif.</th><th>2028E</th><th>dif.</th></tr><tr><td style="text-align:left;">Receita líquida (US$ MM)</td><td>40.826 / 40.925</td><td>−0,2%</td><td>37.990 / 40.473</td><td>−6,1%</td><td>38.612 / 41.919</td><td>−7,9%</td></tr><tr><td style="text-align:left;">EBITDA ajustado (US$ MM)</td><td>13.983 / 14.592</td><td>−4,2%</td><td>12.882 / 14.552</td><td>−11,5%</td><td>13.532 / 15.907</td><td>−14,9%</td></tr><tr><td style="text-align:left;">Lucro por ação (US$/ação)</td><td>1,40 / 1,13</td><td>+23,5%</td><td>1,21 / 1,37</td><td>−11,6%</td><td>1,29 / 1,37</td><td>−5,8%</td></tr><tr><td style="text-align:left;">Dividendo por ação (US$/ação)</td><td>1,03 / 1,05</td><td>−2,0%</td><td>0,59 / 0,58</td><td>+1,2%</td><td>0,64 / 0,66</td><td>−2,8%</td></tr><tr><td style="text-align:left;">Capex (US$ MM)</td><td>5.450 / 5.533</td><td>−1,5%</td><td>5.750 / 5.744</td><td>+0,1%</td><td>5.750 / 5.760</td><td>−0,2%</td></tr><tr><td style="text-align:left;">Dívida líquida (com arrendamento) (US$ MM)</td><td>14.620 / 14.250</td><td>+2,6%</td><td>15.930 / 15.091</td><td>+5,6%</td><td>17.368 / 14.884</td><td>+16,7%</td></tr></table></div>
+<p class="methodnote">Consenso MarketScreener (27/11; 12 analistas; EBITDA ajustado). Receita, capex e dividendos ficam próximos. O EBITDA de 2027E–28E fica −11,5% e −14,9% pela curva de minério do Base (mais perto do spot e das previsões mais baixas) e por custos de frete e combustível mantidos altos. O LPA de 2026E supera o consenso em +23,5%: só o 9M26 já entregou R$ 23,2 bi; a dívida líquida de 2028E fica +16,7% acima, com menor geração de caixa e o pagamento integral de reparações e da política de dividendos.</p>
+<h3>Alinhamento com guidance e histórico</h3><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Item (Base)</th><th>Modelo</th><th style="text-align:left;">Referência</th><th style="text-align:left;">Leitura</th></tr><tr><td style="text-align:left;">Vendas de minério 2026E (Mt) × produção guiada</td><td>323</td><td style="text-align:left;">335–345 (piso esperado)</td><td style="text-align:left;">vendas ~4% abaixo da produção</td></tr><tr><td style="text-align:left;">Vendas de minério 2030E (Mt)</td><td>345</td><td style="text-align:left;">produção ~360</td><td style="text-align:left;">coerente</td></tr><tr><td style="text-align:left;">C1 2026E (US$/t)</td><td>23,4</td><td style="text-align:left;">22,5–23,5</td><td style="text-align:left;">perto do teto (como a companhia indicou)</td></tr><tr><td style="text-align:left;">C1 2030E (US$/t)</td><td>19,8</td><td style="text-align:left;">18,0–19,5 (real)</td><td style="text-align:left;">pouco acima (nominal)</td></tr><tr><td style="text-align:left;">Capex 2026E (US$ bi)</td><td>5,5</td><td style="text-align:left;">5,4–5,7</td><td style="text-align:left;">no piso</td></tr><tr><td style="text-align:left;">Capex 2027E (US$ bi)</td><td>5,8</td><td style="text-align:left;">abaixo de 6,0</td><td style="text-align:left;">dentro</td></tr><tr><td style="text-align:left;">Vendas de cobre 2030E (kt, só o segmento)</td><td>375</td><td style="text-align:left;">420–500 (total, inclui o do níquel)</td><td style="text-align:left;">coerente com a parte de baixo</td></tr><tr><td style="text-align:left;">Margem EBITDA proforma 2026E / 2027E</td><td>36,2% / 34,7%</td><td style="text-align:left;">2022–25: 40,4%–47,7%</td><td style="text-align:left;">abaixo (preço e frete)</td></tr><tr><td style="text-align:left;">ROE 2026E / 2027E</td><td>16,3% / 13,8%</td><td style="text-align:left;">2022–25: 7,5%–51,3%</td><td style="text-align:left;">dentro</td></tr></table></div>
+<h3>Preços-alvo do sell-side</h3><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Casa</th><th>Preço-alvo</th><th>Base vs. casa</th></tr><tr><td style="text-align:left;">Consenso médio</td><td>R$ 83,59</td><td>−29,9%</td></tr><tr><td style="text-align:left;">BTG Pactual</td><td>R$ 75,00</td><td>−21,8%</td></tr><tr><td style="text-align:left;">Genial</td><td>R$ 78,50</td><td>−25,3%</td></tr><tr><td style="text-align:left;">BB Investimentos (fim de 2026)</td><td>R$ 89,00</td><td>−34,1%</td></tr></table></div>
+<p><b>Recomendação: Neutra.</b> O preço (R$ 57,19) está 2,4% abaixo do Base (R$ 58,61), +21% sobre o Conservador, 18% abaixo do Otimista e 22% acima do preço-teto (R$ 46,89, margem de 20%). Não há margem de segurança para comprar nem prêmio que justifique vender: o mercado embute minério de longo prazo de ~US$ 89,7/t, WACC de 11,92% ou g de 3,86%.</p>
+<p><b>O que mudaria a recomendação.</b> Para <b>Compra</b>: preço abaixo de R$ 46,89, ou evidência de minério sustentado acima de US$ 96/t (+US$ 5 = R$ 79,80), ou Vale Day com custo e capex melhores. Para <b>Venda</b>: preço acima de R$ 69,70, ou minério rumo a US$ 85/t (R$ 37,43) com custos e frete sem alívio. Datas: Vale Day em 01/12/2026; resultado do 4T26 no início de 2027; julgamento da fase 2 na Inglaterra entre abril de 2027 e março de 2028.</p>
+<p><b>Sanidade.</b> O valor terminal (79% do EV) é alto, normal para um horizonte de quatro anos e um trimestre com 2027E no vale do ciclo; o múltiplo implícito (5,3x) fica entre a história da ação e os pares. O ROE do Base fica dentro do intervalo de 2022–2025; já a margem EBITDA proforma projetada (34,7%–39,5%) fica abaixo do intervalo entregue (40,4%–47,7%), por minério mais barato e custos de frete e energia maiores: é o principal ponto em que o Base é mais duro que o passado.</p>
+<div class="callout"><div class="lbl">Ressalvas de auditoria</div><p>Sem ressalvas — parecer limpo. DFP 2025: PricewaterhouseCoopers Auditores Independentes, relatório de 12/02/2026 (CRC 2SP000160/F-5; contador Leandro Mauro Ardito): 'Em nossa opinião, as demonstrações financeiras acima referidas apresentam adequadamente, em todos os aspectos relevantes, a posição patrimonial e financeira da Companhia e da Companhia e suas controladas em 31 de dezembro de 2025, o desempenho de suas operações e os seus respectivos fluxos de caixa [...] de acordo com as práticas contábeis adotadas no Brasil e as normas internacionais (IFRS)'. Principais assuntos de auditoria: (1) provisão para descaracterização de barragens (R$ 11.536 mi); (2) contingências tributárias (R$ 39.715 mi de perda possível, sem provisão) e posições fiscais incertas (R$ 48.742 mi); (3) impairment de ágio e ativos de níquel no Canadá. DFPs 2022, 2023 e 2024: sem ressalva (PwC).</p><p>ITR do 3T26 — revisão limitada (não é auditoria), PwC, 29/10/2026, sem ressalva: 'não temos conhecimento de nenhum fato que nos leve a acreditar que as informações contábeis intermediárias [...] não foram elaboradas, em todos os aspectos relevantes, de acordo com o CPC 21 e o IAS 34'.</p></div>
+<div class="callout warn"><div class="lbl">Lacunas declaradas (aba Fontes)</div><ul class="clean"><li>Vale Day 2026 (01/12/2026, depois da data-base): não há guidance de 2027+ revisado. O modelo usa o Vale Day 2025 (02/12/2025), o Vale Day 2024 (C1 e all-in 2030) e as revisões de 2026. Reabrir o modelo após o evento.</li><li>EBITDA em reais de 2022: os releases em R$ de 2022 não trazem o número anual na definição atual; usado EBITDA proforma em US$ (planilha 3T26) × câmbio efetivo (receita R$ ÷ receita US$). O ajuste 'resíduo de conversão' (só 2022) fecha o EBIT reportado; 2023-2025 fecham sem resíduo.</li><li>Histórico 2021 não incluído (pedido: desde 2022); a coluna E das abas fica vazia.</li><li>Preço do minério: não há curva futura completa acessível nem consenso formal de longo prazo. Base US$ 91/89/89/90 (61% Fe, 2027-30) fica entre o spot de ~US$ 90,7 (62%), Goldman (92 em 2027; ~85 real no longo prazo), UBS 95, Westpac/Austrália 83 e o planejamento da Vale (85, 62% Fe).</li><li>Cobre e níquel: previsões de 2027 por fontes secundárias (pesquisa Reuters via agregador; níquel via resumo de busca); sem curva longa. O fator de subprodutos (ouro, prata, cobalto, PGMs) é calibrado no histórico, sem projeção própria de ouro.</li><li>Peers: o plano gratuito da BRAPI não cobre os peers; usado stockanalysis (S&P Global). EV/EBITDA futuro de consenso dos peers não coletado (só P/L futuro). FMG: capex/receita das demonstrações em US$ e demais campos em A$. AURA33 e Bradespar excluídos (ouro/BDR e holding da própria Vale).</li><li>Transações: só 3 com EV e EBITDA verificáveis. VBM usa EBITDA de 2022 (ano anterior ao anúncio); CSN Mineração usa EBITDA contábil de 2024 (EBIT + D&A, CVM), publicado depois do anúncio; OZ usa EBITDA divulgado de 2022. Champion/Rana Gruber (2025) ficou de fora (sem dívida líquida em fonte coletada). Cobre/metais básicos têm prêmio de múltiplo frente a minério de ferro.</li><li>Obrigações para descomissionamento e ambientais (ARO, R$ 20.460 mi em 30/09) NÃO são deduzidas na ponte do Base (desembolsos de longo prazo, parte já no custo/capex); o laudo mostra o preço com a dedução líquida de IR.</li><li>Atualização monetária das provisões, resultado de hedge, variação cambial e derivativos não são projetados; 'outros ativos' e 'outros passivos' ficam constantes; adições de arrendamento = pagamentos do ano.</li><li>WACC: βU do setor Metals & Mining (1,05) destoa mais de 0,3 da mediana dos peers (0,72); usado 0,72 pela regra da casa. Com 1,05 o WACC seria 13,47% (ver sensibilidade).</li><li>Câmbio: trajetória do Focus (≈ R$ 5,50-5,60) praticamente estável, embora o WACC em reais embuta diferencial de inflação de 1,8% a.a. (se o real seguisse o diferencial, o valor subiria — ver sensibilidade de câmbio).</li><li>Consenso: MarketScreener usa EBITDA ajustado (não proforma) e só 12 analistas; páginas de consenso do ADR divergem (US$ 14,6 a 15,1).</li><li>Setor (perfil Siderurgia e mineração): participação de mercado no minério e curva de custo global não têm fonte oficial coletada (n/d).</li></ul></div>
+</section>
+<section class="block" id="s20">
+<div class="block-head"><span class="block-num">12</span><h2>Disclaimer</h2></div>
+<div class="disclaimer">Esta análise não constitui recomendação de investimento. É material de estudo e apoio à decisão, com premissas e fontes declaradas ao longo do documento e no arquivo Excel do modelo (VALE3_Valuation_Model.xlsx). O autor não é, neste material, um consultor ou analista de valores mobiliários habilitado; dados de terceiros não foram auditados de forma independente e podem mudar sem aviso. Antes de investir, consulte um profissional habilitado.</div>
+</section>
+
+</main>
+</div>
+</div>
+<div class="wrap"><div class="foot">Fontes principais: Vale RI — DFP/ITR (CVM), planilha, releases e teleconferência do 3T26, Vale Day 2025 e projeções de 2026, comunicados · BRAPI (27/11/2026) · StockAnalysis · Banco Central (Focus 19/11, PTAX) · FRED · wacc.less.style, Damodaran, Fernandez, Kroll · Westmetall, Investing.com · MarketScreener, BTG, BB, Genial. Modelo completo com fórmulas vivas, 3 cenários e histórico em VALE3_Valuation_Model.xlsx.</div></div>
+</body>
+</html>

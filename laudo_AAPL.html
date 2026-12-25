@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apple Inc. AAPL — Valuation</title>
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+
+/* ajustes AAPL: tabela de premissas com colunas fixas (Racional mais larga) */
+table.pr-tbl{table-layout:fixed;width:100%;}
+table.pr-tbl th,table.pr-tbl td{font-size:11px;padding:8px 4px;vertical-align:top;}
+table.pr-tbl th{font-size:9px;letter-spacing:0;overflow-wrap:anywhere;}
+table.pr-tbl td:nth-child(n+2):nth-child(-n+5){font-size:10px;}
+table.pr-tbl td:nth-child(6){overflow-wrap:anywhere;font-size:10px;}
+table.pr-tbl th:nth-child(1){width:15%;} table.pr-tbl th:nth-child(2){width:10%;} table.pr-tbl th:nth-child(3){width:10%;} table.pr-tbl th:nth-child(4){width:10%;}
+table.pr-tbl th:nth-child(5){width:10%;} table.pr-tbl th:nth-child(6){width:12%;} table.pr-tbl th:nth-child(7){width:33%;}
+table.pr-tbl td:last-child{font-size:10.5px;line-height:1.45;}
+</style>
+<body>
+<div class="masthead"><div class="masthead-inner">
+<div class="eyebrow"><span>Equity Research</span><span class="dot"></span><span>Tecnologia — hardware de consumo e serviços (perfil genérico)</span><span class="dot"></span><span>Data-base: 22/11/2026</span></div>
+<h1>Apple Inc.<span class="ticker">AAPL</span></h1>
+<p class="sub">Valuation por FCFF (US GAAP) em 3 cenários — histórico FY2022–FY2026 (10-K FY2026, arquivado em 03/11/2026) e projeção FY2027–FY2031; WACC de 8,5% (ajustado a pedido em 13/12/2026; o método da casa dá 10,5%); cruzamentos com múltiplo de saída, múltiplos de peers e consenso. Valores em US$; exercício fiscal termina no último sábado de setembro.</p>
+<div class="reco-chip"><span class="arrow">▼</span> VENDA — Cenário Base</div>
+<div class="stat-row">
+<div class="stat"><div class="k">Preço atual</div><div class="v">US$ 342,56</div><div class="d">fechamento 20/11/2026</div></div>
+<div class="stat"><div class="k">Preço-alvo (Base)</div><div class="v">US$ 232,05</div><div class="d">Cons. 192 · Otim. 265</div></div>
+<div class="stat"><div class="k">Upside (Base)</div><div class="v neg">-32,3%</div><div class="d">vs. preço atual</div></div>
+<div class="stat"><div class="k">WACC / Ke (Base)</div><div class="v">8,5% / 8,6%</div><div class="d">g = 4,25%</div></div>
+<div class="stat"><div class="k">WACC implícito no preço</div><div class="v">7,1%</div><div class="d">com os fluxos e g do Base</div></div>
+</div></div></div>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="toc-title">Sumário</div>
+<a href="#s1"><span class="num">01</span>Resumo</a><a href="#s3"><span class="num">02</span>Setor</a><a href="#s5"><span class="num">03</span>Companhia</a><a href="#s9"><span class="num">04</span>Gráficos</a>
+<a href="#s10"><span class="num">05</span>Riscos</a><a href="#s11"><span class="num">06</span>Financeiro</a><a href="#s14"><span class="num">07</span>Market Cap</a><a href="#s15"><span class="num">08</span>Peers</a>
+<a href="#s16"><span class="num">09</span>Sensibilidade</a><a href="#s17"><span class="num">10</span>DCF / FCFF</a><a href="#s18"><span class="num">11</span>Conclusão</a><a href="#s20"><span class="num">12</span>Disclaimer</a></nav>
+<main>
+<section class="block" id="s1"><div class="block-head"><span class="block-num">01</span><h2>Página Inicial — Resumo</h2></div>
+<p class="lede">A Apple projeta, fabrica por terceiros e vende iPhone, Mac, iPad e Wearables a uma base de mais de 2,5 bilhões de aparelhos ativos, e monetiza essa base em Services (25,8% da receita, margem bruta de 76,2%).
+FY2026 foi o melhor ano da história (receita US$ 478,8 bi, +15%; LPA US$ 8,98). Com FCFF, WACC de 8,5% (ajustado a pedido; o método da casa dá 10,5%) e g de 4,25%, o preço-alvo Base é US$ 232,05, 32% abaixo da cotação de US$ 342,56:
+o mercado paga um WACC de ~7,1% pelos mesmos fluxos. Recomendação: <b>VENDA</b> — preço 29% acima do cenário Otimista.</p>
+<div class="grid-2" style="margin-top:20px;"><div class="card"><h4 style="margin-top:0;">Destaques da tese</h4><ul class="clean">
+<li>Operação excelente: FY2026 com EBIT de US$ 158,1 bi (margem 33,0%) e FCF de US$ 136,1 bi; Services +13% com margem bruta de 76,2%.</li>
+<li>Guidance do 1T27 (02/11/2026): receita +7% a +10%, Services +8% a +9%, margem bruta 45–46% (memória “sem precedentes” e custo de Siri AI), opex US$ 20,4–20,8 bi; o Base projeta 8,3% em FY2027, dentro do guidance e ~1,8% abaixo do consenso.</li>
+<li>A margem bruta de produtos cai de 39,3% (com ~1 p.p. de reembolso de tarifas) para 36,8% em FY2027, e o P&D sobe a 10,0% da receita (+32% em FY2026): o EBIT estaciona em ~US$ 160 bi.</li>
+<li>Balanço de caixa líquido (US$ 55,4 bi) e retorno ao acionista de ~US$ 102 bi/ano (dividendos US$ 15,7 bi + recompras US$ 86,4 bi) — o valor do acionista vem do fluxo, não da alavancagem.</li>
+<li>Consenso de US$ 332 (alvo de 12 meses) contra US$ 251 do Base na mesma base: a maior parte vem das convenções de método e da base de comparação (12 meses); a taxa de desconto explica a parte menor; a operação de FY2027–28 está alinhada (<a href="#recon">reconciliação</a>).</li>
+<li>Reverse DCF: com os fluxos do Base, o preço atual exige WACC de ~7,1% (Ke ≈ 7,2%), apenas ~2,1 p.p. acima do UST de 10 anos (5,04%); ou g de 5,8% com o WACC de 8,5%.</li></ul></div>
+<div class="card"><h4 style="margin-top:0;">Principais riscos (ver seção 05)</h4><ul class="clean">
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Taxa de desconto: o Base é US$ 232,05 a 8,5% e US$ 159,17 a 10,5%; o preço atual exige ~7,1%.</li>
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Custo de memória e oferta restrita comprimem a margem de produtos e travam o crescimento.</li>
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Regulação de App Store/buscas e tarifas sobre uma cadeia concentrada na Ásia.</li>
+<li><span class="sev medio" style="margin-right:8px;">Médio</span>Investimento em IA (P&D +32%) sem retorno visível em receita.</li></ul></div></div>
+<div class="pillrow"><span class="pill">Data da análise: 22/11/2026</span><span class="pill">Preço atual: US$ 342,56</span><span class="pill">Preço-alvo Base: US$ 232,05 (-32,3%)</span>
+<span class="pill">Faixa Conservador–Otimista: US$ 191,76 – US$ 265,35</span><span class="pill">Preço-teto (margem de 15%): US$ 197,24</span></div>
+<h3>Como chegamos ao preço justo</h3>
+<figure class="pp-fig">
+<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Ponte do preço justo AAPL</title><desc id="pp-d">Σ VP dos FCFF explícitos (anos projetados): 579.018; VP do valor terminal (Gordon): 2.737.847; Enterprise value: 3.316.864; (−) Dívida líquida na data-base: −55.368; (−) Minoritários e outros ajustes: 0; Equity value: 3.372.232</desc>
+<line x1="24" y1="250" x2="756" y2="250" style="stroke:var(--border,#CFD6CB)" stroke-width="1.5"/>
+<rect x="47.2" y="216.6" width="75.6" height="33.4" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<text x="85.0" y="209.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">579.018</text>
+<text x="85.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">17,5% do EV</text>
+<text x="85.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Σ VP dos FCFF</text>
+<text x="85.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">explícitos (anos</text>
+<text x="85.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">projetados)</text>
+<text x="85.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(1)</text>
+<rect x="169.2" y="58.7" width="75.6" height="157.9" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<line x1="122.8" y1="216.6" x2="169.2" y2="216.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="207.0" y="51.7" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">2.737.847</text>
+<text x="207.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">82,5% do EV</text>
+<text x="207.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">VP do valor</text>
+<text x="207.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">terminal</text>
+<text x="207.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(Gordon)</text>
+<text x="207.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(2)</text>
+<rect x="291.2" y="58.7" width="75.6" height="191.3" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="244.8" y1="58.7" x2="291.2" y2="58.7" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="329.0" y="51.7" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">3.316.864</text>
+<text x="329.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% do EV</text>
+<text x="329.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Enterprise value</text>
+<text x="329.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(3)</text>
+<rect x="413.2" y="58.7" width="75.6" height="1.5" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="366.8" y1="58.7" x2="413.2" y2="58.7" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="451.0" y="51.7" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−55.368</text>
+<text x="451.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">−1,7% do EV</text>
+<text x="451.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Dívida líquida</text>
+<text x="451.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">na data-base</text>
+<text x="451.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(4)</text>
+<rect x="535.2" y="55.6" width="75.6" height="1.5" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="488.8" y1="55.6" x2="535.2" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="573.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−0</text>
+<text x="573.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">0,0% do EV</text>
+<text x="573.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Minoritários e</text>
+<text x="573.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">outros ajustes</text>
+<text x="573.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(5)</text>
+<rect x="657.2" y="55.6" width="75.6" height="194.4" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="610.8" y1="55.6" x2="657.2" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="695.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">3.372.232</text>
+<text x="695.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">101,7% do EV</text>
+<text x="695.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Equity value</text>
+<text x="695.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(6)</text>
+</svg>
+<figcaption>Ponte do preço justo AAPL (Cenário Base, US$ MM): barras verdes somam valor, barras marrons deduzem, barras cinzas são totais. Preço justo = equity ÷ ações = US$ 232,05.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin pp-tbl">
+<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do EV (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
+<tr><td style="text-align:left;">(1) Σ VP dos FCFF explícitos (anos projetados)</td><td>515.784</td><td class="pos">579.018</td><td>622.183</td><td>17,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(VP do FCFF [L165, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L167</td></tr>
+<tr><td style="text-align:left;">(2) VP do valor terminal (Gordon)</td><td>2.215.497</td><td class="pos">2.737.847</td><td>3.178.514</td><td>82,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor terminal — Gordon [L168] × Fator de desconto (col. N) [L164]</td><td style="text-align:left;color:var(--ink-faint);">Base!L169</td></tr>
+<tr class="total"><td style="text-align:left;">(3) Enterprise value = (1) + (2)</td><td>2.731.281</td><td class="pos">3.316.864</td><td>3.800.697</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Soma do VP dos FCFF explícitos [L167] + VP do valor terminal [L169]</td><td style="text-align:left;color:var(--ink-faint);">Base!L170</td></tr>
+<tr><td style="text-align:left;">(4) (−) Dívida líquida na data-base</td><td>−55.368</td><td class="pos">−55.368</td><td>−55.368</td><td>−1,7%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Dívida líquida na data-base (negativa = caixa… [Premissas L36]</td><td style="text-align:left;color:var(--ink-faint);">Base!L171</td></tr>
+<tr><td style="text-align:left;">(5) (−) Minoritários e outros ajustes</td><td>0</td><td class="pos">0</td><td>0</td><td>0,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Participação de minoritários [Base L172] + Outros ajustes [Base L173]</td><td style="text-align:left;color:var(--ink-faint);">Base!L172</td></tr>
+<tr class="total"><td style="text-align:left;">(6) Equity value = (3) − (4) − (5)</td><td>2.786.649</td><td class="pos">3.372.232</td><td>3.856.065</td><td>101,7%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Enterprise value [L170] − Dívida líquida na data-base (negativa = c… [L171] − Participação de minoritários [L172] − Outros ajustes [L173]</td><td style="text-align:left;color:var(--ink-faint);">Base!L174</td></tr>
+<tr><td style="text-align:left;">(7) (÷) Ações (MM)</td><td>14.532,2</td><td class="pos">14.532,2</td><td>14.532,2</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Ações em circulação (MM) [Premissas L19]</td><td style="text-align:left;color:var(--ink-faint);">Base!L175</td></tr>
+<tr class="total"><td style="text-align:left;">(8) PREÇO JUSTO (US$/ação) = (6) ÷ (7)</td><td>191,76</td><td class="pos">232,05</td><td>265,35</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Equity value [L174] ÷ Ações (MM) [L175]</td><td style="text-align:left;color:var(--ink-faint);">Base!L176</td></tr>
+<tr><td style="text-align:left;">Upside / (downside) vs preço atual</td><td>−44,0%</td><td class="pos">−32,3%</td><td>−22,5%</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"></td><td style="text-align:left;color:var(--ink-faint);"></td></tr>
+</table></div>
+
+<p class="methodnote">Leia de cima para baixo: o valor terminal responde por 83% do EV Base (2.738 de US$ 3.317 bi) — acima do usual de 75–80%, porque o horizonte explícito de 5 anos ainda termina com a receita crescendo 4,8% e o Gordon assume 4,25%.
+Os três cenários diferem sobretudo no valor terminal (2.215 · 2.738 · 3.179 US$ bi), puxado por margem e crescimento de FY2031; a ponte soma ainda US$ 55,4 bi de caixa líquido (1,7% do EV).
+O passo que o analista mais questionaria é o WACC: cada 1 p.p. a menos soma ~US$ 70 por ação; só abaixo de ~7,1% o preço atual se paga.</p></section>
+<section class="block" id="s3"><div class="block-head"><span class="block-num">02</span><h2>Análise do Setor</h2></div>
+<div class="two-col-text"><p><b>Ciclicidade e macro.</b> Hardware de consumo premium é discricionário e cíclico por produto: a receita caiu 3% em FY2023 (Mac −27% após o pico da pandemia), ficou estável em FY2024 e subiu 6% e 15% em FY2025 e FY2026. O iPhone é 53% da receita e responde a ciclos de upgrade e a preço; Services (26%) é recorrente (mais de 1,5 bilhão de assinaturas pagas) e menos sensível ao ciclo, mas exposto a câmbio (headwind de ~4 p.p. em FY2026) e regulação. O 10-K lista inflação, juros, preços de componentes, restrições de oferta e câmbio como fatores macro que afetam receita e margem.</p>
+<p><b>Drivers.</b> (i) Ciclo de upgrade do iPhone (18 Pro/Duo em set/2026) e mix Pro; (ii) preço: reajustes em Mac/iPad (jun/26) e iPhone (set/26) para compensar memória; (iii) custo de memória e armazenamento — “sem precedentes” e ainda subindo (call do 4T26); (iv) tarifas (Seção 232/301; a Suprema Corte derrubou tarifas IEEPA em 20/02/2026 e a Apple recebeu a maior parte dos reembolsos, que reduziram o custo de produtos); (v) base instalada (>2,5 bi de aparelhos) e monetização em publicidade, nuvem, pagamentos e vídeo.</p></div>
+<p class="src">Fontes: 10-K FY2026 (MD&amp;A p.24–28, Notas 13–14); release e teleconferência do 4T26 (02/11/2026); wacc.less.style (setores Damodaran).</p>
+<h3>Cadeia de valor</h3><p>A Apple desenha chips, hardware, sistemas e serviços; “substancialmente todo” o hardware é montado por parceiros na China continental, Índia, Japão, Coreia do Sul, Taiwan e Vietnã, com componentes de fonte única ou limitada e obrigações de compra de US$ 89,7 bi (US$ 82,7 bi em 12 meses). A distribuição combina lojas próprias e parceiros de distribuição; Services roda sobre a base instalada (App Store, publicidade, iCloud, pagamentos, vídeo e música) e, a partir da Siri AI, sobre capacidade de nuvem própria e de terceiros (custo reconhecido no CPV de Services). Perfil setorial: o catálogo da skill não tem perfil de tecnologia de consumo — usado “genérico” (Lacunas).</p></section>
+<section class="block" id="s5"><div class="block-head"><span class="block-num">03</span><h2>Companhia</h2></div>
+<h3>Estrutura societária</h3><p>Ação ordinária única na Nasdaq (AAPL); <b>14,53 bilhões de ações</b> em 23/10/2026 e 21.458 acionistas de registro; não há acionista controlador no 10-K, e o valor de mercado das ações de não afiliados era de US$ 3,65 tri em 27/03/2026. Não há classe ON/PN/UNIT; a negociação mais líquida é a da Nasdaq (existência de BDR na B3 não verificada nesta análise). Gestão: John Ternus (CEO — primeira teleconferência no 4T26), Kevan Parekh (CFO) e Sabih Khan (COO). Auditor: Ernst &amp; Young desde 2009. Capital: dividendo trimestral de US$ 0,27 e programas de recompra de US$ 100 bi (mai/2025) e US$ 100 bi (abr/2026), com US$ 114,0 bi disponíveis em 26/09/2026; a gestão abandonou a meta de “net cash neutral”.</p>
+<p class="src">Fonte: 10-K FY2026 (capa, Item 5, Nota 11); teleconferência do 4T26.</p>
+<h3>Modelo de negócios (FY2026)</h3><div class="grid-3">
+<div class="card"><h4 style="margin-top:0;">iPhone</h4><p style="font-size:13.5px;margin-bottom:6px;">US$ 254,1 bi — 53% da receita; +21%.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Melhor ano da história em todos os segmentos geográficos; modelos Pro lideraram.</p></div>
+<div class="card"><h4 style="margin-top:0;">Mac e iPad</h4><p style="font-size:13.5px;margin-bottom:6px;">US$ 37,9 bi (Mac, +13%) e US$ 27,9 bi (iPad, 0%): 14% da receita.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">MacBook Neo e laptops puxaram o Mac; iPad com oferta restrita.</p></div>
+<div class="card"><h4 style="margin-top:0;">Wearables, Home e Acessórios</h4><p style="font-size:13.5px;margin-bottom:6px;">US$ 35,6 bi — 7% da receita; 0%.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Comparação difícil com Watch SE 3 e AirPods Pro 3 no ano anterior.</p></div>
+<div class="card"><h4 style="margin-top:0;">Services</h4><p style="font-size:13.5px;margin-bottom:6px;">US$ 123,3 bi — 26% da receita e 40% do lucro bruto (US$ 93,9 bi); +13%.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Publicidade, nuvem, pagamentos, vídeo e música em recorde; >1,5 bi de assinaturas pagas.</p></div>
+<div class="card"><h4 style="margin-top:0;">Geografia</h4><p style="font-size:13.5px;margin-bottom:6px;">Américas 41% · Europa 27% · Grande China 17% · Japão 6% · Resto da Ásia-Pacífico 8%.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Grande China cresceu 28% em FY2026 após −4% em FY2025.</p></div>
+<div class="card"><h4 style="margin-top:0;">Retorno de capital</h4><p style="font-size:13.5px;margin-bottom:6px;">US$ 102 bi em FY2026: dividendos US$ 15,7 bi e recompras US$ 86,4 bi (297 mi de ações).</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Ações em circulação caíram de 15,9 bi (FY2022) para 14,5 bi.</p></div></div>
+<h3>Diferenciais competitivos</h3><ul class="clean"><li>Base instalada de mais de 2,5 bilhões de aparelhos ativos e recorde de upgraders: custo de troca de ecossistema e canal para Services.</li>
+<li>Integração vertical (silício, hardware, sistema, serviços) sustenta margem bruta de 48,8% (Services 76,2%) e um ROIC de centenas de % (capital-light; NOPAT ÷ capital investido de ~US$ 55 bi).</li>
+<li>Escala de compras e capacidade de repassar preço (reajustes em jun/set de 2026) sobre uma cadeia de componentes sob pressão.</li>
+<li>Caixa e títulos de US$ 137 bi permitem investir em IA e devolver capital sem alavancar.</li></ul></section>
+<section class="block" id="s9"><div class="block-head"><span class="block-num">04</span><h2>Gráficos — Receita e EBITDA</h2></div>
+<p>Receita líquida (US$ bi), FY2022A–FY2028E:</p><div class="bars"><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:72%;"></div></div><div class="val">394</div><div class="lbl">2022A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:70%;"></div></div><div class="val">383</div><div class="lbl">2023A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:71%;"></div></div><div class="val">391</div><div class="lbl">2024A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:75%;"></div></div><div class="val">416</div><div class="lbl">2025A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:87%;"></div></div><div class="val">479</div><div class="lbl">2026A</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:94%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">519</div><div class="lbl">2027E</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">551</div><div class="lbl">2028E</div></div></div>
+<p class="methodnote">Barras tracejadas = projeção (Cenário Base). A receita sai de US$ 479 bi (FY2026) para US$ 643 bi em FY2031E (6,1% a.a.), com Services de 26% a 29% da receita.</p>
+<h3>Receita por categoria e margens (Base)</h3><div class="tablewrap"><table class="fin"><tr><th></th><th class="">2022A</th><th class="">2023A</th><th class="">2024A</th><th class="">2025A</th><th class="">2026A</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th></tr><tr><td>iPhone</td><td class="">205,5</td><td class="">200,6</td><td class="">201,2</td><td class="">209,6</td><td class="">254,1</td><td class="pos">277,0</td><td class="pos">293,6</td></tr><tr><td>Mac</td><td class="">40,2</td><td class="">29,4</td><td class="">30,0</td><td class="">33,7</td><td class="">37,9</td><td class="pos">40,6</td><td class="pos">42,6</td></tr><tr><td>iPad</td><td class="">29,3</td><td class="">28,3</td><td class="">26,7</td><td class="">28,0</td><td class="">27,9</td><td class="pos">29,3</td><td class="pos">30,2</td></tr><tr><td>Wearables, Home e Acessórios</td><td class="">41,2</td><td class="">39,8</td><td class="">37,0</td><td class="">35,7</td><td class="">35,6</td><td class="pos">36,6</td><td class="pos">37,7</td></tr><tr><td>Services</td><td class="">78,1</td><td class="">85,2</td><td class="">96,2</td><td class="">109,2</td><td class="">123,3</td><td class="pos">135,0</td><td class="pos">147,2</td></tr><tr><td>Receita líquida</td><td class="">394,3</td><td class="">383,3</td><td class="">391,0</td><td class="">416,2</td><td class="">478,8</td><td class="pos">518,5</td><td class="pos">551,3</td></tr><tr><td>Crescimento da receita</td><td class="">—</td><td class="">-2,8%</td><td class="">2,0%</td><td class="">6,4%</td><td class="">15,1%</td><td class="pos">8,3%</td><td class="pos">6,3%</td></tr><tr><td>Margem bruta de Produtos</td><td class="">36,3%</td><td class="">36,5%</td><td class="">37,2%</td><td class="">36,8%</td><td class="">39,3%</td><td class="pos">36,8%</td><td class="pos">36,5%</td></tr><tr><td>Margem bruta de Services</td><td class="">71,7%</td><td class="">70,8%</td><td class="">73,9%</td><td class="">75,4%</td><td class="">76,2%</td><td class="pos">75,8%</td><td class="pos">75,8%</td></tr><tr><td>P&D (% da receita)</td><td class="">6,7%</td><td class="">7,8%</td><td class="">8,0%</td><td class="">8,3%</td><td class="">9,6%</td><td class="pos">10,0%</td><td class="pos">9,8%</td></tr></table></div>
+<h3>EBITDA e margem</h3><div class="tablewrap"><table class="fin"><tr><th></th><th class="">2022A</th><th class="">2023A</th><th class="">2024A</th><th class="">2025A</th><th class="">2026A</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th></tr><tr><td>EBITDA (US$ bi)</td><td class="">130,5</td><td class="">125,8</td><td class="">134,7</td><td class="">144,7</td><td class="">171,5</td><td class="pos">174,8</td><td class="pos">187,1</td></tr><tr><td>Margem EBITDA</td><td class="">33,1%</td><td class="">32,8%</td><td class="">34,4%</td><td class="">34,8%</td><td class="">35,8%</td><td class="pos">33,7%</td><td class="pos">33,9%</td></tr></table></div>
+<p class="methodnote">EBITDA = EBIT + D&amp;A do fluxo de caixa (a Apple não divulga EBITDA); a margem comprime em FY2027 (memória e P&D) e volta a ~35,7% em FY2031.</p></section>
+<section class="block" id="s10"><div class="block-head"><span class="block-num">05</span><h2>Pontos de Risco</h2></div><div class="tablewrap"><table class="risk-table">
+<tr><th style="width:22%;">Risco</th><th style="width:12%;">Severidade</th><th>Mitigante</th></tr>
+<tr><td><b>Taxa de desconto</b></td><td><span class="sev alto">Alto</span></td><td>O Base usa 8,5%, ajustado a pedido; o método da casa dá 10,5% (Base US$ 159,17). O ajuste junta Rf de 4,1% (0,9 p.p. abaixo do UST 10a) com prêmio implícito de 3,79%; com a Rf de mercado e 4,62% o WACC seria 10,4%. O preço atual implica ~7,1% (Ke ≈ 7,2%), ou g de 5,8% ao WACC de 8,5%.</td></tr>
+<tr><td><b>Custo de memória e restrição de oferta</b></td><td><span class="sev alto">Alto</span></td><td>Reajustes de preço (jun/set 2026), estoque de componentes (US$ 10,4 bi) e redução de custos em componentes não-memória; a gestão admite que o benefício do estoque diminui e que a memória segue subindo.</td></tr>
+<tr><td><b>Regulação e modelo de Services (App Store, buscas)</b></td><td><span class="sev alto">Alto</span></td><td>Decisão judicial nos EUA sobre link-out e mudanças de modelo em alguns países já estão no guidance (Services +8–9%); receita diversificada em publicidade, nuvem, pagamentos e vídeo.</td></tr>
+<tr><td><b>Tarifas e concentração da cadeia na Ásia</b></td><td><span class="sev medio">Médio</span></td><td>Montagem distribuída por seis países; tarifas IEEPA derrubadas e reembolsadas (vantagem de ~1 p.p. no 4T26 que não se repete); risco aberto em Seção 232/301.</td></tr>
+<tr><td><b>Investimento em IA (P&amp;D +32%) e dependência de compute de terceiros</b></td><td><span class="sev medio">Médio</span></td><td>Opex do 1T27 guiado em +11–13% (desaceleração); Siri AI com custo no CPV de Services e deferimento de receita; capex de US$ 9,0 bi (1,9% da receita) deixa folga.</td></tr>
+<tr><td><b>Tributário (Pilar 2) e posições fiscais incertas</b></td><td><span class="sev medio">Médio</span></td><td>Alíquota de 17,0–17,5% modelada; US$ 22,5 bi de benefícios não reconhecidos (US$ 10,6 bi afetariam a alíquota) já provisionados; matéria crítica de auditoria sem ressalva.</td></tr>
+<tr><td><b>Transição de liderança (CEO John Ternus)</b></td><td><span class="sev baixo">Baixo</span></td><td>Equipe de operações e finanças estável (COO Sabih Khan, CFO Kevan Parekh); execução do ciclo iPhone 18/Duo e Siri AI será o primeiro teste.</td></tr></table></div></section>
+<section class="block" id="s11"><div class="block-head"><span class="block-num">06</span><h2>Análise Financeira</h2></div>
+<h3>DRE resumida — 3 anos histórico + 2 anos projeção (Base)</h3><div class="tablewrap"><table class="fin"><tr><th></th><th class="">2024A</th><th class="">2025A</th><th class="">2026A</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th></tr><tr><td>Receita líquida (US$ bi)</td><td class="">391,0</td><td class="">416,2</td><td class="">478,8</td><td class="pos">518,5</td><td class="pos">551,3</td></tr><tr><td>EBITDA (US$ bi)</td><td class="">134,7</td><td class="">144,7</td><td class="">171,5</td><td class="pos">174,8</td><td class="pos">187,1</td></tr><tr><td>EBIT (US$ bi)</td><td class="">123,2</td><td class="">133,1</td><td class="">158,1</td><td class="pos">160,0</td><td class="pos">171,4</td></tr><tr><td>Outras receitas/(despesas), líq. (US$ bi)</td><td class="">0,27</td><td class="">-0,32</td><td class="">1,17</td><td class="pos">1,20</td><td class="pos">1,20</td></tr><tr><td>Lucro líquido (US$ bi)</td><td class="">93,7</td><td class="">112,0</td><td class="">132,2</td><td class="pos">133,8</td><td class="pos">142,4</td></tr><tr><td>Margem EBIT</td><td class="">31,5%</td><td class="">32,0%</td><td class="">33,0%</td><td class="pos">30,9%</td><td class="pos">31,1%</td></tr><tr><td>Margem líquida</td><td class="">24,0%</td><td class="">26,9%</td><td class="">27,6%</td><td class="pos">25,8%</td><td class="pos">25,8%</td></tr><tr><td>LPA diluído (US$)</td><td class="">6,08</td><td class="">7,46</td><td class="">8,98</td><td class="pos">9,25</td><td class="pos">10,00</td></tr></table></div>
+<p class="methodnote">Fonte: 10-K FY2026/FY2025/FY2024 (SEC); projeção do Excel (aba Cenário Base, seção 2). O ano fiscal de 2026 está <b>fechado</b> (10-K de 03/11/2026): não há ITR do ano em curso, e o 1T27 sai no fim de janeiro/2027 (guidance: receita +7–10%, margem bruta 45–46%, opex US$ 20,4–20,8 bi, OI&amp;E ~US$ 0,3 bi, alíquota ~17%). Último trimestre reportado (4T26): receita US$ 114,5 bi (+12%), margem bruta 47,9% (inclui ~1 p.p. de reembolso de tarifas), LPA US$ 2,10 (+14%).</p>
+<div class="callout warn"><div class="lbl">Leitura</div><p>O lucro de FY2026 (US$ 132,2 bi) foi o melhor da história, mas inclui reembolsos de tarifas e uma margem bruta de produtos (39,3%) que o guidance do 1T27 não repete. O Base trata FY2026 como pico de margem: EBIT de US$ 160 bi em FY2027 (+1,2%) contra receita +8,3%.</p></div>
+<h3>Quadro setorial — indicadores padrão do setor (Base)</h3><div class="tablewrap"><table class="fin qs-tbl">
+<tr><th style="text-align:left;">Quadro setorial — Não financeira — perfil genérico</th><th>2024A</th><th>2025A</th><th>2026A</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th><th style="text-align:left;">Excel (Cenário Base)</th></tr>
+<tr><td style="text-align:left;">Receita líquida (US$ MM)</td><td>391.035</td><td>416.161</td><td>478.834</td><td class="pos">518.535</td><td class="pos">551.313</td><td style="text-align:left;color:var(--ink-faint);">linha 74</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (a/a)</td><td>2,0%</td><td>6,4%</td><td>15,1%</td><td class="pos">8,3%</td><td class="pos">6,3%</td><td style="text-align:left;color:var(--ink-faint);">linha 77</td></tr>
+<tr><td style="text-align:left;">EBITDA (US$ MM)</td><td>134.661</td><td>144.748</td><td>171.486</td><td class="pos">174.771</td><td class="pos">187.119</td><td style="text-align:left;color:var(--ink-faint);">linha 95</td></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>34,4%</td><td>34,8%</td><td>35,8%</td><td class="pos">33,7%</td><td class="pos">33,9%</td><td style="text-align:left;color:var(--ink-faint);">linha 96</td></tr>
+<tr><td style="text-align:left;">EBIT (US$ MM)</td><td>123.216</td><td>133.050</td><td>158.063</td><td class="pos">159.992</td><td class="pos">171.407</td><td style="text-align:left;color:var(--ink-faint);">linha 90</td></tr>
+<tr><td style="text-align:left;">Lucro líquido (US$ MM)</td><td>93.736</td><td>112.010</td><td>132.175</td><td class="pos">133.790</td><td class="pos">142.400</td><td style="text-align:left;color:var(--ink-faint);">linha 100</td></tr>
+<tr><td style="text-align:left;">Margem líquida</td><td>24,0%</td><td>26,9%</td><td>27,6%</td><td class="pos">25,8%</td><td class="pos">25,8%</td><td style="text-align:left;color:var(--ink-faint);">linha 103</td></tr>
+<tr><td style="text-align:left;">Dívida líquida / EBITDA</td><td class="neg">−0,4x</td><td class="neg">−0,2x</td><td class="neg">−0,3x</td><td class="neg">−0,4x</td><td class="neg">−0,4x</td><td style="text-align:left;color:var(--ink-faint);">linha 194</td></tr>
+<tr><td style="text-align:left;">Cobertura de juros (EBIT / desp. financeira)</td><td colspan="5" style="text-align:center;color:var(--ink-faint);">n/d — não modelado (opcional; ver Fontes → Lacunas)</td><td style="text-align:left;color:var(--ink-faint);">—</td></tr>
+<tr><td style="text-align:left;">ROIC</td><td>1.349,9%</td><td>280,9%</td><td>237,4%</td><td class="pos">222,2%</td><td class="pos">218,7%</td><td style="text-align:left;color:var(--ink-faint);">linha 196</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>164,6%</td><td>151,9%</td><td>117,9%</td><td class="pos">105,7%</td><td class="pos">100,3%</td><td style="text-align:left;color:var(--ink-faint);">linha 195</td></tr>
+<tr><td style="text-align:left;">Payout</td><td>16,3%</td><td>13,8%</td><td>11,9%</td><td class="pos">12,0%</td><td class="pos">12,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 197</td></tr>
+</table></div>
+<p class="methodnote">O quadro mostra os KPIs do perfil “genérico”: receita, EBITDA, lucro, DL/EBITDA e ROIC. A cobertura de juros não é apresentada porque a Apple deixou de divulgar a despesa de juros após FY2023 (Lacunas). Receita por categoria e margens por segmento (seção 2 do Excel) são os KPIs próprios do negócio.</p>
+<h3>Endividamento, retorno e múltiplos (Base)</h3><div class="tablewrap"><table class="fin"><tr><th></th><th class="">2024A</th><th class="">2025A</th><th class="">2026A</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th></tr><tr><td>Dívida líquida / EBITDA (negativa = caixa líquido)</td><td class="">-0,37x</td><td class="">-0,23x</td><td class="">-0,33x</td><td class="pos">-0,38x</td><td class="pos">-0,41x</td></tr><tr><td>ROE (PL reduzido por recompras)</td><td class="">165%</td><td class="">152%</td><td class="">118%</td><td class="pos">106%</td><td class="pos">100%</td></tr><tr><td>ROIC (capital investido ~US$ 55 bi)</td><td class="">1.350%</td><td class="">281%</td><td class="">237%</td><td class="pos">222%</td><td class="pos">219%</td></tr><tr><td>ROIC − WACC (p.p.)</td><td class="">1.341</td><td class="">272</td><td class="">229</td><td class="pos">214</td><td class="pos">210</td></tr><tr><td>EV/EBITDA (a mercado)</td><td class="">25,8x</td><td class="">25,8x</td><td class="">27,9x</td><td class="pos">28,1x</td><td class="pos">26,2x</td></tr><tr><td>EV/Vendas</td><td class="">8,9x</td><td class="">9,0x</td><td class="">10,0x</td><td class="pos">9,5x</td><td class="pos">8,9x</td></tr><tr><td>P/L (preço ÷ LPA)</td><td class="">38,3x</td><td class="">34,1x</td><td class="">37,1x</td><td class="pos">37,0x</td><td class="pos">34,3x</td></tr><tr><td>Payout (dividendos ÷ lucro)</td><td class="">16,3%</td><td class="">13,8%</td><td class="">11,9%</td><td class="pos">12,0%</td><td class="pos">12,0%</td></tr><tr><td>Dividendos + recompras ÷ lucro</td><td class="">117,5%</td><td class="">94,8%</td><td class="">77,3%</td><td class="pos">95,0%</td><td class="pos">95,0%</td></tr></table></div>
+<p class="methodnote">Caixa líquido: DL/EBITDA negativa. ROE e ROIC são extremos por construção (PL e capital investido reduzidos por recompras de ~US$ 90 bi/ano e capital de giro negativo líquido); ROIC − WACC é fortemente positivo, o que confirma o fosso (moat), mas não responde ao preço. P/L = preço ÷ LPA diluído (preços de fim de setembro); em FY2026, 37x.</p></section>
+<section class="block" id="s14"><div class="block-head"><span class="block-num">07</span><h2>Market Cap</h2></div>
+<p>Market cap atual de <b>US$ 4,98 tri</b> (14,53 bi de ações × US$ 342,56); EV a mercado de US$ 4,92 tri (caixa líquido de US$ 56,8 bi, sem arrendamentos). O EV do DCF Base é US$ 3,32 tri — o mercado paga 1,5x o valor do modelo e 27,9x o EBITDA FY2026 (mediana dos peers: 14,1x). Em P/L, a Apple negocia a 37,0x o LPA FY2027E do Base (consenso do provedor: 36,4x) contra 17,3x dos peers.
+O consenso de preço-alvo (~US$ 332; faixa US$ 261–365 entre Barclays e Citi) está praticamente no preço atual: o mercado e o sell-side precificam a Apple como compounder de baixo risco, com desconto abaixo do Ke de 8,6% usado aqui.</p></section>
+<section class="block" id="s15"><div class="block-head"><span class="block-num">08</span><h2>Peers — Comparáveis</h2></div><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Empresa</th><th style="text-align:left;">Foco</th><th>Preço (US$)</th><th>Market cap</th><th>EV/EBITDA</th><th>P/L</th><th>Margem EBITDA</th><th>Dív.Líq/EBITDA</th></tr><tr class="total"><td style="text-align:left;">Apple (AAPL)</td><td style="text-align:left;">Hardware + Services</td><td>342,56</td><td>4,98 tri</td><td>27,9x</td><td>37,1x</td><td>35,8%</td><td>-0,33x</td></tr><tr><td style="text-align:left;">Microsoft (MSFT)</td><td style="text-align:left;">Software/nuvem</td><td>484,50</td><td>3,60 tri</td><td>17,8x</td><td>25,2x</td><td>59,4%</td><td>0,34x</td></tr><tr><td style="text-align:left;">Alphabet (GOOGL)</td><td style="text-align:left;">SO/buscas/nuvem</td><td>265,29</td><td>3,26 tri</td><td>17,0x</td><td>13,8x</td><td>39,4%</td><td>-0,62x</td></tr><tr><td style="text-align:left;">Amazon (AMZN)</td><td style="text-align:left;">Consumo/nuvem</td><td>246,80</td><td>2,67 tri</td><td>15,6x</td><td>19,8x</td><td>23,0%</td><td>1,04x</td></tr><tr><td style="text-align:left;">Meta Platforms (META)</td><td style="text-align:left;">Publicidade/IA</td><td>560,80</td><td>1,44 tri</td><td>12,6x</td><td>19,1x</td><td>48,1%</td><td>0,28x</td></tr><tr><td style="text-align:left;">Dell Technologies (DELL)</td><td style="text-align:left;">Hardware (PC)</td><td>278,00</td><td>0,18 tri</td><td>11,3x</td><td>15,5x</td><td>11,7%</td><td>1,34x</td></tr><tr><td style="text-align:left;">HP Inc. (HPQ)</td><td style="text-align:left;">Hardware (PC)</td><td>27,96</td><td>0,03 tri</td><td>6,8x</td><td>10,3x</td><td>7,8%</td><td>1,33x</td></tr><tr class="total"><td style="text-align:left;">Mediana dos peers</td><td style="text-align:left;">—</td><td>—</td><td>—</td><td>14,1x</td><td>17,3x</td><td>31,2%</td><td>0,69x</td></tr></table></div>
+<p class="methodnote">Fonte: stockanalysis.com (S&amp;P Global Market Intelligence), dados TTM de 22/11/2026, preço derivado do preço-alvo/prêmio exibidos; conferência de MSFT com o XBRL da SEC (EBIT, lucro, caixa e capex idênticos). Ressalvas: dívida inclui arrendamentos; o lucro TTM da Alphabet (US$ 235,7 bi) inclui ganhos não operacionais (P/L 13,8x); DELL e HPQ têm PL negativo. Não há peers diretos da B3 (a Apple só é negociada via BDR) e a Apple não tem par de mesmo porte e modelo.</p>
+<h3>Benchmarking — Apple vs média do setor</h3><figure class="radar-fig">
+<svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="rd-t">Benchmarking Apple vs Média Setor</title><desc id="rd-d">Margem EBITDA: Apple 60% × Média Setor 53%; ROE: Apple 100% × Média Setor 48%; Inverso Dív. líq./EBITDA: Apple 100% × Média Setor 85%; CAPEX/Receita (menor = mais leve): Apple 92% × Média Setor 2%; Crescimento da receita (12m): Apple 63% × Média Setor 62%</desc>
+<polygon points="380.0,205.0 418.0,232.6 403.5,277.4 356.5,277.4 342.0,232.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,165.0 456.1,220.3 427.0,309.7 333.0,309.7 303.9,220.3" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,125.0 494.1,207.9 450.5,342.1 309.5,342.1 265.9,207.9" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,85.0 532.2,195.6 474.0,374.4 286.0,374.4 227.8,195.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<line x1="380.0" y1="245" x2="380.0" y2="85.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="532.2" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="474.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="286.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="227.8" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<polygon points="380.0,160.8 453.3,221.2 459.5,354.5 378.2,247.5 285.2,214.2" style="fill:var(--ink-muted,#4A5550);stroke:var(--ink-muted,#4A5550)" fill-opacity="0.1" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="380.0" cy="160.8" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="453.3" cy="221.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="459.5" cy="354.5" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="378.2" cy="247.5" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="285.2" cy="214.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<polygon points="380.0,149.5 532.2,195.6 474.0,374.4 293.1,364.7 284.7,214.0" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.2" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="380.0" cy="149.5" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="532.2" cy="195.6" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="474.0" cy="374.4" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="293.1" cy="364.7" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="284.7" cy="214.0" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<text x="380.0" y="70.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">Margem EBITDA</tspan></text>
+<text x="551.2" y="189.4" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="551.2" dy="0">ROE</tspan></text>
+<text x="485.8" y="404.6" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="485.8" dy="0">Inverso Dív.</tspan><tspan x="485.8" dy="17">líq./EBITDA</tspan></text>
+<text x="274.2" y="404.6" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="274.2" dy="0">CAPEX/Receita (menor</tspan><tspan x="274.2" dy="17">= mais leve)</tspan></text>
+<text x="208.8" y="181.4" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="208.8" dy="0">Crescimento da</tspan><tspan x="208.8" dy="17">receita (12m)</tspan></text>
+<line x1="195.0" y1="476" x2="230.0" y2="476" style="stroke:var(--accent,#2F5D50)" stroke-width="5" stroke-linecap="round"/><text x="238.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Apple</text>
+<line x1="400.0" y1="476" x2="435.0" y2="476" style="stroke:var(--ink-muted,#4A5550)" stroke-width="5" stroke-linecap="round"/><text x="443.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Média Setor</text>
+</svg>
+<figcaption>Benchmarking Apple vs Média Setor — score 0–100% por banda fixa (100% = melhor extremo; eixos "menor = melhor" invertidos). Valores no quadro abaixo.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin radar-tbl">
+<tr><th style="text-align:left;">Indicador (eixo do radar)</th><th>Apple</th><th>Média Setor</th><th>Score Apple</th><th>Score setor</th></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>35,8%</td><td>31,6%</td><td>60%</td><td>53%</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>117,9%</td><td>28,9%</td><td>100%</td><td>48%</td></tr>
+<tr><td style="text-align:left;">Inverso Dív. líq./EBITDA</td><td>-0,3x</td><td>0,6x</td><td>100%</td><td>85%</td></tr>
+<tr><td style="text-align:left;">CAPEX/Receita (menor = mais leve)</td><td>1,9%</td><td>24,5%</td><td>92%</td><td>2%</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (12m)</td><td>15,1%</td><td>14,9%</td><td>63%</td><td>62%</td></tr>
+</table></div>
+
+<p class="methodnote">Como ler: score 0–100% por banda fixa (100% = melhor extremo; alavancagem e capex invertidos). Peers de 22/11/2026. Scores (Excel, aba Peers): Margem EBITDA: Apple 60% × setor 53%; ROE: Apple 100% × setor 48%; Inverso Dív. líq./EBITDA: Apple 100% × setor 85%; CAPEX/Receita (menor = mais leve): Apple 92% × setor 2%; Crescimento da receita (12m): Apple 63% × setor 62%. A Apple tem margem EBITDA de 35,8% contra média de 31,2% dos peers (abaixo de MSFT, META e GOOGL, acima de AMZN, DELL e HPQ), caixa líquido e retorno extremo (ROE satura a banda); o eixo de capex favorece a Apple (1,9% da receita) porque os hiperescaladores gastam 27–43% da receita; no crescimento do último exercício (15,1%) fica na média da amostra.</p>
+<div class="callout"><div class="lbl">Leitura da tese</div><p>O prêmio de ~2x em EV/EBITDA e P/L frente à mediana dos peers reflete qualidade (margem de 36%, caixa líquido, retorno de capital de ~US$ 100 bi/ano), mas não crescimento superior: a receita projetada cresce 6,1% a.a., abaixo da mediana de crescimento do último exercício dos peers (16%), e a margem EBITDA fica abaixo das plataformas de software.</p></div></section>
+<section class="block" id="s16"><div class="block-head"><span class="block-num">09</span><h2>Análise de Sensibilidade — WACC × g</h2></div>
+<p>Preço-alvo (US$/ação) para combinações de WACC e g na perpetuidade, fluxos do Cenário Base fixos:</p><div class="tablewrap"><table class="sensitivity"><tr><th>WACC  \  g</th><th>3,75%</th><th>4,00%</th><th>4,25%</th><th>4,50%</th><th>4,75%</th></tr><tr><th>6,50%</th><td>363</td><td>395</td><td>435</td><td>485</td><td>549</td></tr><tr><th>7,50%</th><td>267</td><td>283</td><td>302</td><td>325</td><td>351</td></tr><tr><th>8,50%</th><td>211</td><td>221</td><td class="hl">232</td><td>244</td><td>258</td></tr><tr><th>9,50%</th><td>175</td><td>182</td><td>189</td><td>196</td><td>205</td></tr><tr><th>10,50%</th><td>150</td><td>154</td><td>159</td><td>164</td><td>170</td></tr></table></div>
+<p class="methodnote">Célula destacada = Cenário Base (US$ 232,05). Na linha do WACC usado (8,5%) o valor vai de US$ 211 a US$ 258, abaixo do preço. A linha de 10,5% mostra o método da casa; no canto oposto (WACC 6,5% e g de 4,75%) o valor chega a US$ 549. O preço de US$ 342,56 aparece com WACC ≈ 7,1% (g = 4,25%), ou com g de 5,8% ao WACC de 8,5% (reverse DCF do Excel). Segunda matriz (setor: múltiplo de saída):</p>
+<div class="tablewrap"><table class="sensitivity"><tr><th>WACC  \  múltiplo</th><th>14x</th><th>16x</th><th>18x</th><th>20x</th><th>22x</th></tr><tr><th>6,50%</th><td>209</td><td>232</td><td>255</td><td>279</td><td>302</td></tr><tr><th>7,50%</th><td>201</td><td>223</td><td>245</td><td>267</td><td>290</td></tr><tr><th>8,50%</th><td>193</td><td>214</td><td class="hl">235</td><td>257</td><td>278</td></tr><tr><th>9,50%</th><td>185</td><td>206</td><td>226</td><td>246</td><td>267</td></tr><tr><th>10,50%</th><td>178</td><td>198</td><td>217</td><td>237</td><td>256</td></tr></table></div>
+<p class="methodnote">Com saída a 14x–20x EV/EBITDA em FY2031 (peers hoje: 7x–18x; Apple: ~29x), o preço fica entre US$ 193 e US$ 257 ao WACC base e chega no máximo a US$ 302 (22x ao WACC de 6,5%), abaixo do preço atual.</p></section>
+<section class="block" id="s17"><div class="block-head"><span class="block-num">10</span><h2>Fluxo de Caixa Descontado (FCFF)</h2></div>
+<h3>Premissas que sustentam o preço</h3><div class="tablewrap"><table class="fin pr-tbl">
+<tr><th style="text-align:left;">Premissa que move o preço</th><th>Histórico (último ano)</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th style="text-align:left;">Base da escolha · Fonte</th><th style="text-align:left;">Racional — por que este valor</th></tr>
+<tr><td style="text-align:left;">Crescimento da receita — iPhone<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>21,2%</td><td>5,0% → 2,5%</td><td class="pos">9,0% → 4,0%</td><td>12,0% → 4,5%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">FY2027 +9% (277 bi) vs +21% em FY2026 (super ciclo iPhone 17 + Pro) e média FY24–26 de +8,5%: guidance do 1T27 (+7–10% no total, limitado por oferta) com ciclo iPhone 18 Pro/Duo e reajuste de preços de set/26; converge a +4% (parque ativo &gt;2,5 bi de aparelhos). Invalida: demanda sensível a preços mais altos ou falta de memória.</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita — Services<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>13,0%</td><td>8,0% → 6,0%</td><td class="pos">9,5% → 7,5%</td><td>10,5% → 8,0%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">+9,5% em FY2027 vs +13% em FY2026 (abaixo da faixa FY24–26 de +12,9% a +13,5%, alerta): o guidance do 1T27 é +8–9% (câmbio e licenciamento externo, 4 p.p. de FX em FY2026), com publicidade, nuvem e Siri AI; desacelera a +7,5% em FY2031 (lei dos grandes números; risco regulatório do App Store e acordo de buscas). Invalida: decisão adversa em antitruste/App Store.</td></tr>
+<tr><td style="text-align:left;">Margem bruta de Produtos<span style="color:var(--ink-faint);"> (% receita de produtos)</span></td><td>39,3%</td><td>35,5%</td><td class="pos">36,8% → 37,0%</td><td>37,5% → 38,0%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">36,8% em FY2027 vs 39,3% em FY2026 (inclui reembolso de tarifas, ~1 p.p. no 4T26) e 36,8–37,2% em FY2024–25: guidance do 1T27 (margem bruta total 45–46%, memória &#x27;sem precedentes&#x27; e carry-in de estoque decrescente) implica ~37% de produtos no 1T27; 36,5% em FY2028 (memória ainda subindo) e recuperação a 37% com repasse de preço e mix. Fora da faixa FY24–26 (alerta): explicado pela memória. Invalida: custo de DRAM/NAND acima do esperado.</td></tr>
+<tr><td style="text-align:left;">Margem bruta de Services<span style="color:var(--ink-faint);"> (% receita de services)</span></td><td>76,2%</td><td>75,0%</td><td class="pos">75,8%</td><td>76,5%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">75,8% flat vs 76,2% em FY2026 e 75,4% em FY2025: o guidance de margem do 1T27 inclui custo de nuvem da Siri AI no CPV de Services (F05) e mix; mantém a tendência de alta contida (71,7%→76,2% em 4 anos).</td></tr>
+<tr><td style="text-align:left;">P&amp;D (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>9,6%</td><td>10,3% → 10,0%</td><td class="pos">10,0% → 9,3%</td><td>9,8% → 9,0%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">10,0% em FY2027 vs 9,6% em FY2026 (+32% em US$, infraestrutura de IA): o guidance de opex do 1T27 é +11–13% a/a (US$ 20,4–20,8 bi); P&amp;D sobe ~14% e cresce menos que a receita depois (alavancagem operacional). Acima da faixa FY24–26 (alerta): explicado pelo investimento em IA. Invalida: nova onda de gasto em IA.</td></tr>
+<tr><td style="text-align:left;">SG&amp;A (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>6,2%</td><td>6,1% → 6,0%</td><td class="pos">6,1% → 6,0%</td><td>6,1% → 6,0%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">6,1% em FY2027 vs 6,2% em FY2026 e 6,6–6,7% em FY2024–25: SG&amp;A cresce ~6% (guidance de opex +11–13% no 1T27 vem de P&amp;D); igual nos 3 cenários porque a incerteza de custo está no P&amp;D e na margem bruta. Abaixo da faixa FY24–26 (alerta): ganho de escala já visível em FY2026.</td></tr>
+<tr><td style="text-align:left;">Alíquota efetiva de IR (% do EBT)<span style="color:var(--ink-faint);"> (%)</span></td><td>17,0%</td><td>17,0% → 17,5%</td><td class="pos">17,0% → 17,5%</td><td>17,0% → 17,5%</td><td style="text-align:left;">Guidance da companhia · F05</td><td style="text-align:left;font-size:0.85em;">17,0% em FY2027 (guidance do 1T27: &#x27;around 17%&#x27;; FY2026: 17,0%) e 17,5% depois (Pilar 2/QDMTT já pesa 1,6 p.p. em FY2026); FY2025 foi 15,6% e FY2024 24,1% (State Aid). Igual nos 3 cenários. Invalida: mudança tributária nos EUA.</td></tr>
+<tr><td style="text-align:left;">D&amp;A (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>2,8%</td><td>2,9%</td><td class="pos">2,9%</td><td>2,9%</td><td style="text-align:left;">Histórico (média/tendência) · F01</td><td style="text-align:left;font-size:0.85em;">2,85% = média FY2024–26 (2,9%/2,8%/2,8%); a amortização de intangíveis licenciados sobe (US$ 6,6 bi em FY2027 vs 4,9 bi, Nota 6) e é compensada pelo ganho de escala; igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Variação líquida de outros ativos e passivos operacionais (…<span style="color:var(--ink-faint);"> (% receita)</span></td><td>—</td><td>—</td><td class="pos">—</td><td>—</td><td style="text-align:left;">Histórico (média/tendência) · F01</td><td style="text-align:left;font-size:0.85em;">−1,2% = soma FY2022–26 (−US$ 27,0 bi) ÷ receita acumulada (US$ 2,06 tri) = −1,3%: consumo recorrente de caixa em intangíveis licenciados (conteúdo/IP), impostos a pagar e outros — State Aid (+15,8 bi em FY2024, −15,8 bi em FY2025) se anula na média. Igual nos 3 cenários; fora da faixa FY24–26 só pelo ruído do State Aid.</td></tr>
+<tr><td style="text-align:left;">Fim do 1º exercício projetado (FY2027)<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>26/09/2027</td><td class="pos">26/09/2027</td><td>26/09/2027</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">FY termina no último sábado de setembro (25/09/2027); aproximado em 26/09/2027 (12 meses após a data-base) — diferença de 1 dia, imaterial.</td></tr>
+<tr><td style="text-align:left;">Data-base do balanço (último reportado: 10-K FY2026)<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>26/09/2026</td><td class="pos">26/09/2026</td><td>26/09/2026</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">Balanço de 26/09/2026 (10-K de 03/11/2026): dívida líquida e capital de giro de partida; só entram fluxos posteriores.</td></tr>
+<tr><td style="text-align:left;">Capex (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>1,9%</td><td>2,8%</td><td class="pos">2,8%</td><td>2,8%</td><td style="text-align:left;">Histórico (média/tendência) · F01</td><td style="text-align:left;font-size:0.85em;">2,8% da receita (média FY22–26: 2,6%; FY2025: 3,1%; FY2026: 1,9% com parte da infraestrutura de IA em compute de terceiros): sem guidance de capex, mantém ~2,8% com data centers próprios; igual nos 3 cenários (a distância vem da operação).</td></tr>
+<tr><td style="text-align:left;">Capex já realizado após a data-base<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>0</td><td class="pos">0</td><td>0</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">Zero: o exercício FY2027 começa em 27/09/2026 (o 1T27 só será reportado no fim de jan/2027).</td></tr>
+<tr><td style="text-align:left;">Recebíveis (clientes + fornecedores não comerciais), dias d…<span style="color:var(--ink-faint);"> (dias)</span></td><td>—</td><td>—</td><td class="pos">—</td><td>—</td><td style="text-align:left;">Histórico (média/tendência) · F01</td><td style="text-align:left;font-size:0.85em;">63,8 dias = FY2026 (média FY24–26: 62,5; FY2025: 64,0); a tendência é de alta (56 → 64 dias desde FY2022) e o nível atual foi mantido; igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Estoques (dias de custo de vendas)<span style="color:var(--ink-faint);"> (dias)</span></td><td>21,64</td><td>19 → 13</td><td class="pos">17 → 12</td><td>15 → 11</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">17 dias em FY2027 e 12 dias a partir de FY2029 vs 21,6 dias em FY2026 (componentes de memória estocados: US$ 10,4 bi vs 2,1 bi) e média FY22–25 de 10 dias: o estoque de componentes se consome (a gestão fala em benefício de carry-in decrescente); dentro da faixa só a partir de FY2029. Invalida: nova compra antecipada de memória.</td></tr>
+<tr><td style="text-align:left;">Fornecedores (dias de custo de vendas)<span style="color:var(--ink-faint);"> (dias)</span></td><td>122</td><td>118</td><td class="pos">118</td><td>118</td><td style="text-align:left;">Histórico (média/tendência) · F01</td><td style="text-align:left;font-size:0.85em;">118 dias = média FY2024–26 (119,7/115,4/122,4); o FY2026 foi inflado pelas compras de componentes; igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">NCG na data-base (recebíveis + estoques − fornecedores)<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>16.002</td><td class="pos">16.002</td><td>16.002</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">BP 26/09/2026: 43.817 + 39.896 + 14.541 − 82.252 = 16.002 (link ao histórico do cenário Base).</td></tr>
+<tr><td style="text-align:left;">WACC<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>8,50%</td><td class="pos">8,50%</td><td>8,50%</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">Ke × E/(D+E) + Kd líq. × D/(D+E) = 8,50% (ajuste pedido; método da casa: 10,50%); mesmo valor nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Data do valuation<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>22/11/2026</td><td class="pos">22/11/2026</td><td>22/11/2026</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">Data da análise: referência do preço (fechamento de 20/11/2026) e dos prazos de desconto dos fluxos.</td></tr>
+<tr><td style="text-align:left;">Crescimento na perpetuidade (g)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>4,00%</td><td class="pos">4,25%</td><td>4,50%</td><td style="text-align:left;">Macro (Focus/Bacen) · F08</td><td style="text-align:left;font-size:0.85em;">g em US$: inflação implícita de 10 anos ~2,2% (FRED T10YIE) + crescimento real ~2%; limitado pela Rf (4,1–5,0%). Base a no máximo ±0,5 p.p. do Base (4,25%).</td></tr>
+<tr><td style="text-align:left;">Dívida líquida na data-base (negativa = caixa líquido; sem…<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>—</td><td class="pos">—</td><td>—</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">Dívida bruta + arrendamento financeiro − caixa e títulos: caixa líquido de US$ 55,4 bi (a gestão não mira mais &#x27;net cash neutral&#x27;, F05).</td></tr>
+<tr><td style="text-align:left;">Participação de minoritários<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>0</td><td class="pos">0</td><td>0</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">Apple não tem participação de não controladores (BP sem a linha).</td></tr>
+<tr><td style="text-align:left;">Outros ajustes à ponte EV → equity<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>0</td><td class="pos">0</td><td>0</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">Sem ajuste: contingências &#x27;not reasonably possible&#x27; de perda material (Nota 13); US$ 22,5 bi de posições fiscais incertas já provisionados na medida do GAAP — risco registrado em Lacunas, não deduzido.</td></tr>
+<tr><td style="text-align:left;">Ações em circulação (MM)<span style="color:var(--ink-faint);"> (MM)</span></td><td>—</td><td>14.532,2</td><td class="pos">14.532,2</td><td>14.532,2</td><td style="text-align:left;">Regulatório/contratual · F06</td><td style="text-align:left;font-size:0.85em;">14.532.182 mil ações em 23/10/2026 (capa do 10-K FY2026); sem ações em tesouraria separadas (retiradas na recompra). RSUs fora (SBC é custo no FCFF).</td></tr>
+</table></div>
+<ul class="clean"><li><b>WACC/Ke</b> (ajustado a pedido em 13/12/2026 sobre o cálculo do wacc.less.style de 22/11/2026 — <code>wacc_raw/AAPL_2026-11-22.json</code>; convenção EUA em US$, igual nos 3 cenários; a Apple não divulga custo de capital):</li></ul><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Componente</th><th>Valor</th><th style="text-align:left;">Fonte e data</th></tr><tr><td style="text-align:left;">Rf (EUA)</td><td>4,10%</td><td style="text-align:left;">Fernandez 2025, via wacc.less.style (22/11/2026)</td></tr><tr><td style="text-align:left;">Prêmio de mercado usado (ajuste pedido)</td><td><b>3,79%</b></td><td style="text-align:left;">Implícito, no lugar dos 5,5% de pesquisa do site; Damodaran 1/12/2026: 3,55%–6,08% (principal 4,62%, sobre T-bond de 4,96%)</td></tr><tr><td style="text-align:left;">βU ponderado (iPhone+Wearables 60,5% · Mac+iPad 13,7% · Services 25,7%)</td><td>1,17</td><td style="text-align:left;">Damodaran jan/2026 (1,067 · 1,420 · 1,295), ponderado por receita FY2026; setor único tem 1,42</td></tr><tr><td style="text-align:left;">D/E de mercado → βL</td><td>0,020 → 1,19</td><td style="text-align:left;">Dívida US$ 80,1 bi ÷ market cap US$ 4,98 tri (98/2); Hamada com t = 25,63%</td></tr><tr><td style="text-align:left;">Prêmio de tamanho</td><td>-0,01%</td><td style="text-align:left;">Kroll 2025, via wacc.less.style</td></tr><tr><td style="text-align:left;">Ke</td><td><b>8,59%</b></td><td style="text-align:left;">Rf + βL × prêmio + tamanho; sem risco-país (fluxos em US$)</td></tr><tr><td style="text-align:left;">Kd pré-IR</td><td>5,44%</td><td style="text-align:left;">UST 10a 5,04% (FRED, 19/11/2026) + spread AAA 0,40% (ICR 40x); emissão de 10 anos a 5,35% em 09/11/2026 (8-K)</td></tr><tr class="total"><td style="text-align:left;">WACC (E/(D+E) = 98%)</td><td><b>8,50%</b></td><td style="text-align:left;">Ajustado a pedido em 13/12/2026; método da casa: 10,49%. Igual nos 3 cenários</td></tr><tr><td style="text-align:left;">Referência: Rf de mercado + prêmio de 4,62%</td><td>10,39%</td><td style="text-align:left;">Par coerente (UST 10a + prêmio implícito principal)</td></tr></table></div><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Efeito do ajuste de WACC (US$/ação, valor hoje)</th><th>Conservador</th><th>Base</th><th>Otimista</th></tr><tr><td style="text-align:left;">Método da casa (WACC 10,49%, prêmio 5,5%)</td><td>134,4</td><td>159,2</td><td>178,2</td></tr><tr class="total"><td style="text-align:left;">Ajustado a pedido (WACC 8,50%, prêmio 3,79%)</td><td>191,8</td><td>232,1</td><td>265,3</td></tr></table></div>
+<ul class="clean"><li>Checagens: βU usado (1,17) vs mediana dos peers (1,19) — diferença de 0,02, abaixo do limite de 0,3; Kd de 5,44% vs cupom de 10 anos de 5,35% (09/11/2026); o WACC da casa recalculado no Excel confere com o do site (±0,05 p.p.); o ajustado confere com a meta de 8,5%. Beta observado da Apple: 1,07 (60 meses vs S&amp;P 500, Alpha Vantage) a 1,09 (provedor).</li>
+<li>Narrativa: a receita cresce 6,1% a.a. porque o iPhone sustenta ~4–9% (ciclo 18/Duo e preço) e Services 7,5–9,5% (base instalada e publicidade), enquanto a margem bruta de produtos cai com a memória (36,5–37%) e o P&amp;D fica em ~10% da receita; o EBIT volta a 32,9% da receita em FY2031 (FY2026: 33,0%). Receitas não recorrentes: reembolso de tarifas (~1 p.p. de margem bruta no 4T26) e a alíquota de FY2024 (24,1%, State Aid) não se repetem.</li></ul>
+<h3>Alinhamento com o mercado (trava de qualidade)</h3><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Alinhamento com o mercado</th><th>Base</th><th>Consenso</th><th>Δ Base vs consenso</th></tr><tr><td style="text-align:left;">Receita FY2027E (US$ bi)</td><td>518,5</td><td>528,2</td><td class="neg">-1,8%</td></tr><tr><td style="text-align:left;">Receita FY2028E (US$ bi)</td><td>551,3</td><td>571,1</td><td class="neg">-3,5%</td></tr><tr><td style="text-align:left;">LPA FY2027E (US$)</td><td>9,25</td><td>9,43</td><td class="neg">-1,9%</td></tr><tr><td style="text-align:left;">LPA FY2028E (US$)</td><td>10,00</td><td>10,60</td><td class="neg">-5,6%</td></tr><tr><td style="text-align:left;">Preço-alvo a 12 meses (US$/ação; valor hoje: 232,1)</td><td>250,9</td><td>332,4</td><td class="neg">-24,5%</td></tr><tr><td style="text-align:left;">Crescimento da receita FY2027E vs guidance do 1T27 (+7% a +10%)</td><td>8,3%</td><td>+7% a +10%</td><td>dentro</td></tr></table></div>
+<p class="methodnote">Fontes: Alpha Vantage EARNINGS_ESTIMATES (22/11/2026, 34–40 analistas) e 24/7 Wall St (03 e 09/11/2026). O Base fica 1,8% abaixo do consenso em receita e 1,9% em LPA de FY2027 (dentro de ±15%): menor crescimento do iPhone (oferta e preço) e margem bruta de produtos mais baixa. Comparado na mesma base (12 meses), o preço-alvo fica 25% abaixo do consenso. Do que separa o valor de hoje do consenso, a maior parte vem das convenções de método e da base de comparação (12 meses); a taxa de desconto explica a parte menor (reconciliação abaixo).</p>
+<h3 id="recon">Reconciliação com o consenso — por que o target do mercado é maior</h3><p>Com o WACC ajustado para 8,5%, o Base levado a 12 meses vale US$ 251 contra US$ 332 do consenso. Do que separa o valor de hoje do consenso, a maior parte vem das convenções de método e da base de comparação (12 meses); a taxa de desconto explica a parte menor. A operação de FY2027–28 quase não pesa. Seção de 13/12/2026 (Excel, aba Cenários, bloco 4B).</p><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Da nossa conta ao consenso (US$/ação)</th><th>Conservador</th><th>Base</th><th>Otimista</th><th>Efeito no Base</th></tr><tr class="total"><td style="text-align:left;">Valor do modelo, a preço de hoje</td><td>191,8</td><td>232,1</td><td>265,3</td><td>—</td></tr><tr><td style="text-align:left;">Levado 12 meses à frente, como o alvo de consenso</td><td>207,2</td><td>250,9</td><td>287,0</td><td>+18,8</td></tr><tr><td style="text-align:left;">Fluxo no meio do exercício, não no fim</td><td>215,7</td><td>261,2</td><td>298,8</td><td>+10,3</td></tr><tr><td style="text-align:left;">Remuneração em ações (SBC) somada de volta</td><td>241,0</td><td>290,4</td><td>331,1</td><td>+29,1</td></tr><tr><td style="text-align:left;">Sem consumo de caixa em outros ativos e passivos</td><td>251,5</td><td>302,4</td><td>344,5</td><td>+12,1</td></tr><tr><td style="text-align:left;">Resíduo: taxa de desconto</td><td>80,9</td><td>30,0</td><td>-12,1</td><td>+30,0</td></tr><tr class="total"><td style="text-align:left;">Preço-alvo de consenso (12 meses)</td><td>332,4</td><td>332,4</td><td>332,4</td><td>—</td></tr></table></div><p class="methodnote">O peso de cada passo depende da ordem. Dos US$ 100 entre o Base a preço de hoje e o consenso: 19 são a base de comparação (12 meses), 52 as convenções de método e 30 (30%) a taxa. Com os três ajustes, o consenso equivale a um WACC de 8,1%, contra 8,5% usado.</p><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Operação e múltiplo</th><th>Conservador</th><th>Base</th><th>Otimista</th><th>Consenso / mercado</th></tr><tr><td style="text-align:left;">LPA FY2027E (US$)</td><td>8,60</td><td>9,25</td><td>9,68</td><td>9,43</td></tr><tr><td style="text-align:left;">LPA FY2028E (US$)</td><td>9,02</td><td>10,00</td><td>10,70</td><td>10,60</td></tr><tr><td style="text-align:left;">Receita FY2027E (US$ bi)</td><td>503,5</td><td>518,5</td><td>529,4</td><td>528,2</td></tr><tr><td style="text-align:left;">Receita FY2028E (US$ bi)</td><td>522,9</td><td>551,3</td><td>571,0</td><td>571,1</td></tr><tr><td style="text-align:left;">P/L a 12 meses sobre LPA FY2027E</td><td>24,1x</td><td>27,1x</td><td>29,7x</td><td>35,3x</td></tr><tr><td style="text-align:left;">P/L sobre LPA FY2026 (valor / preço hoje)</td><td>21,4x</td><td>25,8x</td><td>29,6x</td><td>38,2x</td></tr></table></div><p class="methodnote">O Otimista já está no consenso ou acima em LPA de FY2027–28 e vale US$ 265,35 (US$ 344 com os três ajustes e a 12 meses). O consenso embute 35,3x o LPA de FY2027; o Base a 12 meses, 27,1x. A própria Apple negociou entre 23x e 38x em FY2022–FY2026; a mediana dos peers é 17,3x (últimos 12 meses) e o Base implica hoje 25,8x. Leitura (inferência; as metodologias dos bancos não foram obtidas): o sell-side parece apoiar o alvo no múltiplo que a própria Apple vem negociando.</p><div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Longo prazo</th><th>Nosso Base</th><th>Morningstar</th></tr><tr><td style="text-align:left;">Crescimento anual da receita FY2025–FY2030</td><td>8,1%</td><td>9,0%</td></tr><tr><td style="text-align:left;">Margem bruta FY2030</td><td>47,9%</td><td>&gt; 50%</td></tr><tr><td style="text-align:left;">Valor hoje ao WACC usado (8,5%), premissas de cada um (US$/ação)</td><td>232</td><td>255</td></tr><tr><td style="text-align:left;">Valor justo publicado (US$/ação)</td><td>232</td><td>285</td></tr><tr><td style="text-align:left;">WACC que reproduz US$ 285 com as premissas deles</td><td>—</td><td>8,0%</td></tr></table></div><p class="methodnote">Morningstar, relatório de 07/08/2026 (William Kerwin): valor justo US$ 285, 9% de crescimento de receita até FY2030 e margem bruta acima de 50%; uma busca indica US$ 290 após o 4T26, não confirmado na fonte. A trajetória FY2027–29 aplicada no modelo é interpolação nossa (FY2027 +10% e margem de 47%). Com as premissas deles, o valor ao WACC de 8,5% vai de US$ 232 para US$ 255: o longo prazo explica cerca de US$ 23.</p><div class="callout"><div class="lbl">O que o preço exige</div><p>O preço atual (US$ 342,56) equivale a um WACC de 7,1% com os fluxos do Base, ou a um fluxo de caixa livre crescendo 11,0% ao ano por dez anos ao WACC de 8,5% (o Base cresce 6,6% ao ano em FY2027–31). Com os três ajustes de método, o Otimista vale US$ 318 a preço de hoje, abaixo dos US$ 342,56 (US$ 344 se levado 12 meses). A Venda se mantém pelas convenções do modelo, com folga menor que antes.</p></div>
+<h3>Enterprise Value → Preço-alvo (Base)</h3><div class="tablewrap"><table class="fin">
+<tr><td>Σ VP dos FCFF explícitos (FY2027–FY2031)</td><td>US$ 579,0 bi</td></tr><tr><td>(+) VP do valor terminal (Gordon)</td><td>US$ 2.737,8 bi</td></tr>
+<tr class="total"><td>Enterprise Value</td><td>US$ 3.316,9 bi</td></tr><tr><td>(−) Dívida líquida (negativa = caixa líquido de US$ 55,4 bi)</td><td class="pos">+ US$ 55,4 bi</td></tr>
+<tr><td>(−) Minoritários e outros</td><td>—</td></tr><tr class="total"><td>Equity Value</td><td>US$ 3.372,2 bi</td></tr><tr class="total"><td>PREÇO-ALVO AAPL (÷ 14.532 mi de ações)</td><td>US$ 232,05</td></tr></table></div>
+<h3>Cruzamento do Valor Terminal — Gordon × Múltiplo de Saída</h3><div class="grid-2">
+<div class="card"><h4 style="margin-top:0;">Gordon Growth (principal)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">US$ 4.066 bi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">FCFF FY2031 × (1+g) ÷ (WACC−g), g = 4,25% → preço US$ 232,05</p></div>
+<div class="card"><h4 style="margin-top:0;">Múltiplo de Saída (cross-check)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">US$ 4.134 bi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">EBITDA FY2031 × 18x → preço US$ 235,23 (o múltiplo implícito no Gordon é ~17,7x)</p></div></div>
+<h3>Cenários</h3><div class="scenario-cards">
+<div class="scenario"><div class="tt">Conservador (25%)</div><div class="px">US$ 191,76</div><div class="up neg">44,0% de downside</div><div class="assump">WACC <b>8,5%</b> · g <b>4,00%</b><br>iPhone +5% e Services +8% em FY2027; margem bruta de produtos 35,0–35,5%; EBIT de 29–31%.</div></div>
+<div class="scenario base"><div class="tt">Base (50%)</div><div class="px">US$ 232,05</div><div class="up neg">32,3% de downside</div><div class="assump">WACC <b>8,5%</b> · g <b>4,25%</b><br>iPhone +9% e Services +9,5% em FY2027; margem bruta de produtos 36,5–37%; EBIT de 31–33%.</div></div>
+<div class="scenario"><div class="tt">Otimista (25%)</div><div class="px">US$ 265,35</div><div class="up neg">22,5% de downside</div><div class="assump">WACC <b>8,5%</b> · g <b>4,50%</b><br>iPhone +12% e Services +10,5%; margem bruta de produtos 37,5–38%; EBIT de 32–34%.</div></div></div>
+<p class="methodnote">Mesmo WACC nos três cenários; a distância vem só da operação do período explícito e de g (±0,25 p.p.): Conservador -17,4% e Otimista +14,3% vs Base (banda de ±20% respeitada). Preço ponderado por probabilidade: US$ 230,30. Preço-teto (Base × 85%): US$ 197,24. O preço atual está 29% acima do Otimista, o que dispara a regra “acima do Otimista = Venda”.</p>
+<h3>Football field — faixa de preço por método</h3><figure class="ff-fig">
+<svg class="ff" viewBox="0 0 760 302" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="ff-t">Football field AAPL</title><desc id="ff-d">DFC: US$ 191,76 a US$ 265,35 (central US$ 232,05); Múltiplos de peers — EV/EBITDA: US$ 85,15 a US$ 218,35 (central US$ 173,35); Múltiplos de peers — P/L: US$ 95,15 a US$ 233,36 (central US$ 160,00); preço atual US$ 342,56</desc>
+<line x1="300.0" y1="42" x2="300.0" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="300.0" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">50</text>
+<line x1="360.6" y1="42" x2="360.6" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="360.6" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">100</text>
+<line x1="421.1" y1="42" x2="421.1" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="421.1" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">150</text>
+<line x1="481.7" y1="42" x2="481.7" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="481.7" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">200</text>
+<line x1="542.3" y1="42" x2="542.3" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="542.3" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">250</text>
+<line x1="602.9" y1="42" x2="602.9" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="602.9" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">300</text>
+<line x1="663.4" y1="42" x2="663.4" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="663.4" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">350</text>
+<line x1="724.0" y1="42" x2="724.0" y2="262" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="724.0" y="280" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">400</text>
+<text x="512.0" y="298" text-anchor="middle" font-size="12.5" style="fill:var(--ink-muted,#3F4B44)">US$ por ação</text>
+<line x1="654.4" y1="36" x2="654.4" y2="262" style="stroke:var(--kraft,#9C6B3E)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="648.4" y="30" text-anchor="end" font-size="14" font-weight="700" style="fill:var(--kraft,#9C6B3E)">Preço atual US$ 342,56</text>
+<rect x="471.7" y="54" width="89.1" height="22" rx="3" style="fill:var(--accent,#2F5D50)"/>
+<line x1="520.5" y1="51" x2="520.5" y2="79" style="stroke:#FFFFFF" stroke-width="3"/>
+<text x="464.7" y="69.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">191,76</text>
+<text x="567.9" y="69.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">265,35</text>
+<text x="520.5" y="93" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">232,05</text>
+<text x="12" y="68"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DFC</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Principal — define o preço-alvo</tspan></text>
+<rect x="342.6" y="116.0" width="161.4" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="449.4" y1="113.0" x2="449.4" y2="141.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="335.6" y="131.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">85,15</text>
+<text x="510.9" y="131.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">218,35</text>
+<text x="449.4" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">173,35</text>
+<text x="12" y="130.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="354.7" y="178.0" width="167.4" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.18" stroke-width="1.5"/>
+<line x1="433.3" y1="175.0" x2="433.3" y2="203.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="347.7" y="193.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">95,15</text>
+<text x="529.1" y="193.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">233,36</text>
+<text x="433.3" y="217.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">160,00</text>
+<text x="12" y="192.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — P/L</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check de peso baixo — múltiplo LTM de</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">poucos pares</tspan></text>
+</svg>
+<figcaption>Football field AAPL — faixa de preço por método (US$/ação): barra = mínimo a máximo, traço = central; barra cheia = método principal (define o preço-alvo), barra clara = cross-check (a mais clara, de peso baixo), tracejada = referência. Linha tracejada = preço atual.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin ff-tbl">
+<tr><th style="text-align:left;">Método (US$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
+<tr><td style="text-align:left;">DFC <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>US$ 191,76</td><td>US$ 232,05</td><td>US$ 265,35</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 85,15</td><td>US$ 173,35</td><td>US$ 218,35</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — P/L <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 95,15</td><td>US$ 160,00</td><td>US$ 233,36</td><td style="text-align:left;">Cross-check de peso baixo — múltiplo LTM de poucos pares</td></tr>
+<tr class="total"><td style="text-align:left;">Preço atual AAPL</td><td colspan="3" style="text-align:center;">US$ 342,56</td><td style="text-align:left;">Cotação de referência</td></tr>
+</table></div>
+
+<p class="methodnote">O preço atual (US$ 342,56) fica acima de todas as faixas: DFC Otimista (US$ 265), EV/EBITDA dos peers (máx. US$ 218) e P/L dos peers (máx. US$ 233). Os múltiplos de peers são cross-check de peso baixo (múltiplo LTM de seis pares, nenhum com a mesma combinação de hardware e serviços); o P/L da Alphabet está inflado por ganhos não operacionais. Não há método de transações passadas (sem comparável verificável — Lacunas) nem DDM (payout de dividendos de 12%, recompras fora do DDM).</p></section>
+<section class="block" id="s18"><div class="block-head"><span class="block-num">11</span><h2>Conclusão</h2></div>
+<p><b>Recomendação: VENDA</b> (Cenário Base US$ 232,05; Conservador–Otimista US$ 191,76–US$ 265,35; preço-teto US$ 197,24). A Apple tem fundamentos excepcionais e o 10-K de FY2026 mostra isso — receita de US$ 479 bi, EBIT de US$ 158 bi, caixa líquido de US$ 55 bi —, mas a recomendação é sobre o preço: a US$ 342,56 o mercado desconta os fluxos do Base a ~7,1%, contra os 8,5% usados aqui (ajustados a pedido; Ke 8,6%). Pelo método da casa, com 10,5%, o Base seria US$ 159,17.</p>
+<p>O que mudaria a visão: (i) um WACC de ~7,1%; (ii) fluxo de caixa livre crescendo 11,0% ao ano por dez anos (o Otimista dá US$ 265,35); ou (iii) valor terminal por múltiplo (18x–20x EBITDA), que dá US$ 235–257 ao WACC de 8,5%. Quem já é acionista deve olhar o preço-teto (US$ 197,24); a análise não indica nova compra. Ressalvas de auditoria: <b>sem ressalvas</b> (Ernst &amp; Young, 03/11/2026, opinião sem ressalva sobre demonstrações e controles internos); matéria crítica de auditoria: posições fiscais incertas (US$ 22,5 bi brutos; US$ 10,6 bi afetariam a alíquota).</p>
+<h3>Lacunas e avisos do modelo</h3><ul class="clean">
+<li>Unidades/ASP por categoria não são divulgados (receita por crescimento % — premissa de mercado); despesa de juros de FY2024–26 não divulgada (ICR com proxy de FY2023: 40x, spread invariante); D&amp;A não aberta por linha (DRE reportada com custos incluindo D&amp;A).</li>
+<li>Transações passadas não construídas (sem EBITDA do alvo em fonte primária); peers e consenso de fontes de terceiros (stockanalysis.com/S&amp;P, Alpha Vantage); consenso de preço-alvo diverge entre agregadores (US$ 329–340).</li>
+<li>Convenção de WACC adaptada para empresa dos EUA (sem risco-país; βU ponderado por segmento; Kd = UST 10a + spread); Rf do site 0,9 p.p. abaixo do UST de 19/11/2026.</li>
+<li>WACC ajustado a pedido para 8,5% (prêmio de 3,79% no lugar de 5,5%). É a ponta baixa do intervalo defensável: método da casa 10,5%; Rf de mercado com prêmio de 4,62%, 10,4%. O valor terminal passa a 83% do EV.</li>
+<li>Desconto no fim de cada exercício (padrão da casa): com o fluxo no meio do ano o Base subiria cerca de 5%; não adotado no preço-alvo.</li>
+<li>Auditor: 0 erros; 29 avisos — 3 de ausência de transações (declarada) e 26 de premissas fora da faixa histórica dos últimos 3 anos, todas explicadas no racional (memória, P&amp;D, desaceleração de Services, estoque).</li></ul></section>
+<section class="block" id="s20"><div class="block-head"><span class="block-num">12</span><h2>Disclaimer</h2></div>
+<div class="disclaimer">Esta análise não constitui recomendação de investimento. Material de estudo/apoio à decisão, com premissas e fontes declaradas ao longo do documento e no arquivo Excel do modelo (AAPL_Valuation_Model.xlsx). Antes de investir, consulte um profissional habilitado.</div></section>
+</main></div></div>
+<div class="wrap"><div class="foot">Fontes principais: Form 10-K FY2026/FY2025/FY2024/FY2023 e 8-K (SEC); release e teleconferência do 4T26 (Apple, 02/11/2026); wacc.less.style; FRED (DGS10); Alpha Vantage (cotação, consenso); stockanalysis.com/S&amp;P Global MI (peers); 24/7 Wall St (preço-alvo); Morningstar (07/08/2026); Damodaran (prêmio implícito de 1/12/2026). Modelo completo com fórmulas vivas, 3 cenários e histórico FY2022–FY2026 em AAPL_Valuation_Model.xlsx.</div></div>
+</body></html>

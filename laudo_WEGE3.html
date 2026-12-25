@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEG S.A. WEGE3 — Valuation</title>
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+
+
+<!-- ============================ MASTHEAD ============================ -->
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow">
+      <span>Equity Research &amp; Análise de Crédito</span><span class="dot"></span>
+      <span>Bens de Capital · Máquinas e Equipamentos Elétricos</span><span class="dot"></span>
+      <span>Data-base: 21/10/2026 (pós-3T26)</span>
+    </div>
+    <h1>WEG S.A.<span class="ticker">WEGE3</span></h1>
+    <p class="sub">Valuation por FCFF em 3 cenários (banda de ±20% no preço), WACC único de 12,29% (CAPM em USD convertido para R$), histórico 2021-2025, ano em curso por trimestre (1T26A–3T26A + 4T26E) e projeção 2026E-2030E, com football field (peers e transações do setor) e radar de benchmarking.</p>
+    <div class="reco-chip"><span class="arrow">▼</span> Venda — Cenário Base</div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Preço atual</div><div class="v">R$ 45,21</div><div class="d">Fech. 21/10/2026</div></div>
+      <div class="stat"><div class="k">Preço-alvo (Base)</div><div class="v neg">R$ 17,55</div><div class="d">FCFF · faixa R$ 14,19–R$ 21,01</div></div>
+      <div class="stat"><div class="k">Upside (Base)</div><div class="v neg">−61,2%</div><div class="d">vs. preço atual</div></div>
+      <div class="stat"><div class="k">WACC / g (Base)</div><div class="v">12,29%</div><div class="d">g = 5,00%</div></div>
+      <div class="stat"><div class="k">g implícito no preço</div><div class="v neg">9,6%</div><div class="d">vs. g de 5,0% do Base</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc">
+  <div class="toc-title">Sumário</div>
+  <a href="#s1"><span class="num">01</span>Resumo</a>
+  <a href="#s3"><span class="num">02</span>Setor</a>
+  <a href="#s5"><span class="num">03</span>Companhia</a>
+  <a href="#s9"><span class="num">04</span>Gráficos</a>
+  <a href="#s10"><span class="num">05</span>Riscos</a>
+  <a href="#s11"><span class="num">06</span>Financeiro</a>
+  <a href="#s14"><span class="num">07</span>Market Cap</a>
+  <a href="#s15"><span class="num">08</span>Peers e radar</a>
+  <a href="#s16"><span class="num">09</span>Sensibilidade</a>
+  <a href="#s17"><span class="num">10</span>FCFF e football field</a>
+  <a href="#s18"><span class="num">11</span>Conclusão</a>
+  <a href="#s20"><span class="num">12</span>Disclaimer</a>
+</nav>
+
+<main>
+
+<section class="block" id="s1">
+  <div class="block-head"><span class="block-num">01</span><h2>Página Inicial — Resumo</h2></div>
+  <p class="lede">A WEG é a maior fabricante brasileira de motores elétricos, geradores, transformadores, automação industrial e tintas industriais, com 62,5% da receita do 3T26 no mercado externo (recorde histórico) e ROIC acima do custo de capital em todo o período analisado. O 3T26 (divulgado em 21/10/2026) trouxe a retomada de receita (+5,7% a/a, GTD +13,8%) com margem EBITDA ainda abaixo da de um ano atrás (21,6%, −0,6 p.p.). Atualizado para a SKILL v1.11 e para esse resultado, o FCFF Base aponta <b>R$ 17,55 por ação</b> (−61,2% vs. R$ 45,21), com faixa R$ 14,19–R$ 21,01 nos três cenários: o preço está 115% acima do Otimista. A tese não é sobre a qualidade do negócio, é sobre o preço: para sustentar a cotação, o fluxo de caixa teria de crescer 9,6% ao ano para sempre (o WEG Day aponta 3-5% depois do ciclo de investimentos).</p>
+  <div class="grid-2" style="margin-top:20px;">
+    <div class="card">
+      <h4 style="margin-top:0;">Destaques da tese</h4>
+      <ul class="clean">
+        <li>Valor intrínseco: Base R$ 17,55; Conservador R$ 14,19 (−19%) e Otimista R$ 21,01 (+20%), dentro da banda de ±20% da skill e com o mesmo WACC nos três cenários. Preço-teto (margem de segurança de 20%): R$ 14,04.</li>
+        <li>Qualidade inquestionável: ROIC de 33,3% em 2025 (def. da skill; 33,2% no release, def. da WEG) e spread sobre o WACC de +21,0 p.p.; caixa líquido de R$2,54 bi em 30/09/2026.</li>
+        <li>Mas o caixa líquido some na ponte: R$4,57 bi de dividendos/JCP já declarados e ainda não pagos (a ação já negocia ex-direito) reduzem o equity em R$1,09 por ação — a versão de 04/09 do laudo não considerava esse passivo.</li>
+        <li>Frente aos pares globais a WEG não é cara (EV/EBITDA 2026E de 20,7x vs. mediana de peers de 20,6x): o football field mostra o preço atual dentro da faixa de múltiplos de peers e acima do FCFF e das transações — o setor inteiro foi precificado acima do que o fluxo de caixa descontado suporta.</li>
+        <li>Operação: 9M26 com receita −0,3% e EBITDA −0,7% a/a; margem pressionada por cobre, tarifas dos EUA e pessoal da expansão (margem bruta 32,9% no 3T26, −0,7 p.p. a/a).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;">Principais riscos (ver seção 05)</h4>
+      <ul class="clean">
+        <li><span class="sev alto" style="margin-right:8px;">Alto</span>Derating do múltiplo: o preço embute crescimento perpétuo de 9,6%; qualquer frustração de crescimento/margem tende a ser castigada.</li>
+        <li><span class="sev alto" style="margin-right:8px;">Alto</span>Câmbio: 62,5% da receita é externa; o US$ médio caiu 5,7% a/a no 3T26 (R$5,14 vs R$5,45) e tirou crescimento da receita em reais.</li>
+        <li><span class="sev medio" style="margin-right:8px;">Médio</span>Margem: cobre, tarifas de importação nos EUA e despesas de pessoal da expansão (capex de R$3,6 bi em 2026 e ~R$4,0 bi em 2027, segundo o BBI).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn"><div class="lbl">Revisão de 28/10/2026 — o mercado paga mais do que o nosso valor: erro de modelo ou de desconto?</div>
+  <p>Reconciliamos o modelo com os números da própria WEG (como foi feito na PETR4): conversão de caixa, capital de giro, capex, margem, alíquota e retorno do capital (tabela na seção 10). <b>O capital de giro não é o problema:</b> a NCG fica em ~24% da receita (histórico 2021-25: 24-28%), cada R$1 de receita nova consome R$0,22 de NCG (histórico: R$0,22) e o FCO/EBITDA projetado (77%-81%) bate com os 78% que a WEG divulgou no WEG Day. Zerar todo o consumo de caixa de NCG no horizonte e no valor terminal somaria só R$ 2,12 por ação. O ponto fraco que achei foi outro: o Base de 25/10 gastava ~R$16,6 bi de capex em 2026-30 (R$13,3 bi de capital operacional novo) para um retorno incremental de ~15%, contra ~28% no histórico 2021-25 e um ROIC que a WEG reporta <i>subindo</i> (33,2%, +0,8 p.p. a/a) mesmo com o capex alto. Elevei o crescimento (GTD +15% em 2027-28E; receita +9,7%, +9,9%, +8,3%, +6,4%; CAGR 2025-30E de 7,1%), levando o retorno incremental a ~16%; o Base foi de R$17,24 (25/10) para R$ 17,55 (R$15,31 em 21/10). Ou seja, o ajuste é pequeno, porque o valor é pouco sensível a crescimento.</p>
+  <p><b>A distância até R$45,21 não fecha por operação:</b> uma rodada de teste com crescimento de 9,4% ao ano (retorno incremental de ~21%, perto do histórico) dá só ~R$1 a mais, e dez anos extras de crescimento de 8-12% descendo a 5% somam R$1-3 (cálculos do analista fora do Excel). O que fecha é o desconto: sobre os fluxos do Base, o preço exige WACC de 8,0% (g 5,0%) a 8,9% (g 6,0%) em R$, ou ~5,9% em US$ — abaixo do próprio Treasury de 10 anos (5,13%) somado a qualquer prêmio de risco de ações. A matriz da aba Cenários mostra isso: com WACC de 8,3% o Base vale R$41-48 (g de 5,0-5,5%); com 10,3%, R$25-27; com 12,3%, R$ 17,55. O sell-side não diverge no lucro (o LPA 2027E do BBI implícito é ~R$1,65 vs R$ 1,60 do Base) e seus alvos são neutros e de 12-14 meses (BBI R$48 para o fim de 2026; XP R$52 para o fim de 2027, que descontados valem ~R$45-47 hoje, ancorados em P/L de 26-28x): dizem "preço justo ≈ preço". Pares globais (Eaton, Rockwell, ABB) negociam a 22-26x EV/EBITDA, o que implica o mesmo desconto baixo. Leia assim: pelo FCFF com custo de capital em R$ a ação está cara; pelo múltiplo dos pares está em linha, e a distância entre as duas leituras é o prêmio de custo de capital que o mercado paga hoje por esse setor.</p></div>
+  <div class="callout warn"><div class="lbl">O que mudou desde o laudo de 04/09/2026</div>
+  <p>Preço de R$51,74 para R$45,21 (−12,6%); preço-alvo Base de R$19,38 para R$ 17,55. Explicação: (i) dividendos/JCP declarados a pagar (R$4,57 bi) agora deduzidos na ponte; (ii) arrendamento em visão caixa (pagamentos de ~0,55% da receita deduzidos do FCFF); (iii) g de 5,00% (antes 5,75%) alinhado ao WEG Day (3-5% pós-ciclo); (iv) capex de ~R$4,0 bi em 2027E; compensados em parte por WACC de 12,29% (antes 13,46%), crescimento maior em GTD e pela inclusão dos adiantamentos de clientes na NCG. A SKILL v1.11 também exige WACC único e banda de ±20% entre cenários — o antigo Otimista de R$33,95 (+75% do Base) não passaria nesse critério.</p></div>
+  <div class="pillrow">
+    <span class="pill">Data da análise: 21/10/2026</span>
+    <span class="pill">Preço atual: R$ 45,21</span>
+    <span class="pill">Preço-alvo Base: R$ 17,55 (−61,2%)</span>
+    <span class="pill">Faixa Conservador–Otimista: R$ 14,19 a R$ 21,01</span>
+  </div>
+  <p class="src">Fonte: Excel WEGE3_Valuation_Model.xlsx — abas Cenários (comparativo, reverse g), Cenário Base (resumo, seções 2, 4 e 6) e Premissas. Preço: Fundamentus, 21/10/2026.</p>
+</section>
+
+<section class="block" id="s3">
+  <div class="block-head"><span class="block-num">02</span><h2>Análise do Setor</h2></div>
+  <div class="two-col-text">
+  <p>A WEG pertence a Bens de Capital (Fundamentus: "Máquinas e Equipamentos — Motores, Compressores e Outros"). A demanda por motores, geradores e transformadores acompanha o ciclo de investimento industrial e de infraestrutura elétrica global (óleo &amp; gás, mineração, papel &amp; celulose, redes de transmissão, geração e, mais recentemente, data centers), e secundariamente o consumo de duráveis (MCA). O setor é cíclico, mas a WEG diversifica por geografia (62,5% externo no 3T26; 59,6% em 2025) e por produto (4 áreas de negócio).</p>
+  <p>O driver do momento é a divergência entre áreas: GTD virou para +13,8% a/a no 3T26 (externo +24,1% com transformadores nos EUA e geradores Marathon para energia de reserva em data centers; interno +1,5% com T&amp;D), enquanto EEI cresceu +1,6% (ciclo curto doméstico em baixa, "foco em manutenção") e MCA recuou −2,7%. O fim da solar centralizada e a acomodação da solar distribuída seguem pesando em geração. O release do 3T26 destaca ainda o impacto da valorização do real na receita em reais (externo em US$ +14,8% a/a; em reais +8,3%).</p>
+  </div>
+  <p class="src">Fontes: Release 3T26 (21/10/2026) e ITR 3T26 (RI WEG); Fundamentus (classificação setorial, 21/10/2026).</p>
+  <h3>Drivers macro (21/10/2026)</h3>
+  <p>Selic em 13,75% a.a. (Copom de 16/09/2026, 5º corte seguido de 0,25 p.p.); Focus de 19/10: Selic de 13,25% no fim de 2026, IPCA de 5,22%, PIB de 1,83% e dólar a R$5,13. USD/BRL em R$5,02 (21/10). O Treasury de 10 anos subiu para 5,13% (par yield de 21/10/2026, ante 4,68% em média em agosto), o que encarece o custo de capital global e pesa nos múltiplos de bens de capital. Capex industrial global e demanda de data centers (EUA: 18,5% da entrada de pedidos de transformadores da WEG) seguem como os vetores de crescimento externos.</p>
+  <p class="src">Fontes: Treasury.gov (par yield 21/10/2026); Alpha Vantage FX_DAILY (21/10/2026); Focus 19/10/2026 reproduzido por Mundo Coop e Copom 281ª reunião (Atlas Público) — conferir no site do BCB; WEG Day 2026 (Quartr, 02/10/2026).</p>
+</section>
+
+<section class="block" id="s5">
+  <div class="block-head"><span class="block-num">03</span><h2>Companhia</h2></div>
+  <h3>Estrutura societária</h3>
+  <p>Controle de 64,36%: WPA Participações e Serviços S.A. com 50,09% (2.102.360.004 ações) e membros das famílias fundadoras diretamente com 14,27% (598.918.075 ações); free float de 35,58%. Fundadores: Werner Ricardo Voigt, Eggon João da Silva e Geraldo Werninghaus (WEG = iniciais). Total de 4.197.317.998 ações ON, com 1.488.307 em tesouraria (ITR 3T26), sem units/PN (Novo Mercado). Em 21/10/2026 a companhia publicou comunicado ao mercado sobre planejamento sucessório (conteúdo não lido nesta análise — ver Lacunas do Excel); em 15/09/2026, o conselho definiu a troca da vice-presidência de T&amp;D a partir de janeiro de 2027 (Carlos Diether Prinz → Sérgio Augusto Scarpinelli).</p>
+  <p class="src">Fonte: ri.weg.net/en/corporate-governance/ownership-structure (posição 23/04/2026); ITR 3T26 (composição do capital); comunicado de 15/09/2026 via Investidor10.</p>
+  <h3>Modelo de negócios — 4 áreas</h3>
+  <div class="grid-2">
+    <div class="card"><h4 style="margin-top:0;">EEI — Equip. Eletroeletrônicos Industriais</h4><p style="font-size:13.5px;margin-bottom:6px;">Motores de baixa/alta tensão, redutores, drives, automação, mobilidade elétrica e serviços. 48,4% da receita de 2025.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">3T26: R$5,38 bi (+1,6% a/a; interno +2,7%, externo +1,1%). Ciclo curto doméstico fraco; ciclo longo (automação, papel &amp; celulose) e data centers (ventilação/refrigeração) sustentam.</p></div>
+    <div class="card"><h4 style="margin-top:0;">GTD — Geração, Transmissão e Distribuição</h4><p style="font-size:13.5px;margin-bottom:6px;">Geradores, turbinas, transformadores, subestações, painéis. 39,6% da receita de 2025.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">3T26: R$4,19 bi (+13,8% a/a; externo +24,1%). Betim (transformadores de grande porte) iniciou operação; geradores Marathon para data centers nos EUA.</p></div>
+    <div class="card"><h4 style="margin-top:0;">MCA — Motores Comerciais e Appliance</h4><p style="font-size:13.5px;margin-bottom:6px;">Motores monofásicos para lavadoras, ar-condicionado e bombas. 7,9% da receita de 2025.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">3T26: R$829 mi (−2,7% a/a; interno −6,8% por ar-condicionado; externo +0,6%).</p></div>
+    <div class="card"><h4 style="margin-top:0;">T&amp;V — Tintas e Vernizes</h4><p style="font-size:13.5px;margin-bottom:6px;">Tintas líquidas e em pó e vernizes isolantes, foco industrial. 4,1% da receita de 2025.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">3T26: R$459 mi (+4,3% a/a; interno +8,3% com óleo e gás; externo −12,0%).</p></div>
+  </div>
+  <p class="src">Fonte: Release 3T26 (desempenho por área); planilha RI (Áreas de negócio, 1T21-3T26).</p>
+  <h3>Diferenciais competitivos</h3>
+  <ul class="clean">
+    <li>Escala e diversificação de produto/geografia raras em bens de capital brasileiro; plantas em mais de 20 países e receita externa de 62,5%.</li>
+    <li>Execução industrial e alocação de capital: ROIC de 33,2% (release, UDM) e capex autofinanciado, com caixa líquido mesmo após o maior ciclo de investimento da história (R$3,6 bi em 2026).</li>
+    <li>Concorrentes diretos: ABB, Siemens, Hitachi Energy, Siemens Energy, GE Vernova, Eaton, Regal Rexnord (que vendeu os motores industriais Marathon/Cemp à WEG em 2024 por US$400 mi).</li>
+    <li>Opcionalidade em data centers (a WEG estima ~15% do custo de um data center como mercado endereçável; contratos nos EUA de 25 mil motores de refrigeração líquida e 9 mil motores ECM) e em armazenamento de energia (BESS: R$330 mi, 2→4 GWh, operação no 2S27).</li>
+  </ul>
+  <p class="src">Fontes: WEG Day 2026 (Quartr, 02/10/2026); comunicados de 25/09 e 28/09/2026 (Cenário Energia); fato relevante de 25/09/2023 (WEG/Regal).</p>
+</section>
+
+<section class="block" id="s9">
+  <div class="block-head"><span class="block-num">04</span><h2>Gráficos — Receita e EBITDA</h2></div>
+  <p>Receita líquida (R$ bilhões): 2021-2025 reportado; 2026E e 2027E no Cenário Base (2026E = 9M26 reportado + 4T26E).</p>
+  <div class="bars"><div class="bar-col"><div class="bar" style="height:51.9%;"><div class="fill" style="height:100%;"></div></div><div class="val">23,6</div><div class="lbl">2021</div></div><div class="bar-col"><div class="bar" style="height:65.9%;"><div class="fill" style="height:100%;"></div></div><div class="val">29,9</div><div class="lbl">2022</div></div><div class="bar-col"><div class="bar" style="height:71.7%;"><div class="fill" style="height:100%;"></div></div><div class="val">32,5</div><div class="lbl">2023</div></div><div class="bar-col"><div class="bar" style="height:83.7%;"><div class="fill" style="height:100%;"></div></div><div class="val">38,0</div><div class="lbl">2024</div></div><div class="bar-col"><div class="bar" style="height:90.0%;"><div class="fill" style="height:100%;"></div></div><div class="val">40,8</div><div class="lbl">2025</div></div><div class="bar-col"><div class="bar proj" style="height:91.2%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">41,3</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:100.0%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">45,4</div><div class="lbl">2027E</div></div></div>
+  <p class="methodnote">Barras tracejadas = projeção (Cenário Base). 2026E praticamente estável (+1,3%): 9M26 −0,3% a/a e 4T26E +6,1% a/a (GTD +12%). Aceleração para +9,7% em 2027E com a nova capacidade de transformadores e geradores.</p>
+  <h3>EBITDA e margem</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><th></th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr>
+    <tr><td>EBITDA (R$ mi)</td><td>4.679</td><td>5.617</td><td>7.090</td><td>8.503</td><td>9.000</td><td style="color:var(--accent);">8.952</td><td style="color:var(--accent);">9.662</td></tr>
+    <tr><td>Margem EBITDA</td><td>19,9%</td><td>18,8%</td><td>21,8%</td><td>22,4%</td><td>22,1%</td><td style="color:var(--accent);">21,6%</td><td style="color:var(--accent);">21,3%</td></tr>
+  </table></div>
+  <p class="src">Fonte: Excel — aba Cenário Base, seção 2 (DRE); histórico = soma dos 4 trimestres da planilha RI (D&amp;A da DFC, convertida de acumulado para trimestre isolado).</p>
+</section>
+
+<section class="block" id="s10">
+  <div class="block-head"><span class="block-num">05</span><h2>Pontos de Risco</h2></div>
+  <div class="tablewrap"><table class="risk-table">
+    <tr><th style="width:22%;">Risco</th><th style="width:12%;">Severidade</th><th>Mitigante</th></tr>
+    <tr><td><b>Derating do múltiplo</b></td><td><span class="sev alto">Alto</span></td><td>Não há mitigante fundamentalista: o preço exige crescimento perpétuo de 9,6%. O único amortecedor é o grupo de pares negociar a múltiplos semelhantes (EV/EBITDA mediano de 20,6x) — uma aposta de fluxo, não de valor.</td></tr>
+    <tr><td><b>Câmbio (USD/BRL)</b></td><td><span class="sev alto">Alto</span></td><td>62,5% da receita é externa, com preços na moeda local de cada mercado (hedge natural parcial); o US$ médio já caiu 5,7% a/a no 3T26 e tirou crescimento da receita em reais (externo em US$ +14,8%, em reais +8,3%).</td></tr>
+    <tr><td><b>Margem: cobre, tarifas dos EUA e pessoal</b></td><td><span class="sev medio">Médio</span></td><td>Margem bruta de 32,9% no 3T26 (−0,7 p.p. a/a). Mitigantes: repasse de preços e ganhos de produtividade; BofA/WEG esperam reversão a partir de 2028 (F04). Cenário Conservador testa margem EBITDA de ~21,0%.</td></tr>
+    <tr><td><b>Execução do ciclo de capex</b></td><td><span class="sev medio">Médio</span></td><td>R$3,6 bi em 2026 e ~R$4,0 bi em 2027 (BBI) em transformadores (Betim, Gravataí, Colômbia, EUA), BESS e geradores (México, EUA): histórico longo de execução industrial e capex autofinanciado (caixa líquido); mas D&amp;A e despesas de pessoal sobem antes da receita.</td></tr>
+    <tr><td><b>Fim da solar centralizada / acomodação da solar distribuída (GTD)</b></td><td><span class="sev medio">Médio</span></td><td>T&amp;D (leilões de transmissão, rede nos EUA) e geradores para data centers compensaram no 3T26 (GTD +13,8% a/a); backlog em R$ não é divulgado (lacuna).</td></tr>
+    <tr><td><b>Passivo de dividendos já declarados</b></td><td><span class="sev baixo">Baixo</span></td><td>R$4,57 bi a pagar até ago/2028 saem do caixa; está coberto pelo caixa líquido e pelo FCO (R$3,87 bi no 9M26), mas reduz a folga financeira.</td></tr>
+    <tr><td><b>Governança / auditoria</b></td><td><span class="sev baixo">Baixo</span></td><td>Controle familiar de 64,4% com Novo Mercado; rodízio KPMG → PwC em 2026 por regra da CVM; revisão do ITR 3T26 sem ressalva.</td></tr>
+  </table></div>
+  <p class="src">Fontes: Release 3T26; ITR 3T26 (nota 16: covenants de dívida líquida/EBITDA com o BNDES atendidos); WEG Day 2026; aba Fontes do Excel (ressalvas de auditoria).</p>
+</section>
+
+<section class="block" id="s11">
+  <div class="block-head"><span class="block-num">06</span><h2>Análise Financeira</h2></div>
+  <h3>DRE resumida — 3 anos fechados + 2 anos de projeção (Base)</h3>
+  <div class="tablewrap"><table class="fin"><tr><th></th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Receita líquida (R$ mi)</td><td>32.504</td><td>37.987</td><td>40.804</td><td style="color:var(--accent);">41.347</td><td style="color:var(--accent);">45.361</td></tr><tr><td>EBITDA (R$ mi)</td><td>7.090</td><td>8.503</td><td>9.000</td><td style="color:var(--accent);">8.952</td><td style="color:var(--accent);">9.662</td></tr><tr><td>Margem EBITDA</td><td>21,8%</td><td>22,4%</td><td>22,1%</td><td style="color:var(--accent);">21,6%</td><td style="color:var(--accent);">21,3%</td></tr><tr><td>EBIT (R$ mi)</td><td>6.462</td><td>7.691</td><td>7.999</td><td style="color:var(--accent);">7.914</td><td style="color:var(--accent);">8.386</td></tr><tr><td>Margem EBIT</td><td>19,9%</td><td>20,2%</td><td>19,6%</td><td style="color:var(--accent);">19,1%</td><td style="color:var(--accent);">18,5%</td></tr><tr><td>EBT (R$ mi)</td><td>6.591</td><td>7.909</td><td>8.148</td><td style="color:var(--accent);">8.059</td><td style="color:var(--accent);">8.545</td></tr><tr><td>Margem EBT</td><td>20,3%</td><td>20,8%</td><td>20,0%</td><td style="color:var(--accent);">19,5%</td><td style="color:var(--accent);">18,8%</td></tr><tr class=total><td>Lucro líquido — controladores (R$ mi)</td><td>5.732</td><td>6.043</td><td>6.376</td><td style="color:var(--accent);">6.329</td><td style="color:var(--accent);">6.693</td></tr><tr><td>Margem líquida</td><td>17,6%</td><td>15,9%</td><td>15,6%</td><td style="color:var(--accent);">15,3%</td><td style="color:var(--accent);">14,8%</td></tr></table></div>
+  <p class="methodnote">2026E = 9M26 reportado + 4T26E projetado (não é um ano fechado). Fonte: Excel, aba Cenário Base, seção 2 (DRE).</p>
+  <h3>Ano em curso — 2026 por trimestre (resultado anual ainda não fechado)</h3>
+  <div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 1/2</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Receita líquida</td><td>9.468</td><td>10.144</td><td>10.861</td><td class="proj">10.874</td><td>30.473</td><td class="proj">41.347</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>10.079</td><td>10.207</td><td>10.272</td><td>10.247</td><td>30.557</td><td>40.804</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−6,1%</td><td style="white-space:nowrap;">−0,6%</td><td style="white-space:nowrap;">+5,7%</td><td style="white-space:nowrap;">+6,1%</td><td style="white-space:nowrap;">−0,3%</td><td style="white-space:nowrap;">+1,3%</td></tr>
+<tr><td style="text-align:left;">EBITDA</td><td>2.103</td><td>2.213</td><td>2.345</td><td class="proj">2.291</td><td>6.661</td><td class="proj">8.952</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>2.173</td><td>2.260</td><td>2.275</td><td>2.292</td><td>6.708</td><td>9.000</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−3,2%</td><td style="white-space:nowrap;">−2,1%</td><td style="white-space:nowrap;">+3,1%</td><td style="white-space:nowrap;">−0,0%</td><td style="white-space:nowrap;">−0,7%</td><td style="white-space:nowrap;">−0,5%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;">Margem EBITDA</td><td>22,2%</td><td>21,8%</td><td>21,6%</td><td class="proj">21,1%</td><td>21,9%</td><td class="proj">21,6%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>21,6%</td><td>22,1%</td><td>22,2%</td><td>22,4%</td><td>22,0%</td><td>22,1%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+0,65 p.p.</td><td style="white-space:nowrap;">−0,32 p.p.</td><td style="white-space:nowrap;">−0,56 p.p.</td><td style="white-space:nowrap;">−1,30 p.p.</td><td style="white-space:nowrap;">−0,09 p.p.</td><td style="white-space:nowrap;">−0,41 p.p.</td></tr>
+<tr class="total"><td style="text-align:left;">Lucro líquido (controladores)</td><td>1.457</td><td>1.559</td><td>1.665</td><td class="proj">1.648</td><td>4.681</td><td class="proj">6.329</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>1.546</td><td>1.592</td><td>1.650</td><td>1.588</td><td>4.788</td><td>6.376</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−5,7%</td><td style="white-space:nowrap;">−2,1%</td><td style="white-space:nowrap;">+0,9%</td><td style="white-space:nowrap;">+3,8%</td><td style="white-space:nowrap;">−2,2%</td><td style="white-space:nowrap;">−0,7%</td></tr>
+</table></div>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 2/2</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Dívida líquida (fim do tri; sem arrendamento)</td><td>(3.307)</td><td>(3.747)</td><td>(2.597)</td><td class="proj">(4.824)</td><td>(2.597)</td><td class="proj">(4.824)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>(2.439)</td><td>(3.099)</td><td>(3.498)</td><td>(2.703)</td><td>(3.498)</td><td>(2.703)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+35,6%</td><td style="white-space:nowrap;">+20,9%</td><td style="white-space:nowrap;">−25,8%</td><td style="white-space:nowrap;">+78,5%</td><td style="white-space:nowrap;">−25,8%</td><td style="white-space:nowrap;">+78,5%</td></tr>
+</table></div>
+
+  <p class="methodnote">1T26A, 2T26A e 3T26A = trimestres isolados reportados (ITR/release 3T26; DFC acumulada convertida em trimestre); 4T26E = 2026E projetado − acumulado de 9 meses. Comparado com os mesmos trimestres de 2025 (fechado): receita 9M26 −0,3% a/a (1T −6,1%, 2T −0,6%, 3T +5,7%), EBITDA −0,7% e lucro −2,2%. O 4T26E exige receita de R$ 10.874 mi (+6,1% a/a; +0,1% t/t) e EBITDA de R$ 2.291 mi (margem 21,1%, −2,3% t/t) — dentro da faixa de ritmo do auditor (sem "REVER").</p>
+  <div class="callout warn"><div class="lbl">Leitura</div><p>O ano de 2026 é de transição: receita praticamente estável e lucro −2,2% no 9M26, com o 3T26 mostrando retomada de receita mas não de margem. Itens que afetam a comparação: valorização do real (reduz receita externa em R$), tarifas dos EUA e cobre (margem bruta), aquisições de Tupinambá Energia e Sanelec (receita ajustada +5,6% a/a no 3T26 vs. +5,7% reportada) e depreciação/pessoal da expansão. Capex do 9M26 de R$2.264 mi na DFC (R$2.322 mi no critério do release).</p></div>
+  <h3>Endividamento, retorno e cobertura</h3>
+  <div class="tablewrap"><table class="fin"><tr><th></th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Dívida líquida (R$ mi; negativo = caixa líquido)</td><td>-4.257</td><td>-4.418</td><td>-2.703</td><td style="color:var(--accent);">-4.824</td><td style="color:var(--accent);">-4.509</td></tr><tr><td>Dívida líquida / EBITDA</td><td>-0,60x</td><td>-0,52x</td><td>-0,30x</td><td style="color:var(--accent);">-0,54x</td><td style="color:var(--accent);">-0,47x</td></tr><tr><td>ROE (sobre PL dos controladores)</td><td>33,1%</td><td>27,2%</td><td>36,6%</td><td style="color:var(--accent);">28,7%</td><td style="color:var(--accent);">26,0%</td></tr><tr><td>ROIC (def. da skill)</td><td>31,4%</td><td>27,1%</td><td>33,3%</td><td style="color:var(--accent);">27,9%</td><td style="color:var(--accent);">23,9%</td></tr><tr><td>ROIC − WACC (spread, p.p.)</td><td>+19,1 p.p.</td><td>+14,8 p.p.</td><td>+21,0 p.p.</td><td style="color:var(--accent);">+15,6 p.p.</td><td style="color:var(--accent);">+11,6 p.p.</td></tr><tr><td>Cobertura de juros</td><td>n/d</td><td>n/d</td><td>n/d</td><td style="color:var(--accent);">n/d</td><td style="color:var(--accent);">n/d</td></tr></table></div>
+  <p class="methodnote">Dívida líquida = dívida bruta − caixa e aplicações (sem arrendamento; negativo = caixa líquido). ROIC na definição da skill (EBIT × (1 − 34%) / (dívida líquida + PL)); a WEG reporta 33,2% no 3T26 (NOPAT/capital investido médio UDM). Cobertura de juros não se aplica (resultado financeiro líquido positivo). Covenant BNDES de dívida líquida/EBITDA atendido (ITR 3T26, nota 16); duration da dívida de 19,9 meses. Alíquota efetiva de 16-17% (incentivos regionais e mix externo; estatutária 34%). ROE sobre PL dos controladores.</p>
+  <h3>Múltiplos de valuation (a preço corrente de R$ 45,21; 2023-2025 usam o preço de fim de cada ano)</h3>
+  <div class="tablewrap"><table class="fin"><tr><th></th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>EV/Vendas</td><td>4,3x</td><td>5,4x</td><td>4,9x</td><td style="color:var(--accent);">4,5x</td><td style="color:var(--accent);">4,1x</td></tr><tr><td>EV/EBIT</td><td>21,6x</td><td>26,6x</td><td>25,0x</td><td style="color:var(--accent);">23,4x</td><td style="color:var(--accent);">22,1x</td></tr><tr><td>EV/EBITDA</td><td>19,7x</td><td>24,1x</td><td>22,2x</td><td style="color:var(--accent);">20,7x</td><td style="color:var(--accent);">19,2x</td></tr><tr><td>P/L</td><td>25,1x</td><td>34,6x</td><td>31,8x</td><td style="color:var(--accent);">30,0x</td><td style="color:var(--accent);">28,3x</td></tr><tr><td>P/VPA</td><td>8,3x</td><td>9,4x</td><td>11,6x</td><td style="color:var(--accent);">8,6x</td><td style="color:var(--accent);">7,4x</td></tr><tr><td>LPA (R$/ação)</td><td>1,37</td><td>1,44</td><td>1,52</td><td style="color:var(--accent);">1,51</td><td style="color:var(--accent);">1,60</td></tr><tr><td>Payout (base caixa)</td><td>40,3%</td><td>48,6%</td><td>84,5%</td><td style="color:var(--accent);">27,8%</td><td style="color:var(--accent);">51,4%</td></tr><tr><td>Dívida líquida / EBITDA (covenant BNDES atendido)</td><td>-0,60x</td><td>-0,52x</td><td>-0,30x</td><td style="color:var(--accent);">-0,54x</td><td style="color:var(--accent);">-0,47x</td></tr></table></div>
+  <p class="methodnote">Fonte: Excel, aba Cenário Base, seção 6. Preço de fim de ano derivado dos retornos anuais do Fundamentus (aproximação, não ajustada por proventos — lacuna declarada). Payout em base caixa (2025 inclui o dividendo extraordinário de R$5,2 bi).</p>
+</section>
+
+<section class="block" id="s14">
+  <div class="block-head"><span class="block-num">07</span><h2>Market Cap</h2></div>
+  <p>Market cap de R$ 189,7 bi (R$ 45,21 × 4.195,8 mi de ações ex-tesouraria). O enterprise value de mercado é de ~R$ 187,2 bi (market cap menos o caixa líquido de R$2,54 bi), mas, após os R$4,57 bi de dividendos/JCP declarados a pagar, a posição vira dívida líquida de ~R$2,0 bi para quem compra hoje. O EV do FCFF Base é de R$ 77,1 bi (41% do EV de mercado), o que equivale a um EV/EBITDA 2026E de apenas 8,6x contra 20,7x a mercado. A diferença é o valor de uma opcionalidade de crescimento (eletrificação, data centers, armazenamento) que um Gordon com g de 5,0% não captura — o mercado precifica o grupo de pares da mesma forma.</p>
+  <p class="src">Fonte: Excel — Cenários (EV, equity) e Premissas (ponte EV→equity); Fundamentus (market cap R$189,8 bi, 21/10/2026).</p>
+</section>
+
+<section class="block" id="s15">
+  <div class="block-head"><span class="block-num">08</span><h2>Peers — Comparáveis e Benchmarking</h2></div>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Empresa</th><th style="text-align:left;">Foco</th><th>Market cap</th><th>EV/EBITDA</th><th>P/L</th><th>Margem EBITDA</th><th>Dív.Líq/EBITDA</th></tr>
+    <tr class="total"><td style="text-align:left;">WEG (WEGE3) — 2026E</td><td style="text-align:left;">Motores, GTD, automação, tintas</td><td>R$ 189,7 bi</td><td>20,7x</td><td>30,0x</td><td>21,6%</td><td>-0,5x</td></tr>
+    <tr><td style="text-align:left;">Regal Rexnord (RRX)</td><td style="text-align:left;">Motores e transmissão de potência</td><td>US$ 10,6 bi</td><td>12,2x</td><td>32,6x</td><td>20,1%</td><td>3,5x</td></tr><tr><td style="text-align:left;">Eaton (ETN)</td><td style="text-align:left;">Equip. elétricos, UPS, data centers</td><td>US$ 153,0 bi</td><td>26,2x</td><td>39,9x</td><td>22,1%</td><td>3,1x</td></tr><tr><td style="text-align:left;">Hubbell (HUBB)</td><td style="text-align:left;">Componentes de rede T&D</td><td>US$ 24,3 bi</td><td>19,4x</td><td>27,0x</td><td>24,4%</td><td>3,4x</td></tr><tr><td style="text-align:left;">Rockwell Automation (ROK)</td><td style="text-align:left;">Automação industrial</td><td>US$ 48,7 bi</td><td>24,8x</td><td>40,6x</td><td>23,3%</td><td>1,5x</td></tr><tr><td style="text-align:left;">Emerson Electric (EMR)</td><td style="text-align:left;">Automação e controle de processos</td><td>US$ 91,0 bi</td><td>16,9x</td><td>35,3x</td><td>32,5%</td><td>1,9x</td></tr><tr><td style="text-align:left;">ABB (ADR) (ABBNY)</td><td style="text-align:left;">Motores, drives, eletrificação</td><td>US$ 157,5 bi</td><td>21,9x</td><td>31,4x</td><td>20,1%</td><td>0,3x</td></tr>
+    <tr class="total"><td style="text-align:left;">Mediana dos peers</td><td style="text-align:left;">—</td><td>—</td><td>20,6x</td><td>33,9x</td><td>22,7%</td><td>2,5x</td></tr>
+  </table></div>
+  <p class="methodnote">Peers em US$ (UDM; S&amp;P Global Market Intelligence via StockAnalysis.com, 21/10/2026; ABB em ADR). GE Vernova foi excluída (EV/EBITDA ~60x e lucro inflado por ganho contábil com a Prolec); Siemens Energy sem cobertura na fonte. WEG com múltiplos de 2026E a preço corrente. Beta desalavancado mediano de 0,98 alimenta o Ke.</p>
+  <h3>Benchmarking — WEG vs média do setor</h3>
+  <figure class="radar-fig">
+<svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="rd-t">Benchmarking WEG vs Média Setor</title><desc id="rd-d">Margem EBITDA: WEG 55% × Média Setor 59%; Margem EBIT: WEG 65% × Média Setor 63%; ROE: WEG 92% × Média Setor 51%; Inverso Dív. líq./EBITDA: WEG 96% × Média Setor 38%; CAPEX/Receita (menor = mais leve): WEG 45% × Média Setor 79%</desc>
+<polygon points="380.0,205.0 418.0,232.6 403.5,277.4 356.5,277.4 342.0,232.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,165.0 456.1,220.3 427.0,309.7 333.0,309.7 303.9,220.3" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,125.0 494.1,207.9 450.5,342.1 309.5,342.1 265.9,207.9" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,85.0 532.2,195.6 474.0,374.4 286.0,374.4 227.8,195.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<line x1="380.0" y1="245" x2="380.0" y2="85.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="532.2" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="474.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="286.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="227.8" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<polygon points="380.0,150.0 475.8,213.9 428.1,311.2 344.3,294.1 260.5,206.2" style="fill:var(--ink-muted,#4A5550);stroke:var(--ink-muted,#4A5550)" fill-opacity="0.1" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="380.0" cy="150.0" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="475.8" cy="213.9" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="428.1" cy="311.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="344.3" cy="294.1" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="260.5" cy="206.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<polygon points="380.0,156.8 479.4,212.7 466.1,363.5 290.1,368.7 311.5,222.7" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.2" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="380.0" cy="156.8" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="479.4" cy="212.7" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="466.1" cy="363.5" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="290.1" cy="368.7" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="311.5" cy="222.7" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<text x="380.0" y="70.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">Margem EBITDA</tspan></text>
+<text x="551.2" y="189.4" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="551.2" dy="0">Margem EBIT</tspan></text>
+<text x="485.8" y="404.6" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="485.8" dy="0">ROE</tspan></text>
+<text x="274.2" y="404.6" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="274.2" dy="0">Inverso Dív.</tspan><tspan x="274.2" dy="17">líq./EBITDA</tspan></text>
+<text x="208.8" y="181.4" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="208.8" dy="0">CAPEX/Receita (menor</tspan><tspan x="208.8" dy="17">= mais leve)</tspan></text>
+<line x1="195.0" y1="476" x2="230.0" y2="476" style="stroke:var(--accent,#2F5D50)" stroke-width="5" stroke-linecap="round"/><text x="238.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">WEG</text>
+<line x1="400.0" y1="476" x2="435.0" y2="476" style="stroke:var(--ink-muted,#4A5550)" stroke-width="5" stroke-linecap="round"/><text x="443.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Média Setor</text>
+</svg>
+<figcaption>Benchmarking WEG vs Média Setor — score 0–100% por banda fixa (100% = melhor extremo; eixos "menor = melhor" invertidos). Valores no quadro abaixo.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin radar-tbl">
+<tr><th style="text-align:left;">Indicador (eixo do radar)</th><th>WEG</th><th>Média Setor</th><th>Score WEG</th><th>Score setor</th></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>22,1%</td><td>23,8%</td><td>55%</td><td>59%</td></tr>
+<tr><td style="text-align:left;">Margem EBIT</td><td>19,6%</td><td>18,9%</td><td>65%</td><td>63%</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>36,6%</td><td>20,5%</td><td>92%</td><td>51%</td></tr>
+<tr><td style="text-align:left;">Inverso Dív. líq./EBITDA</td><td>-0,3x</td><td>2,3x</td><td>96%</td><td>38%</td></tr>
+<tr><td style="text-align:left;">CAPEX/Receita (menor = mais leve)</td><td>6,6%</td><td>2,6%</td><td>45%</td><td>79%</td></tr>
+</table></div>
+
+  <p class="methodnote">Como ler: score 0-100% por banda fixa (100% = melhor extremo da banda); eixos "menor = melhor" (alavancagem, capex/receita) são exibidos invertidos; setor = média dos 6 peers (UDM, 21/10/2026); WEG = último exercício (2025). O desenho mostra a WEG muito à frente em retorno (ROE) e balanço (caixa líquido), em linha em margens e atrás em intensidade de capex (ciclo de expansão: 6,6% da receita em 2025 e 8,7% em 2026E vs. 1,5-3,4% dos peers).</p>
+  <div class="callout"><div class="lbl">Leitura da tese</div><p>A WEG é superior ao grupo em retorno e solidez de balanço, e por isso negocia a um prêmio razoável sobre a mediana de P/L; mas o grupo todo (ETN, ROK, ABB a 22-26x EV/EBITDA) está precificado para crescimento de longo prazo muito acima do que o FCFF suporta. Comprar WEG hoje é comprar o múltiplo do setor, não um desconto.</p></div>
+</section>
+
+<section class="block" id="s16">
+  <div class="block-head"><span class="block-num">09</span><h2>Análise de Sensibilidade — WACC × g</h2></div>
+  <p>Preço-alvo (R$/ação) do Cenário Base para combinações de WACC e g na perpetuidade (fórmulas vivas na aba Cenários):</p>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ g</th><th>4,50%</th><th>4,75%</th><th>5,00%</th><th>5,25%</th><th>5,50%</th></tr><tr><th>8,29%</th><td>36,01</td><td>38,41</td><td>41,17</td><td>44,39</td><td>48,19</td></tr><tr><th>10,29%</th><td>22,90</td><td>23,85</td><td>24,88</td><td>26,02</td><td>27,28</td></tr><tr><th>12,29%</th><td>16,54</td><td>17,03</td><td class="hl">17,55</td><td>18,11</td><td>18,71</td></tr><tr><th>14,29%</th><td>12,79</td><td>13,08</td><td>13,39</td><td>13,71</td><td>14,05</td></tr><tr><th>16,29%</th><td>10,33</td><td>10,52</td><td>10,71</td><td>10,92</td><td>11,13</td></tr></table></div>
+  <p class="methodnote">Célula destacada = Base (WACC 12,29% / g 5,00% = R$ 17,55). Passo de WACC de 2 p.p. para cobrir a faixa do mercado: com WACC de 8,3% o valor do Base é R$ 41,17-R$ 48,19 (g de 5,0-5,5%), próximo do preço atual; com 10,3%, R$ 24,88-R$ 27,28. <b>Reverse:</b> o g que iguala o valor do modelo ao preço de mercado é 9,6% ao ano, contra 5,00% do Base e 3-5% que a própria WEG projeta após o ciclo de capex; ou, com g de 5,0%, um WACC de 8,0%.</p>
+  <h3>WACC × múltiplo de saída (EV/EBITDA em 2030E)</h3>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ múltiplo de saída</th><th>12x</th><th>13x</th><th>14x</th><th>15x</th><th>16x</th></tr><tr><th>8,29%</th><td>29,05</td><td>31,20</td><td>33,35</td><td>35,50</td><td>37,66</td></tr><tr><th>10,29%</th><td>26,94</td><td>28,93</td><td>30,92</td><td>32,92</td><td>34,91</td></tr><tr><th>12,29%</th><td>25,02</td><td>26,87</td><td>28,71</td><td>30,56</td><td>32,41</td></tr><tr><th>14,29%</th><td>23,26</td><td>24,98</td><td>26,69</td><td>28,41</td><td>30,12</td></tr><tr><th>16,29%</th><td>21,66</td><td>23,25</td><td>24,85</td><td>26,44</td><td>28,04</td></tr></table></div>
+  <p class="methodnote">Com valor terminal por múltiplo (cross-check) o preço sobe para R$ 28,71 no Base com 14x — ainda −36% do preço atual.</p>
+</section>
+
+<section class="block" id="s17">
+  <div class="block-head"><span class="block-num">10</span><h2>Fluxo de Caixa Descontado (FCFF)</h2></div>
+  <h3>Reconciliação do modelo com a companhia e com o histórico</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Teste</th><th>Modelo (Base)</th><th>Companhia / histórico</th><th>Veredito</th></tr>
+    <tr><td style="text-align:left;">FCO / EBITDA</td><td>77%-81% (2027-30E)</td><td>WEG Day: 78%; 2021-25: 22% / 52% / 99% / 85% / 72%</td><td>Coerente</td></tr>
+    <tr><td style="text-align:left;">NCG / receita (com adiantamentos)</td><td>25,0% → 24,3%</td><td>2021-25: 27,3% / 28,0% / 23,9% / 25,0% / 25,2%</td><td>Coerente</td></tr>
+    <tr><td style="text-align:left;">ΔNCG por R$1 de receita nova</td><td>R$ 0,22 (2025-30E)</td><td>R$ 0,22 (2021-25)</td><td>Coerente</td></tr>
+    <tr><td style="text-align:left;">Capex 2026E / 2027E</td><td>R$3,6 bi / ~R$4,0 bi</td><td>WEG Day: R$3,6 bi; BBI: pico de ~R$4,0 bi em 2027</td><td>Coerente</td></tr>
+    <tr><td style="text-align:left;">Margem EBITDA 2027-30E</td><td>21,3-22,0%</td><td>2023-25: 21,8-22,4%; WEG: "em torno dos últimos 3 anos"</td><td>Coerente (cobre/tarifas em 2027E)</td></tr>
+    <tr><td style="text-align:left;">Alíquota efetiva</td><td>17%</td><td>2021-25: 11-20%; 9M26: 16,5%</td><td>Coerente</td></tr>
+    <tr><td style="text-align:left;"><b>ROIC incremental do capital novo</b></td><td><b>16%</b> (25/10: ~15%)</td><td>2021-25: 28%; ROIC do release subindo +0,8 p.p. a/a</td><td>Ajustado (crescimento mais alto)</td></tr>
+    <tr><td style="text-align:left;">ROIC operacional (NOPAT / (NCG + imobilizado + direito de uso + goodwill))</td><td>23% em 2030E</td><td>27% em 2025</td><td>Queda moderada (capacidade nova ainda sem receita plena)</td></tr>
+    <tr><td style="text-align:left;">Crescimento da receita (CAGR)</td><td>7,1% (2025-30E)</td><td>2021-25: 14,7% (inclui M&amp;A e câmbio); BBI: dois dígitos em 2027-29</td><td>No meio do intervalo</td></tr>
+  </table></div>
+  <p class="methodnote">Fontes: Excel (aba Cenário Base, seções 2, 3 e 4; histórico da planilha RI); WEG Day 2026 (Quartr); release 3T26; BBI via InfoMoney. ROIC incremental = ΔNOPAT ÷ Δcapital operacional (NCG + imobilizado e intangível + direito de uso + goodwill), NOPAT = EBIT × (1 − alíquota efetiva). Efeito de zerar toda a ΔNCG no preço: +R$ 2,12 por ação (cálculo do analista sobre os fluxos do Base).</p>
+  <h3>O que o preço de mercado exige (cálculos do analista fora do Excel, sobre os fluxos do Base)</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Hipótese</th><th>Preço por ação</th><th>vs. R$ 45,21</th></tr>
+    <tr><td style="text-align:left;">Base (WACC 12,3%, g 5,0%)</td><td>R$ 17,55</td><td>−61%</td></tr>
+    <tr><td style="text-align:left;">+ crescimento de 9,4% a.a. em 2025-30E, ROIC incremental ~21% (rodada de teste)</td><td>~R$ 18,70</td><td>−59%</td></tr>
+    <tr><td style="text-align:left;">+ 10 anos de crescimento de 12% descendo a 5% após 2030E (ROIC incremental de 25%)</td><td>~R$ 21,00</td><td>−54%</td></tr>
+    <tr><td style="text-align:left;">Base com WACC de 10,3% (g 5,0%)</td><td>R$ 24,88</td><td>−45%</td></tr>
+    <tr><td style="text-align:left;">Base com WACC de 8,3% (g 5,0%; g 5,5%)</td><td>R$ 41,17; R$ 48,19</td><td>−9%; +7%</td></tr>
+    <tr><td style="text-align:left;">WACC que iguala o preço (g 5,0% / 5,5% / 6,0%)</td><td>8,0% / 8,5% / 8,9%</td><td>≈ 5,9% em US$ (g 5,0%)</td></tr>
+  </table></div>
+  <p class="methodnote">As linhas de crescimento usam os mesmos WACC e g do Base: mais crescimento rende pouco porque o retorno incremental (16-25%) é só 4-13 p.p. acima do WACC e metade da receita nova consome capex e capital de giro. O desconto é a única alavanca que fecha a distância.</p>
+  <h3>Premissas-chave (Cenário Base — rastreáveis na aba Premissas)</h3>
+  <ul class="clean">
+    <li><b>WACC 12,29% (igual nos 3 cenários)</b>: Ke 12,61% = Treasury 10a 5,13% + risco-país ponderado 0,47% (1,25% × 37,5% da receita no Brasil) + β realavancado 1,01 (mediana dos peers 0,98) × ERP 5,0% + diferencial de inflação 1,95%; Kd 9,0% pré-IR; pesos pela estrutura-alvo (D/E 5%). Cross-check local (Selic 13,75%, NTN-F ~14,9% sem data) daria Ke de 14,5-15%.</li>
+    <li><b>g de 5,00%</b> (±0,25 p.p. nos extremos): WEG Day projeta crescimento de 3-5% depois do ciclo de transformadores/geradores.</li>
+    <li><b>Receita por área</b> (EEI, GTD, MCA, T&amp;V) a partir do 9M26 reportado: 2026E +1,3%; 2027E +9,7%, 2028E +9,9%, 2029E +8,3% e 2030E +6,4%, convergindo ao g; GTD +15% em 2027-28E com a nova capacidade (transformadores, geradores, BESS) e EEI +7%.</li>
+    <li><b>Margem EBITDA</b>: 21,7% em 2026E, 21,3% em 2027E (pressão de cobre/tarifas/pessoal, ~1 p.p. segundo o BofA) e ~22% em 2029-30E.</li>
+    <li><b>Capex</b>: 8,7% da receita em 2026E (R$3,6 bi), 9,0% em 2027E (~R$4,0 bi, pico), 7,0% em 2028E, 5,5% em 2029E e 4,8% em 2030E (histórico de 3-5% citado pela WEG, que volta após 2029).</li>
+    <li><b>Capital de giro</b> por prazos: DSO 72, DIO 146→142 s/ CPV caixa, DPO 43 e adiantamentos de clientes de 47 dias de receita. <b>Arrendamento</b> em visão caixa (0,55% da receita deduzido do FCFF; passivo fora da dívida). <b>Alíquota efetiva</b> de 17%.</li>
+    <li><b>Período parcial</b>: dívida líquida de 30/09/2026, então só entra 25% de 2026E (4T26) com capex restante = R$3,6 bi − R$2.264 mi já realizados na DFC.</li>
+  </ul>
+  <h3>Enterprise Value → Preço-alvo (Base)</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><td>Σ VP dos FCFF explícitos (4T26E-2030E)</td><td>R$ 15.377 mi</td></tr>
+    <tr><td>(+) VP do Valor Terminal (Gordon; 80% do EV)</td><td>R$ 61.697 mi</td></tr>
+    <tr class="total"><td>Enterprise Value</td><td>R$ 77.074 mi</td></tr>
+    <tr><td>(+) Caixa líquido na data-base (30/09/2026)</td><td class="pos">R$ 2.540 mi</td></tr>
+    <tr><td>(−) Minoritários</td><td class="neg">−R$ 1.410 mi</td></tr>
+    <tr><td>(−) Dividendos/JCP declarados e não pagos</td><td class="neg">−R$ 4.566 mi</td></tr>
+    <tr class="total"><td>Equity Value</td><td>R$ 73.638 mi</td></tr>
+    <tr class="total"><td>PREÇO-ALVO WEGE3 (÷ 4.195,8 mi de ações)</td><td>R$ 17,55</td></tr>
+  </table></div>
+  <h3>Cruzamento do Valor Terminal — Gordon × Múltiplo de Saída</h3>
+  <div class="grid-2">
+    <div class="card"><h4 style="margin-top:0;">Gordon Growth (principal)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">R$ 100.359 mi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">FCFF 2030E × (1+g)/(WACC−g), valor em 2030 — preço de R$ 17,55</p></div>
+    <div class="card"><h4 style="margin-top:0;">Múltiplo de Saída (cross-check)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">R$ 176.544 mi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">EBITDA 2030E × 14x (transações do setor ~12-13x; WEG a mercado ~20x) — preço de R$ 28,71</p></div>
+  </div>
+  <h3>Cenários (banda de ±20% sobre o Base; mesmo WACC)</h3>
+  <div class="scenario-cards">
+    <div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 14,19</div><div class="up neg">−68,6% vs. preço · −19,2% vs. Base</div><div class="assump">WACC <b>12,29%</b> · g <b>4,75%</b><br>GTD +13% em 2027-28E; margem EBITDA ~20,9% em 2027E e ~21,2% em 2029-30E; capex prolongado (5,3% em 2030E); NCG mais pesada.</div></div>
+    <div class="scenario base"><div class="tt">Base</div><div class="px">R$ 17,55</div><div class="up neg">−61,2% vs. preço</div><div class="assump">WACC <b>12,29%</b> · g <b>5,00%</b><br>Receita +9,7% e +9,9% em 2027-28E (GTD +15%), margem EBITDA 21,3% → ~22%, capex em pico de ~R$4,0 bi em 2027E e fade a 4,8%.</div></div>
+    <div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 21,01</div><div class="up neg">−53,5% vs. preço · +19,7% vs. Base</div><div class="assump">WACC <b>12,29%</b> · g <b>5,25%</b><br>GTD +16% em 2027-28E (data centers/IA, rede nos EUA); margem EBITDA 21,8% em 2027E e 22,7% no fim; capex eficiente (4,3% em 2030E).</div></div>
+  </div>
+  <p class="methodnote">A diferença entre cenários vem só da operação do período explícito (crescimento, margem, capex, capital de giro), com g a ±0,25 p.p. e o mesmo WACC — padrão da skill (banda de ±20%). Por isso o laudo anterior (Otimista de R$33,95) não se aplica mais. Ponderado (50/25/25): R$ 17,57. Fonte: Excel, aba Cenários (comparativo e banda) e Cenário Base/Otimista/Conservador, seção 4.</p>
+  <h3>Football field — faixa de preço por método</h3>
+  <figure class="ff-fig">
+<svg class="ff" viewBox="0 0 760 364" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="ff-t">Football field WEGE3</title><desc id="ff-d">DFC: R$ 14,19 a R$ 21,01 (central R$ 17,55); Múltiplos de peers — EV/EBITDA: R$ 25,23 a R$ 54,97 (central R$ 43,23); Múltiplos de peers — P/L: R$ 40,77 a R$ 61,21 (central R$ 51,21); Transações passadas — EV/EBITDA: R$ 15,78 a R$ 29,19 (central R$ 26,70); preço atual R$ 45,21</desc>
+<line x1="300.0" y1="42" x2="300.0" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="300.0" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">10</text>
+<line x1="370.7" y1="42" x2="370.7" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="370.7" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">20</text>
+<line x1="441.3" y1="42" x2="441.3" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="441.3" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">30</text>
+<line x1="512.0" y1="42" x2="512.0" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="512.0" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">40</text>
+<line x1="582.7" y1="42" x2="582.7" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="582.7" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">50</text>
+<line x1="653.3" y1="42" x2="653.3" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="653.3" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">60</text>
+<line x1="724.0" y1="42" x2="724.0" y2="324" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="724.0" y="342" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">70</text>
+<text x="512.0" y="360" text-anchor="middle" font-size="12.5" style="fill:var(--ink-muted,#3F4B44)">R$ por ação</text>
+<line x1="548.8" y1="36" x2="548.8" y2="324" style="stroke:var(--kraft,#9C6B3E)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="554.8" y="30" text-anchor="start" font-size="14" font-weight="700" style="fill:var(--kraft,#9C6B3E)">Preço atual R$ 45,21</text>
+<rect x="329.6" y="54" width="48.2" height="22" rx="3" style="fill:var(--accent,#2F5D50)"/>
+<line x1="353.4" y1="51" x2="353.4" y2="79" style="stroke:#FFFFFF" stroke-width="3"/>
+<text x="322.6" y="69.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">14,19</text>
+<text x="384.8" y="69.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">21,01</text>
+<text x="353.4" y="93" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">17,55</text>
+<text x="12" y="68"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DFC</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Principal — define o preço-alvo</tspan></text>
+<rect x="407.6" y="116.0" width="210.2" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="534.8" y1="113.0" x2="534.8" y2="141.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="400.6" y="131.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">25,23</text>
+<text x="624.8" y="131.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">54,97</text>
+<text x="534.8" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">43,23</text>
+<text x="12" y="130.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="517.5" y="178.0" width="144.5" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.18" stroke-width="1.5"/>
+<line x1="591.2" y1="175.0" x2="591.2" y2="203.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="510.5" y="193.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">40,77</text>
+<text x="668.9" y="193.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">61,21</text>
+<text x="591.2" y="217.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">51,21</text>
+<text x="12" y="192.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — P/L</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check de peso baixo — múltiplo LTM de</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">poucos pares</tspan></text>
+<rect x="340.9" y="254.5" width="94.7" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="418.0" y1="251.5" x2="418.0" y2="279.5" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="333.9" y="270.0" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">15,78</text>
+<text x="442.6" y="270.0" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">29,19</text>
+<text x="418.0" y="293.5" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">26,70</text>
+<text x="12" y="268.5"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Transações passadas — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx pagos</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+</svg>
+<figcaption>Football field WEGE3 — faixa de preço por método (R$/ação): barra = mínimo a máximo, traço = central; barra cheia = método principal (define o preço-alvo), barra clara = cross-check (a mais clara, de peso baixo), tracejada = referência. Linha tracejada = preço atual.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin ff-tbl">
+<tr><th style="text-align:left;">Método (R$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
+<tr><td style="text-align:left;">DFC <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 14,19</td><td>R$ 17,55</td><td>R$ 21,01</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>R$ 25,23</td><td>R$ 43,23</td><td>R$ 54,97</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — P/L <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>R$ 40,77</td><td>R$ 51,21</td><td>R$ 61,21</td><td style="text-align:left;">Cross-check de peso baixo — múltiplo LTM de poucos pares</td></tr>
+<tr><td style="text-align:left;">Transações passadas — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx pagos)</span></td><td>R$ 15,78</td><td>R$ 26,70</td><td>R$ 29,19</td><td style="text-align:left;">Cross-check</td></tr>
+<tr class="total"><td style="text-align:left;">Preço atual WEGE3</td><td colspan="3" style="text-align:center;">R$ 45,21</td><td style="text-align:left;">Cotação de referência</td></tr>
+</table></div>
+
+  <p class="methodnote">O preço atual (R$ 45,21) fica 115% acima do topo da faixa do FCFF (R$ 14,19-R$ 21,01) e 55% acima do topo das transações (R$ 15,78-R$ 29,19; mediana de ~12,9x EV/EBITDA, de ativos menores e menos rentáveis), mas dentro das faixas de múltiplos de peers: EV/EBITDA R$ 25,23-R$ 54,97 (mediana R$ 43,23) e P/L R$ 40,77-R$ 61,21 (cross-check de peso baixo: múltiplo UDM de poucos pares, inclusive empresas de crescimento mais alto). O FCFF define o preço-alvo; os múltiplos de peers dizem que a WEG está alinhada ao grupo, não que o grupo esteja barato.</p>
+</section>
+
+<section class="block" id="s18">
+  <div class="block-head"><span class="block-num">11</span><h2>Conclusão</h2></div>
+  <p><b>Recomendação: VENDA (reduzir/evitar novas compras)</b> ao preço de R$ 45,21. A regra da casa para a coerência entre cenários e recomendação é objetiva: o preço está 115% acima do Otimista (R$ 21,01) e 222% acima do preço-teto (R$ 14,04), o que define Venda. O preço de mercado implica um g de 9,6% ao ano na perpetuidade (WACC de 12,29%), mais do dobro do g do Base (5,00%) e acima do que a própria WEG projeta depois do ciclo de investimentos (3-5%). A empresa continua sendo uma das melhores indústrias da B3: ROIC de 33%, caixa líquido de R$2,54 bi, diversificação geográfica e uma carteira de pedidos de ciclo longo que reabriu o crescimento no 3T26 (GTD +13,8%). O que não fecha é o preço: depois de R$4,57 bi de proventos já declarados, o balanço deixa de ser um colchão.</p>
+  <p>O que mudaria a visão: (i) confirmação de crescimento de dois dígitos por mais de 3 anos com margem EBITDA ≥ 22% (o BBI projeta crescimento de dois dígitos em 2027-29, acima do nosso Base de 9,7%-8,3%), o que ainda exigiria um WACC de ~8%-9% para justificar o preço sobre os nossos fluxos; (ii) queda do Treasury/CDS que reduza o Ke (de 12,3% para 10,3% o Base vai de R$ 17,55 para R$ 24,88, aba Cenários; o preço atual só se justifica perto de 8% de WACC); (iii) correção do preço para a faixa das transações do setor (R$ 15,78-R$ 29,19) ou do topo do FCFF Otimista, onde preço e valor intrínseco voltam a se encontrar. <b>Risco principal à tese de venda:</b> a ação continuar negociando a múltiplos de pares (22-26x EV/EBITDA) por mais tempo — o sell-side (Bradesco BBI, R$48 para o fim de 2026; XP, R$52 para o fim de 2027, ambos neutros) trabalha com P/L de 26-28x, não com FCFF. Esta é uma conclusão de valuation, não uma tese de piora do negócio.</p>
+</section>
+
+<section class="block" id="s20">
+  <div class="block-head"><span class="block-num">12</span><h2>Disclaimer</h2></div>
+  <div class="disclaimer">Esta análise não constitui recomendação de investimento. Material de estudo/apoio à decisão, com premissas e fontes declaradas ao longo do documento e no arquivo Excel do modelo (WEGE3_Valuation_Model.xlsx). Antes de investir, consulte um profissional habilitado.</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div class="wrap"><div class="foot">Fontes principais: RI WEG (planilha de Demonstrações Financeiras 3T26, release e ITR 3T26 de 21/10/2026, estrutura societária); Fundamentus (21/10/2026); US Treasury (par yield 21/10/2026); Alpha Vantage (câmbio); Focus 19/10 e Copom 16/09/2026 (reprodução por imprensa); WEG Day 2026 (Quartr) e InfoMoney (BBI); StockAnalysis.com (peers, S&amp;P Global MI); press releases/8-K (transações); BRAPI não utilizada (plano gratuito sem módulos fundamentalistas — fluxo manual). Ressalva de auditoria: ITR 3T26 com revisão especial sem ressalva (PwC, 20/10/2026). Lacunas e log na aba Fontes. Modelo com fórmulas vivas, 3 cenários e histórico em WEGE3_Valuation_Model.xlsx.</div></div>
+
+</body></html>

@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Americanas S.A. AMER3 — Valuation</title>
+<meta name="claude:search" content="Equity research report with a DCF valuation of Americanas S.A. (AMER3), a Brazilian omnichannel retailer. Shows the price bridge, three scenarios, WACC build-up, sensitivity tables, peer comparison, football field and audit caveats, with a dark research-house layout and a sidebar table of contents. Also known as a valuation report or stock coverage note.">
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+@media screen{.tablewrap{overflow-x:auto;}}
+@media print{.grid-2{break-inside:auto;page-break-inside:auto;}}
+table.pr-tbl{table-layout:fixed;width:100%;}
+table.pr-tbl th:nth-child(1){width:16%}table.pr-tbl th:nth-child(2){width:8%}table.pr-tbl th:nth-child(3),table.pr-tbl th:nth-child(4),table.pr-tbl th:nth-child(5){width:10%}table.pr-tbl th:nth-child(6){width:12%}table.pr-tbl th:nth-child(7){width:34%}
+table.pr-tbl td:nth-child(7){font-size:10.5px !important;line-height:1.35;}
+@media print{table.pr-tbl{font-size:9.5px;} table.pr-tbl th,table.pr-tbl td{padding:4px 5px;} table.pr-tbl td:nth-child(7){font-size:8.6px !important;}}
+</style>
+<body>
+<!-- ============================ MASTHEAD ============================ -->
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow"><span>Equity Research &amp; Análise de Crédito</span><span class="dot"></span><span>Varejo omnichannel</span><span class="dot"></span><span>Data-base: 11/12/2026</span></div>
+    <h1>Americanas S.A.<span class="ticker">AMER3</span></h1>
+    <p class="sub">FCFF em visão caixa (pós-IFRS 16) · tributos a recuperar e ativos mantidos para venda na ponte · 3 cenários com o mesmo WACC · histórico 2021–2025, 2026 por trimestre (3T26 reportado) e projeção 2026E–2030E · cross-check por múltiplos de peers e transações</p>
+    <div class="reco-chip"><span class="arrow">●</span> Neutro — Cenário Base</div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Preço atual</div><div class="v">R$ 3,69</div><div class="d">fechamento 11/12/2026</div></div>
+      <div class="stat"><div class="k">Preço-alvo (Base)</div><div class="v">R$ 3,70</div><div class="d">Cons. R$ 3,09 · Otim. R$ 4,27</div></div>
+      <div class="stat"><div class="k">Upside (Base)</div><div class="v">0,2%</div><div class="d">vs. preço atual</div></div>
+      <div class="stat"><div class="k">WACC / Ke (todos os cenários)</div><div class="v">13,97% / 27,87%</div><div class="d">g Base = 4,75%</div></div>
+      <div class="stat"><div class="k">Preço-teto (margem 30%)</div><div class="v">R$ 2,59</div><div class="d">Base × (1 − margem de segurança)</div></div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+<div class="layout">
+<nav class="toc">
+  <div class="toc-title">Sumário</div>
+  <a href="#s1"><span class="num">01</span>Resumo</a><a href="#s3"><span class="num">02</span>Setor</a><a href="#s5"><span class="num">03</span>Companhia</a>
+  <a href="#s9"><span class="num">04</span>Gráficos</a><a href="#s10"><span class="num">05</span>Riscos</a><a href="#s11"><span class="num">06</span>Financeiro</a>
+  <a href="#s14"><span class="num">07</span>Market Cap</a><a href="#s15"><span class="num">08</span>Peers</a><a href="#s16"><span class="num">09</span>Sensibilidade</a>
+  <a href="#s17"><span class="num">10</span>DCF</a><a href="#s18"><span class="num">11</span>Conclusão</a><a href="#s20"><span class="num">12</span>Disclaimer</a>
+</nav>
+<main>
+<section class="block" id="s1">
+  <div class="block-head"><span class="block-num">01</span><h2>Página Inicial — Resumo</h2></div>
+  <p class="lede">A Americanas (AMER3) é uma varejista omnichannel com 1.445 lojas em 30/09/2026 que saiu da fraude contábil de janeiro/2023 e da recuperação judicial
+  (sentença de encerramento em 19/10/2026) com dívida líquida de R$ 1,9 bi e uma base de lojas já enxugada. O Cenário Base dá R$ 3,70 por ação, praticamente o preço de mercado
+  (R$ 3,69), e a leitura é <b>Neutro</b>. O ponto central: o valor do equity <b>não vem das operações</b> — o FCFF só se aproxima de zero em 2030 e o EV operacional é negativo
+  (−R$ 0,9 bi) — e sim de ativos não operacionais (VP de R$ 2,7 bi em tributos a recuperar e R$ 1,0 bi líquidos de ativos mantidos para venda) contra dívida e outros passivos.
+  A tese depende de a margem EBITDA chegar a ~8,4% em 2030: cada ±1 p.p. vale cerca de ±R$ 4,20 por ação.</p>
+  <div class="grid-2" style="margin-top:20px;">
+    <div class="card">
+      <h4 style="margin-top:0;">Destaques da tese</h4>
+      <ul class="clean">
+        <li><b>Preço ≈ Base.</b> R$ 3,69 contra R$ 3,70 (0,2%); Conservador R$ 3,09 (−16% do Base) e Otimista R$ 4,27 (15%). O preço-teto com 30% de margem de segurança é R$ 2,59, abaixo da cotação.</li>
+        <li><b>Turnaround operacional em curso, ainda sem lucro.</b> Receita +8,6% a/a no 9M26 e SSS de +8,7% (release 3T26); EBITDA acumulado de 116 mi no 9M26, contra EBITDA recorrente de −50 mi em 2025. O resultado líquido segue negativo em todo o horizonte (despesa financeira de R$ 1,0–1,1 bi/ano, dos quais ~R$ 0,44 bi são juros de arrendamento).</li>
+        <li><b>O valor está nos ativos não operacionais.</b> VP dos tributos a recuperar (2.680 mi, de saldo de R$ 3.808 mi) mais ativos mantidos para venda líquidos (1.041 mi) superam a dívida líquida (1.874 mi).</li>
+        <li><b>WACC e g quase não mexem no preço.</b> Com FCFF de 2030 de −3,6 mi, a matriz WACC × g varia só de R$ 3,61 a R$ 3,77; a variável que importa é a margem EBITDA terminal.</li>
+        <li><b>Perfil de dívida confortável até 2028.</b> Debêntures de R$ 2,2 bi com bullets em jul/2028 e jul/2029 (128% do CDI, sem covenants financeiros); caixa e aplicações de R$ 454 mi.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;">Principais riscos (ver seção 05)</h4>
+      <ul class="clean">
+        <li><span class="sev alto" style="margin-right:8px;">Alto</span>Margem EBITDA terminal abaixo de 8,4%: −1 p.p. leva o valor do Base a ≈ −R$ 0,51/ação (equity ≈ zero).</li>
+        <li><span class="sev alto" style="margin-right:8px;">Alto</span>Realização dos tributos a recuperar (R$ 3,8 bi) mais lenta ou menor que o cronograma.</li>
+        <li><span class="sev medio" style="margin-right:8px;">Médio</span>Venda do HNT e dos imóveis abaixo do valor contábil (−10 p.p. de recuperação = −R$ 0,52 por ação).</li>
+        <li><span class="sev medio" style="margin-right:8px;">Médio</span>Refinanciamento dos bullets de 2028/2029 e consumo fraco com Selic alta.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pillrow">
+    <span class="pill">Data da análise: 11/12/2026</span><span class="pill">Preço atual: R$ 3,69</span>
+    <span class="pill">Preço-alvo Base: R$ 3,70 (0,2%)</span><span class="pill">Faixa Conservador–Otimista: R$ 3,09 – R$ 4,27</span>
+  </div>
+  <h3>Como chegamos ao preço justo</h3>
+  <figure class="pp-fig">
+<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Ponte do preço justo AMER3</title><desc id="pp-d">Σ VP dos FCFF explícitos (anos projetados): −874; VP do valor terminal (Gordon): −24; Enterprise value: −898; (−) Dívida líquida na data-base: 1.874; (−) Minoritários e outros ajustes: −3.512; Equity value: 740</desc>
+<line x1="24" y1="84.2" x2="756" y2="84.2" style="stroke:var(--border,#CFD6CB)" stroke-width="1.5"/>
+<rect x="47.2" y="84.2" width="75.6" height="48.4" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<text x="85.0" y="77.2" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−874</text>
+<text x="85.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">97,3% do EV</text>
+<text x="85.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Σ VP dos FCFF</text>
+<text x="85.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">explícitos (anos</text>
+<text x="85.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">projetados)</text>
+<text x="85.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(1)</text>
+<rect x="169.2" y="132.6" width="75.6" height="1.5" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<line x1="122.8" y1="132.6" x2="169.2" y2="132.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="207.0" y="125.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−24</text>
+<text x="207.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">2,7% do EV</text>
+<text x="207.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">VP do valor</text>
+<text x="207.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">terminal</text>
+<text x="207.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(Gordon)</text>
+<text x="207.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(2)</text>
+<rect x="291.2" y="84.2" width="75.6" height="49.7" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="244.8" y1="134.0" x2="291.2" y2="134.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="329.0" y="77.2" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−898</text>
+<text x="329.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% do EV</text>
+<text x="329.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Enterprise value</text>
+<text x="329.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(3)</text>
+<rect x="413.2" y="134.0" width="75.6" height="103.8" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="366.8" y1="134.0" x2="413.2" y2="134.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="451.0" y="127.0" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−1.874</text>
+<text x="451.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">−208,7% do EV</text>
+<text x="451.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Dívida líquida</text>
+<text x="451.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">na data-base</text>
+<text x="451.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(4)</text>
+<rect x="535.2" y="43.3" width="75.6" height="194.4" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="488.8" y1="237.7" x2="535.2" y2="237.7" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="573.0" y="36.3" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−3.512</text>
+<text x="573.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">391,1% do EV</text>
+<text x="573.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Minoritários e</text>
+<text x="573.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">outros ajustes</text>
+<text x="573.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(5)</text>
+<rect x="657.2" y="43.3" width="75.6" height="41.0" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="610.8" y1="43.3" x2="657.2" y2="43.3" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="695.0" y="36.3" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">740</text>
+<text x="695.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">−82,4% do EV</text>
+<text x="695.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Equity value</text>
+<text x="695.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(6)</text>
+</svg>
+<figcaption>Ponte do preço justo AMER3 (Cenário Base, R$ MM): barras verdes somam valor, barras marrons deduzem, barras cinzas são totais. Preço justo = equity ÷ ações = R$ 3,70.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin pp-tbl">
+<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do EV (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
+<tr><td style="text-align:left;">(1) Σ VP dos FCFF explícitos (anos projetados)</td><td>−846</td><td class="pos">−874</td><td>−868</td><td>97,3%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(VP do FCFF [L222, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L232</td></tr>
+<tr><td style="text-align:left;">(2) VP do valor terminal (Gordon)</td><td>−95,32</td><td class="pos">−23,88</td><td>47,12</td><td>2,7%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor terminal — Gordon [L233] × Fator de desconto (WACC) (col. N) [L221]</td><td style="text-align:left;color:var(--ink-faint);">Base!L234</td></tr>
+<tr class="total"><td style="text-align:left;">(3) Enterprise value = (1) + (2)</td><td>−941</td><td class="pos">−898</td><td>−821</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Soma do VP dos FCFF explícitos [L232] + VP do valor terminal [L234]</td><td style="text-align:left;color:var(--ink-faint);">Base!L235</td></tr>
+<tr><td style="text-align:left;">(4) (−) Dívida líquida na data-base</td><td>1.874</td><td class="pos">1.874</td><td>1.874</td><td>−208,7%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Dívida líquida na data-base (sem arrendamento) [Premissas L36]</td><td style="text-align:left;color:var(--ink-faint);">Base!L236</td></tr>
+<tr><td style="text-align:left;">(5) (−) Minoritários e outros ajustes</td><td>−3.433</td><td class="pos">−3.512</td><td>−3.549</td><td>391,1%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Participação de minoritários [Base L237] + Outros ajustes líquidos (passivos t… [Base L238]</td><td style="text-align:left;color:var(--ink-faint);">Base!L237</td></tr>
+<tr class="total"><td style="text-align:left;">(6) Equity value = (3) − (4) − (5)</td><td>618</td><td class="pos">740</td><td>854</td><td>−82,4%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Enterprise value (operações; sem tributos a r… [L235] − Dívida líquida na data-base [L236] − Participação de minoritários [L237] − Outros ajustes líquidos (passivos tipo dí… [L238]</td><td style="text-align:left;color:var(--ink-faint);">Base!L239</td></tr>
+<tr><td style="text-align:left;">(7) (÷) Ações (MM)</td><td>200,2</td><td class="pos">200,2</td><td>200,2</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Ações (ex-tesouraria) [Premissas L19]</td><td style="text-align:left;color:var(--ink-faint);">Base!L240</td></tr>
+<tr class="total"><td style="text-align:left;">(8) PREÇO JUSTO (R$/ação) = (6) ÷ (7)</td><td>3,09</td><td class="pos">3,70</td><td>4,27</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Equity value [L239] ÷ Ações (MM) [L240]</td><td style="text-align:left;color:var(--ink-faint);">Base!L241</td></tr>
+<tr><td style="text-align:left;">Upside / (downside) vs preço atual</td><td>−16,3%</td><td class="pos">0,2%</td><td>15,6%</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"></td><td style="text-align:left;color:var(--ink-faint);"></td></tr>
+</table></div>
+
+  <p class="methodnote">Leia de cima para baixo. O Σ VP dos FCFF explícitos é negativo (−874 mi) e o valor terminal é desprezível (−24 mi, 2,7% do EV) porque o FCFF só chega a ≈ 0 em 2030: o EV das operações (−898 mi) fica negativo.
+  O preço sai do item “(−) Minoritários e outros ajustes” (−3.512 mi; sinal negativo = ativo líquido): VP dos tributos a recuperar (2.680 mi) + ativos mantidos para venda líquidos (1.041 mi) − passivos tipo dívida líquidos de recebíveis de alienações (209 mi, após provisões líquidas de depósitos judiciais).
+  Os três cenários diferem pouco por construção (a banda de ±20% do preço entre cenários é regra da metodologia): a distância vem da margem EBITDA terminal (±0,15–0,25 p.p.), do ritmo de realização dos tributos e do g (±0,25 p.p.).
+  Os passos que o analista mais questionaria são o preço de realização dos ativos mantidos para venda e a margem terminal — nenhum deles é “operacional” no sentido de FCFF crescente.</p>
+  <p class="src">Fonte: AMER3_Valuation_Model.xlsx — aba Cenário Base, seção 4 (G. Valor terminal, EV e ponte), aba Cenários bloco 0; premissas em Premissas (ativos mantidos para venda, tributos a recuperar, dívida).</p>
+</section>
+<section class="block" id="s3">
+  <div class="block-head"><span class="block-num">02</span><h2>Análise do Setor</h2></div>
+  <div class="two-col-text">
+    <p><b>Ciclicidade e macro.</b> O varejo omnichannel depende de renda, emprego e crédito ao consumidor. O Focus de 04/12/2026 projeta PIB de 1,70% em 2026 e 0,71% em 2027, IPCA de 5,18% e 5,32%
+    e Selic de 13,75% ao fim de 2026 e 13,00% ao fim de 2027: juro alto pesa no consumo parcelado e no custo do capital de giro e da dívida (a Selic média 2027–2030 do Focus, 11,12%, é o CDI esperado do WACC). Para a AMER3, o
+    efeito é dobrado: o EBITDA pós-IFRS 16 absorve aluguéis que correspondem a ~6% da receita e o resultado financeiro consome mais do que o EBIT gera em todo o horizonte.</p>
+    <p><b>Drivers que movem o modelo.</b> Número de lojas, vendas por loja (SSS + mix), margem bruta, SG&amp;A/receita, aluguel por loja (majoritariamente fixo), capex e capital de giro. Nos cinco peers listados (CVM, UDM 09/2026),
+    a margem EBITDA pós-IFRS 16 mediana é de 19,2%, contra 3,8% da AMER3 (UDM), e o EV/EBITDA mediano (EV sem arrendamento sobre EBITDA pós-IFRS 16) é de 1,9x.
+    A diferença de margem é o centro da tese: fechar parte dela é o que sustenta a projeção.</p>
+  </div>
+  <p class="src">Fontes: Focus/BCB de 04/12/2026 (F04); ITR/DFP dos peers na CVM e cotações BRAPI de 11/12/2026 (F05); ITR 3T26 (F02). Não foram coletados dados de associações setoriais (ex.: ABRASCE) — ver Lacunas.</p>
+  <h3>Cadeia de valor</h3>
+  <p>Compra de fornecedores (parte via risco sacado: R$ 370 mi em 30/09/2026, ~17% dos fornecedores de mercadorias, tratado na NCG e não como dívida) → estoque → venda em loja física, e-commerce e O2O → recebimento (DSO de ~32 dias,
+  com cartões). A NCG de partida é de R$ 654 mi e o Base a mantém praticamente estável (a NCG libera R$ 53 mi de caixa em 2026E e consome R$ 32–36 mi/ano depois). O aluguel é a principal fonte de alavancagem operacional: pagamentos de arrendamento de
+  R$ 810 mi em 2026E, deduzidos do FCFF (visão caixa) e sem somar o passivo de arrendamento à dívida (uma única forma, sem dupla contagem).</p>
+</section>
+<section class="block" id="s5">
+  <div class="block-head"><span class="block-num">03</span><h2>Companhia</h2></div>
+  <h3>Estrutura societária</h3>
+  <p>Em 30/09/2026 o capital era de 200.245.299 ações ordinárias, com 73 em tesouraria. Os acionistas controladores — Holdings LLC, Samer Investments LLC, Cedar Trade LLC e Carlos Alberto da Veiga Sicupira — detêm 100.122.676 ações (50,00%),
+  e o free float soma 50,00% (100.122.550 ações). O limite de capital autorizado é de 435.084.497 ações. O plano de recuperação judicial foi aprovado em 19/12/2023 e homologado em 27/02/2024 e a sentença de encerramento
+  da RJ foi proferida em 19/10/2026 (trânsito em julgado pendente). As arbitragens iniciadas em 2023, 2024 e 2026 por supostos acionistas foram extintas, com impugnações às decisões administrativas de encerramento ainda pendentes.</p>
+  <p class="src">Fonte: ITR 3T26, nota de patrimônio líquido (capital social) e nota de contingências (F02); Fontes → Ressalvas.</p>
+  <h3>Modelo de negócios</h3>
+  <div class="grid-3">
+    <div class="card"><h4 style="margin-top:0;">Lojas físicas (Tradicional + Express)</h4><p style="font-size:13.5px;margin-bottom:6px;">1.470 lojas em 2025 (1.587 em 2024; 1.678 em 2023); 1.445 em 30/09/2026 após o fechamento de lojas fracas em 2025.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Vendas por loja: R$ 8,1 mi em 2025 → R$ 9,1 mi em 2026E (Base).</p></div>
+    <div class="card"><h4 style="margin-top:0;">Omnichannel e O2O</h4><p style="font-size:13.5px;margin-bottom:6px;">Venda física + O2O (retirada/entrega a partir da loja) com margem bruta de 28,0% no 9M26 (29,3% no 3T26). O e-commerce 1P, que era 54% da receita em 2022, é ~5% em 2025 — quebra de série na receita.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Fonte: release 3T26 (F10); Lacunas.</p></div>
+    <div class="card"><h4 style="margin-top:0;">Desinvestimentos</h4><p style="font-size:13.5px;margin-bottom:6px;">HNT (Hortifruti Natural da Terra) segue mantido para venda — ativo de R$ 1.460 mi e passivo associado de R$ 419 mi em 30/09/2026; Uni.co/Fan Store, Extrafruti e Parati já vendidas (recebíveis de R$ 169 mi).</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Resultado do HNT fica fora do FCFF (descontinuadas).</p></div>
+  </div>
+  <h3>Diferenciais competitivos</h3>
+  <ul class="clean">
+    <li>Capilaridade e marca: 1.445 lojas em todo o país e base de clientes omnichannel, mas sem vantagem de margem comprovada — o EBITDA recorrente de 2025 foi de −50 mi.</li>
+    <li>Margem bruta física + O2O de 28,0% (9M26), com SG&amp;A/receita em queda (de 27,4% em 2025 para 25,4% no 9M26): alavancagem operacional já visível, ainda insuficiente para gerar lucro.</li>
+    <li>Estrutura de capital pós-RJ simples: dívida de R$ 2,3 bi concentrada em bullets de 2028/2029, sem covenants financeiros, e prejuízos fiscais acumulados (base ~R$ 18,1 bi, derivada do IR diferido) que reduzem o IR de caixa por muitos anos.</li>
+  </ul>
+  <p class="src">Fontes: release 3T26 e DFP 2025 (F10, F11, F01); ITR 3T26 (F02).</p>
+</section>
+<section class="block" id="s9">
+  <div class="block-head"><span class="block-num">04</span><h2>Gráficos — Receita e EBITDA</h2></div>
+  <p>Receita líquida anual (R$ MM): 2021–2025 reportado (DFPs; 2021 reapresentado) e 2026E–2030E do Cenário Base. 2026E = 9M26 realizado + 4T26E projetado:</p>
+  <div class="bars"><div class="bar-col"><div class="bar" style="height:87%;"><div class="fill" style="height:100%;"></div></div><div class="val">22.521</div><div class="lbl">2021</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:100%;"></div></div><div class="val">25.821</div><div class="lbl">2022</div></div><div class="bar-col"><div class="bar" style="height:57%;"><div class="fill" style="height:100%;"></div></div><div class="val">14.759</div><div class="lbl">2023</div></div><div class="bar-col"><div class="bar" style="height:48%;"><div class="fill" style="height:100%;"></div></div><div class="val">12.452</div><div class="lbl">2024</div></div><div class="bar-col"><div class="bar" style="height:48%;"><div class="fill" style="height:100%;"></div></div><div class="val">12.305</div><div class="lbl">2025</div></div><div class="bar-col"><div class="bar proj" style="height:51%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">13.271</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:54%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">13.988</div><div class="lbl">2027E</div></div><div class="bar-col"><div class="bar proj" style="height:57%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">14.827</div><div class="lbl">2028E</div></div><div class="bar-col"><div class="bar proj" style="height:61%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">15.670</div><div class="lbl">2029E</div></div><div class="bar-col"><div class="bar proj" style="height:64%;"><div class="fill" style="height:100%;opacity:0;"></div></div><div class="val" style="color:var(--accent);">16.511</div><div class="lbl">2030E</div></div></div>
+  <p class="methodnote">Barras tracejadas = projeção (Cenário Base). A queda de 2023 (−42,8%) não é comparável: a série perde o e-commerce 1P e reclassifica operações descontinuadas (ver Lacunas). A receita cresce 7,9% em 2026E (9M26: +8,6% a/a) e desacelera para ~5–6% a.a.</p>
+  <h3>EBITDA e margem</h3>
+  <div class="tablewrap"><table class="fin "><tr><th></th><th class="">2021</th><th class="">2022</th><th class="">2023</th><th class="">2024</th><th class="">2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th><th class="colhead-proj">2029E</th><th class="colhead-proj">2030E</th></tr><tr><td>Receita líquida (R$ MM)</td><td class="">22.521</td><td class="">25.821</td><td class="">14.759</td><td class="">12.452</td><td class="">12.305</td><td class="pos">13.271</td><td class="pos">13.988</td><td class="pos">14.827</td><td class="pos">15.670</td><td class="pos">16.511</td></tr><tr><td>EBITDA (R$ MM)</td><td class="neg">−3.443</td><td class="neg">−6.500</td><td class="neg">−2.735</td><td class="">1.704</td><td class="">1.139</td><td class="pos">234</td><td class="pos">574</td><td class="pos">890</td><td class="pos">1.175</td><td class="pos">1.387</td></tr><tr><td>Margem EBITDA</td><td class="neg">−15,3%</td><td class="neg">−25,2%</td><td class="neg">−18,5%</td><td class="">13,7%</td><td class="">9,3%</td><td class="pos">1,8%</td><td class="pos">4,1%</td><td class="pos">6,0%</td><td class="pos">7,5%</td><td class="pos">8,4%</td></tr><tr><td>EBITDA recorrente (R$ MM)</td><td class="neg">−1.507</td><td class="neg">−2.462</td><td class="neg">−1.446</td><td class="neg">−127</td><td class="neg">−50</td><td class="pos">252</td><td class="pos">574</td><td class="pos">890</td><td class="pos">1.175</td><td class="pos">1.387</td></tr><tr><td>Margem EBITDA recorrente</td><td class="neg">−6,7%</td><td class="neg">−9,5%</td><td class="neg">−9,8%</td><td class="neg">−1,0%</td><td class="neg">−0,4%</td><td class="pos">1,9%</td><td class="pos">4,1%</td><td class="pos">6,0%</td><td class="pos">7,5%</td><td class="pos">8,4%</td></tr></table></div>
+  <p class="methodnote">EBITDA na definição da companhia (EBIT + D&amp;A, pós-IFRS 16, inclui outras receitas/despesas operacionais). Em 2024–2025 o EBITDA contábil inclui R$ 1.831 mi e R$ 1.189 mi de outras receitas não recorrentes (créditos extemporâneos de ICMS/PIS-COFINS, renegociações e acordos fiscais): o EBITDA recorrente é o número a observar. EBITDA 2025 do modelo = R$ 1.139 mi, igual ao reportado.</p>
+  <p class="src">Fonte: AMER3_Valuation_Model.xlsx, aba Cenário Base, seção 2 (linhas 76–106).</p>
+</section>
+<section class="block" id="s10">
+  <div class="block-head"><span class="block-num">05</span><h2>Pontos de Risco</h2></div>
+  <div class="tablewrap"><table class="risk-table"><tr><th style="width:34%;">Risco</th><th style="width:10%;">Severidade</th><th>Mitigante</th></tr><tr><td><b>Margem EBITDA terminal</b><br><span style="font-size:12.5px;color:var(--ink-muted);">O Base exige margem EBITDA de 8,4% em 2030 (9M26: 1,2%); cada 1 p.p. = ±R$ 4,20/ação.</span></td><td><span class="sev alto">Alto</span></td><td>SG&A/receita já caiu 3,3 p.p. a/a no 9M26 e o ritmo de ganho desacelera no modelo; Conservador/Otimista e a tabela de margem (seção 09) mostram o intervalo. Monitorar SG&A/receita trimestral.</td></tr><tr><td><b>Realização dos tributos a recuperar</b><br><span style="font-size:12.5px;color:var(--ink-muted);">Saldo de R$ 3.808 mi; o VP de 2.680 mi é maior que o equity (740 mi). Depende de homologação e compensação com a Receita.</span></td><td><span class="sev alto">Alto</span></td><td>O Base realiza R$ 812 mi em 2027 e R$ 700 mi/ano depois (R$ 633 mi do saldo ficam para depois de 2030, descontados com defasagem); realizado de R$ 356 mi no 9M26; VP a Kd (14,51%); Conservador atrasa a realização em 1,25 ano e realiza menos.</td></tr><tr><td><b>Preço de venda de HNT e imóveis</b><br><span style="font-size:12.5px;color:var(--ink-muted);">R$ 1.041 mi líquidos em ativos mantidos para venda entram a 100% do valor contábil; a venda de 10 estruturas HNT à Oba por R$ 69 mi sugere preço de ativos de loja.</span></td><td><span class="sev medio">Médio</span></td><td>IFRS 5 mede pelo menor entre contábil e valor justo líquido; propostas vinculantes para imóveis (~R$ 130 mi). Cada −10 p.p. = −R$ 0,52/ação.</td></tr><tr><td><b>Refinanciamento 2028–2029</b><br><span style="font-size:12.5px;color:var(--ink-muted);">Bullets de R$ 1,4 bi (jul/2028) e R$ 0,9 bi (jul/2029); o Base assume dívida plana de R$ 2,2 bi (refinanciamento).</span></td><td><span class="sev medio">Médio</span></td><td>Sem covenants financeiros; amortização extraordinária só em venda de UPIs/HNT; caixa mínimo de R$ 400 mi no modelo; fluxo de caixa operacional (antes do aluguel) de R$ 1,5–1,7 bi em 2029–2030E.</td></tr><tr><td><b>Consumo e juros</b><br><span style="font-size:12.5px;color:var(--ink-muted);">PIB de 0,71% em 2027 e Selic de 13,00% (Focus) pressionam SSS e custo financeiro.</span></td><td><span class="sev medio">Médio</span></td><td>SSS do Base cai de 8,5% (2026E) para 4,5% (2030E), em linha com o IPCA de longo prazo (4,00%); Conservador usa 4,0%.</td></tr><tr><td><b>Contingências e governança</b><br><span style="font-size:12.5px;color:var(--ink-muted);">Provisões de R$ 685 mi (LP), líquidas de depósitos judiciais de R$ 732 mi; auditor com abstenção em 2022 e KAMs de controles de TI e contingências em 2025.</span></td><td><span class="sev medio">Médio</span></td><td>Opinião sem ressalva desde 2023 (com ênfase na RJ); provisões e depósitos entram na ponte; arbitragens de acionistas extintas (impugnações pendentes).</td></tr><tr><td><b>Diluição/eventos societários</b><br><span style="font-size:12.5px;color:var(--ink-muted);">Capital autorizado de 435 MM ações (2,2x o capital atual) permite novas emissões.</span></td><td><span class="sev baixo">Baixo</span></td><td>Nenhuma emissão prevista nas premissas; dívida refinanciada sem novo capital no Base.</td></tr></table></div>
+</section>
+<section class="block" id="s11">
+  <div class="block-head"><span class="block-num">06</span><h2>Análise Financeira</h2></div>
+  <h3>DRE resumida — 3 anos de histórico + 2 anos de projeção (Base)</h3>
+  <div class="tablewrap"><table class="fin "><tr><th></th><th class="">2023</th><th class="">2024</th><th class="">2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Receita líquida (R$ MM)</td><td class="">14.759</td><td class="">12.452</td><td class="">12.305</td><td class="pos">13.271</td><td class="pos">13.988</td></tr><tr><td>EBITDA (R$ MM; pós-IFRS 16, definição da companhia)</td><td class="neg">−2.735</td><td class="">1.704</td><td class="">1.139</td><td class="pos">234</td><td class="pos">574</td></tr><tr><td>Margem EBITDA</td><td class="neg">−18,5%</td><td class="">13,7%</td><td class="">9,3%</td><td class="pos">1,8%</td><td class="pos">4,1%</td></tr><tr><td>EBITDA recorrente (ex-outras receitas/despesas) (R$ MM)</td><td class="neg">−1.446</td><td class="neg">−127</td><td class="neg">−50</td><td class="pos">252</td><td class="pos">574</td></tr><tr><td>EBIT (R$ MM)</td><td class="neg">−4.090</td><td class="">816</td><td class="">331</td><td class="neg">−508</td><td class="neg">−149</td></tr><tr><td>Resultado financeiro líquido (R$ MM)</td><td class="neg">−2.916</td><td class="">12.461</td><td class="neg">−164</td><td class="neg">−693</td><td class="neg">−755</td></tr><tr><td>EBT (R$ MM)</td><td class="neg">−7.006</td><td class="">13.277</td><td class="">167</td><td class="neg">−1.200</td><td class="neg">−904</td></tr><tr><td>Lucro líquido consolidado (R$ MM; inclui descontinuadas)</td><td class="neg">−2.272</td><td class="">8.281</td><td class="neg">−271</td><td class="neg">−1.200</td><td class="neg">−904</td></tr></table></div>
+  <p class="methodnote">2026E = 9M26 realizado (ITR 3T26) + 4T26E projetado; nunca apresentado como ano fechado. A DRE não tem IR (prejuízo contábil em todo o horizonte; compensação de prejuízos fiscais limitada a 30% do lucro tributável, Lei 9.065/1995); o FCFF, que é antes das despesas financeiras, só paga IR em 2030E (R$ 35 mi) sobre a base tributável do operacional (EBITDA − aluguel pago − D&amp;A). LPA negativo em todo o horizonte (P/L n/m). O lucro de 2024 (R$ 8,3 bi) vem de resultado financeiro positivo de R$ 12,3 bi, do haircut na novação da dívida no PRJ (3T24; release 4T24): não recorrente.</p>
+  <h3>Ano em curso — 2026 por trimestre (resultado anual ainda não fechado)</h3>
+  <div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM)</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Receita líquida</td><td>3.088</td><td>3.302</td><td>2.966</td><td class="proj">3.915</td><td>9.356</td><td class="proj">13.271</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>2.568</td><td>3.358</td><td>2.690</td><td>3.689</td><td>8.616</td><td>12.305</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+20,2%</td><td style="white-space:nowrap;">−1,7%</td><td style="white-space:nowrap;">+10,3%</td><td style="white-space:nowrap;">+6,1%</td><td style="white-space:nowrap;">+8,6%</td><td style="white-space:nowrap;">+7,9%</td></tr>
+<tr><td style="text-align:left;">EBITDA (EBIT + D&A; inclui outras receitas/despesas operacionais)</td><td>(13)</td><td>107</td><td>22</td><td class="proj">118</td><td>116</td><td class="proj">234</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>(41)</td><td>273</td><td>531</td><td>376</td><td>763</td><td>1.139</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−68,3%</td><td style="white-space:nowrap;">−60,8%</td><td style="white-space:nowrap;">−95,9%</td><td style="white-space:nowrap;">−68,7%</td><td style="white-space:nowrap;">−84,8%</td><td style="white-space:nowrap;">−79,5%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;">EBIT</td><td>(203)</td><td>(78)</td><td>(161)</td><td class="proj">(66)</td><td>(442)</td><td class="proj">(508)</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>(264)</td><td>80</td><td>321</td><td>194</td><td>137</td><td>331</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−23,1%</td><td style="white-space:nowrap;">−197,5%</td><td style="white-space:nowrap;">−150,2%</td><td style="white-space:nowrap;">−133,8%</td><td style="white-space:nowrap;">−422,6%</td><td style="white-space:nowrap;">−253,3%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;">Margem EBITDA</td><td>(0,4%)</td><td>3,2%</td><td>0,7%</td><td class="proj">3,0%</td><td>1,2%</td><td class="proj">1,8%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>(1,6%)</td><td>8,1%</td><td>19,7%</td><td>10,2%</td><td>8,9%</td><td>9,3%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+1,18 p.p.</td><td style="white-space:nowrap;">−4,89 p.p.</td><td style="white-space:nowrap;">−19,00 p.p.</td><td style="white-space:nowrap;">−7,19 p.p.</td><td style="white-space:nowrap;">−7,62 p.p.</td><td style="white-space:nowrap;">−7,50 p.p.</td></tr>
+<tr class="total"><td style="text-align:left;">Lucro líquido consolidado (inclui operações descontinuadas)</td><td>(329)</td><td>(274)</td><td>(352)</td><td class="proj">(245)</td><td>(955)</td><td class="proj">(1.200)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>(496)</td><td>(98)</td><td>367</td><td>(44)</td><td>(227)</td><td>(271)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−33,7%</td><td style="white-space:nowrap;">+179,6%</td><td style="white-space:nowrap;">−195,9%</td><td style="white-space:nowrap;">+457,0%</td><td style="white-space:nowrap;">+320,7%</td><td style="white-space:nowrap;">+342,8%</td></tr>
+</table></div>
+
+  <p class="methodnote">Fonte: ITR 3T26 (11/11/2026, trimestres isolados) e DFP/ITRs de 2025 para o mesmo período do ano anterior (F01, F02); 4T26E = ano projetado − acumulado de 9M26 (fórmula). A receita do 9M26 cresce 8,6% a/a;
+  o EBITDA do 3T26 (22 mi) é muito inferior aos R$ 531 mi do 3T25, que continha ~R$ 0,5 bi de outras receitas não recorrentes. O 4T26E exige EBITDA de R$ 118 mi, uma variação t/t de 434% (auditor R25 “REVER”): é justificada pela sazonalidade
+  do 4T (receita +32% t/t; no 4T25 foi +37%) e por ~R$ 65 mi de outras despesas não recorrentes no 3T26 — a margem recorrente do 4T26E (~3,0%) é a do 3T26 (~2,9%).</p>
+  <div class="callout warn"><div class="lbl">Leitura</div><p>O trimestre mais recente mostra receita crescendo (+10,3% a/a no 3T26) com EBITDA próximo de zero e prejuízo de R$ 352 mi: o turnaround ainda é uma tese de margem, não um fato reportado. O 4T26E precisa entregar ~3% de margem EBITDA para que o ano feche com 234 mi.</p></div>
+  <h3>Quadro setorial — indicadores padrão do varejo (Base)</h3>
+  <div class="tablewrap"><table class="fin qs-tbl">
+<tr><th style="text-align:left;">Quadro setorial — Varejo (moda, alimentício e demais)</th><th>2023A</th><th>2024A</th><th>2025A</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th style="text-align:left;">Excel (Cenário Base)</th></tr>
+<tr><td style="text-align:left;">Receita líquida (R$ MM)</td><td>14.759</td><td>12.452</td><td>12.305</td><td class="pos">13.271</td><td class="pos">13.988</td><td style="text-align:left;color:var(--ink-faint);">linha 76</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (a/a)</td><td class="neg">−42,8%</td><td class="neg">−15,6%</td><td class="neg">−1,2%</td><td class="pos">7,9%</td><td class="pos">5,4%</td><td style="text-align:left;color:var(--ink-faint);">linha 77</td></tr>
+<tr><td style="text-align:left;">EBITDA (R$ MM)</td><td class="neg">−2.735</td><td>1.704</td><td>1.139</td><td class="pos">234</td><td class="pos">574</td><td style="text-align:left;color:var(--ink-faint);">linha 85</td></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td class="neg">−18,5%</td><td>13,7%</td><td>9,3%</td><td class="pos">1,8%</td><td class="pos">4,1%</td><td style="text-align:left;color:var(--ink-faint);">linha 86</td></tr>
+<tr><td style="text-align:left;">EBIT (R$ MM)</td><td class="neg">−4.090</td><td>816</td><td>331</td><td class="neg">−508</td><td class="neg">−149</td><td style="text-align:left;color:var(--ink-faint);">linha 93</td></tr>
+<tr><td style="text-align:left;">Lucro líquido (R$ MM)</td><td class="neg">−2.272</td><td>8.281</td><td class="neg">−271</td><td class="neg">−1.200</td><td class="neg">−904</td><td style="text-align:left;color:var(--ink-faint);">linha 105</td></tr>
+<tr><td style="text-align:left;">Margem líquida</td><td class="neg">−15,4%</td><td>66,5%</td><td class="neg">−2,2%</td><td class="neg">−9,0%</td><td class="neg">−6,5%</td><td style="text-align:left;color:var(--ink-faint);">linha 106</td></tr>
+<tr><td style="text-align:left;">Dívida líquida / EBITDA</td><td>—</td><td>0,4x</td><td>0,8x</td><td class="pos">6,6x</td><td class="pos">2,8x</td><td style="text-align:left;color:var(--ink-faint);">linha 276</td></tr>
+<tr><td style="text-align:left;">Cobertura de juros (EBIT / desp. financeira)</td><td class="neg">−1,0x</td><td>0,2x</td><td>0,3x</td><td class="neg">−0,5x</td><td class="neg">−0,1x</td><td style="text-align:left;color:var(--ink-faint);">linha 279</td></tr>
+<tr><td style="text-align:left;">ROIC</td><td>—</td><td>9,6%</td><td>3,8%</td><td class="neg">−9,9%</td><td class="neg">−3,5%</td><td style="text-align:left;color:var(--ink-faint);">linha 278</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>—</td><td>166,6%</td><td class="neg">−5,7%</td><td class="neg">−33,7%</td><td class="neg">−34,1%</td><td style="text-align:left;color:var(--ink-faint);">linha 277</td></tr>
+<tr><td style="text-align:left;">Payout</td><td>0,0%</td><td>0,0%</td><td>0,0%</td><td class="pos">0,0%</td><td class="pos">0,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 280</td></tr>
+<tr><td style="text-align:left;">Nº de lojas (fim do ano)</td><td>1.678</td><td>1.587</td><td>1.470</td><td class="pos">1.440</td><td class="pos">1.440</td><td style="text-align:left;color:var(--ink-faint);">linha 70</td></tr>
+<tr><td style="text-align:left;">Vendas por loja (R$ MM)</td><td>—</td><td>7,6</td><td>8,1</td><td class="pos">9,1</td><td class="pos">9,7</td><td style="text-align:left;color:var(--ink-faint);">linha 75</td></tr>
+<tr><td style="text-align:left;">Vendas mesmas lojas (SSS)</td><td>—</td><td>14,8%</td><td>2,9%</td><td class="pos">8,5%</td><td class="pos">6,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 72</td></tr>
+<tr><td style="text-align:left;">Margem bruta</td><td>28,4%</td><td>32,1%</td><td>27,0%</td><td class="pos">26,5%</td><td class="pos">27,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 80</td></tr>
+<tr><td style="text-align:left;">Marca própria (% da venda) — alimentício</td><td colspan="5" style="text-align:center;color:var(--ink-faint);">n/d — não modelado (opcional; ver Fontes → Lacunas)</td><td style="text-align:left;color:var(--ink-faint);">—</td></tr>
+</table></div>
+  <p class="methodnote">KPIs do perfil “varejo” lidos do Excel. Marca própria (% da venda) não foi modelada por falta de dado público consolidado (Lacuna); número de lojas de 2021–2022 e SSS de 2022–2023 também não foram encontrados e ficam “n/d”.</p>
+  <h3>Endividamento, retorno e cobertura</h3>
+  <div class="tablewrap"><table class="fin "><tr><th></th><th class="">2023</th><th class="">2024</th><th class="">2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Dívida líquida (sem arrendamento; R$ MM)</td><td class="">19.520</td><td class="">632</td><td class="">941</td><td class="pos">1.549</td><td class="pos">1.597</td></tr><tr><td>Dívida líquida / EBITDA</td><td class="">n/d</td><td class="">0,4x</td><td class="">0,8x</td><td class="pos">6,6x</td><td class="pos">2,8x</td></tr><tr><td>ROE</td><td class="">n/d</td><td class="">166,6%</td><td class="neg">−5,7%</td><td class="neg">−33,7%</td><td class="neg">−34,1%</td></tr><tr><td>ROIC (EBIT após imposto ÷ (dívida líquida + PL))</td><td class="">n/d</td><td class="">9,6%</td><td class="">3,8%</td><td class="neg">−9,9%</td><td class="neg">−3,5%</td></tr><tr><td>Cobertura de juros (EBIT ÷ despesa financeira)</td><td class="neg">−1,0x</td><td class="">0,2x</td><td class="">0,3x</td><td class="neg">−0,5x</td><td class="neg">−0,1x</td></tr></table></div>
+  <p class="methodnote">Dívida líquida = dívida bruta (R$ 2.328 mi) − caixa − aplicações em 30/09/2026, sem arrendamento (os pagamentos de aluguel já saem do FCFF). A companhia reporta dívida líquida de ~R$ 1,2 bi por abater recebíveis de cartão (R$ 715 mi); o modelo não abate. Sem covenants financeiros nas debêntures da 22ª emissão. ROE e ROIC negativos até 2027E; ROIC acima do WACC só em 2029–2030E.</p>
+  <p class="src">Fonte: AMER3_Valuation_Model.xlsx, aba Cenário Base, seções 2, 2A–2C e 6 (linhas 269–279).</p>
+</section>
+<section class="block" id="s14">
+  <div class="block-head"><span class="block-num">07</span><h2>Market Cap</h2></div>
+  <p>O market cap é de R$ 739 mi (R$ 3,69 × 200,2 MM ações; BRAPI 11/12/2026) e o EV a mercado, sem arrendamento, de R$ 2.613 mi com a dívida líquida de 30/09/2026 — 5,3x o EBITDA UDM de R$ 492 mi
+  e 4,1x o EBITDA 2027E do Base. O equity value do DCF Base (740 mi) é praticamente o market cap: o mercado já precifica o conjunto de tributos a recuperar, ativos mantidos para venda e margem em expansão, sem prêmio ou desconto relevante.
+  Como soma das partes (Base): operações −898 mi + tributos a recuperar 2.680 mi + ativos mantidos para venda 1.041 mi + recebíveis de alienações − dívida líquida 1.874 mi − passivos tipo dívida = equity de 740 mi.</p>
+  <div class="tablewrap"><table class="fin "><tr><th></th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th><th class="colhead-proj">2029E</th><th class="colhead-proj">2030E</th></tr><tr><td>EV a mercado (sem arrendamento; R$ MM)</td><td class="pos">2.288</td><td class="pos">2.336</td><td class="pos">2.295</td><td class="pos">2.076</td><td class="pos">1.729</td></tr><tr><td>EV/EBITDA</td><td class="pos">9,8x</td><td class="pos">4,1x</td><td class="pos">2,6x</td><td class="pos">1,8x</td><td class="pos">1,2x</td></tr><tr><td>P/VPA</td><td class="pos">0,21x</td><td class="pos">0,28x</td><td class="pos">0,36x</td><td class="pos">0,44x</td><td class="pos">0,49x</td></tr></table></div>
+  <p class="methodnote">Preço mantido igual ao atual em todos os anos projetados (múltiplos de mercado projetados, sem preço-alvo embutido); múltiplos históricos de mercado “n/d” por falta dos preços de fim de ano (Lacuna). P/L não se aplica: lucro líquido negativo em todo o horizonte.</p>
+</section>
+<section class="block" id="s15">
+  <div class="block-head"><span class="block-num">08</span><h2>Peers — Comparáveis</h2></div>
+  <div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Empresa</th><th>Preço (R$)</th><th>Market cap (R$ MM)</th><th>EV (R$ MM)</th><th>EV/Vendas</th><th>EV/EBITDA</th><th>Margem EBITDA</th><th>Dív. líq./EBITDA</th><th>P/L</th><th>P/VPA</th></tr><tr class="total"><td style="text-align:left;"><b>AMER3</b> — Americanas (UDM 09/2026)</td><td>3,69</td><td>739</td><td>2.613</td><td>0,20x</td><td>5,3x</td><td>3,8%</td><td>3,8x</td><td>n/m</td><td>0,19x</td></tr><tr><td style="text-align:left;"><b>MGLU3</b> — Magazine Luiza S.A.</td><td>8,63</td><td>6.696</td><td>9.808</td><td>0,26x</td><td>3,3x</td><td>7,8%</td><td>1,0x</td><td>n/m</td><td>0,60x</td></tr><tr><td style="text-align:left;"><b>CEAB3</b> — C&A Modas S.A.</td><td>7,40</td><td>2.234</td><td>2.432</td><td>0,30x</td><td>1,3x</td><td>23,2%</td><td>0,1x</td><td>3,4x</td><td>0,57x</td></tr><tr><td style="text-align:left;"><b>LREN3</b> — Lojas Renner S.A.</td><td>8,76</td><td>8.820</td><td>7.646</td><td>0,48x</td><td>2,5x</td><td>19,2%</td><td>−0,4x</td><td>6,0x</td><td>0,86x</td></tr><tr><td style="text-align:left;"><b>RIAA3</b> — Riachuelo (Guararapes) S.A.</td><td>5,15</td><td>2.588</td><td>3.934</td><td>0,37x</td><td>1,2x</td><td>29,8%</td><td>0,4x</td><td>n/m</td><td>0,48x</td></tr><tr><td style="text-align:left;"><b>LJQQ3</b> — Lojas Quero-Quero S.A.</td><td>1,01</td><td>209</td><td>257</td><td>0,09x</td><td>1,9x</td><td>4,7%</td><td>0,4x</td><td>n/m</td><td>0,85x</td></tr><tr><td style="text-align:left;"><i>Mediana dos 5 peers</i></td><td>—</td><td>—</td><td>—</td><td>0,30x</td><td>1,9x</td><td>19,2%</td><td>—</td><td>n/m</td><td>0,60x</td></tr></table></div>
+  <p class="methodnote">Fonte: ITR/DFP dos peers na CVM (UDM a 09/2026) e cotação/beta BRAPI de 11/12/2026 (F05). EV = market cap + dívida financeira líquida sem arrendamento; EBITDA pós-IFRS 16 (convenção igual à do EV a mercado da AMER3). n/m = não significativo (negativo ou fora de escala). BHIA3 (também em RJ) foi excluída: EBITDA e PL negativos. Os múltiplos de peers são cross-check de peso baixo — a AMER3 converte uma fração muito menor do EBITDA em caixa (aluguel + capex absorvem ~95% do EBITDA 2030E).</p>
+  <h3>Benchmarking — Americanas vs média do setor</h3>
+  <figure class="radar-fig">
+<svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="rd-t">Benchmarking Americanas vs Média Setor</title><desc id="rd-d">Margem EBITDA (UDM): Americanas 13% × Média Setor 64%; Margem EBIT (UDM): Americanas 12% × Média Setor 64%; Crescimento da receita (9M26 a/a): Americanas 62% × Média Setor 38%; Inverso Dív. líq./EBITDA (sem arrendamento): Americanas 5% × Média Setor 91%; ROE (UDM): Americanas 6% × Média Setor 50%</desc>
+<polygon points="380.0,205.0 418.0,232.6 403.5,277.4 356.5,277.4 342.0,232.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,165.0 456.1,220.3 427.0,309.7 333.0,309.7 303.9,220.3" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,125.0 494.1,207.9 450.5,342.1 309.5,342.1 265.9,207.9" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,85.0 532.2,195.6 474.0,374.4 286.0,374.4 227.8,195.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<line x1="380.0" y1="245" x2="380.0" y2="85.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="532.2" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="474.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="286.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="227.8" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<polygon points="380.0,142.5 477.3,213.4 415.5,293.9 294.2,363.0 304.1,220.3" style="fill:var(--ink-muted,#4A5550);stroke:var(--ink-muted,#4A5550)" fill-opacity="0.1" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="380.0" cy="142.5" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="477.3" cy="213.4" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="415.5" cy="293.9" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="294.2" cy="363.0" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="304.1" cy="220.3" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<polygon points="380.0,224.9 398.9,238.9 438.3,325.2 375.5,251.2 370.5,241.9" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.2" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="380.0" cy="224.9" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="398.9" cy="238.9" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="438.3" cy="325.2" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="375.5" cy="251.2" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="370.5" cy="241.9" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<text x="380.0" y="70.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">Margem EBITDA (UDM)</tspan></text>
+<text x="551.2" y="189.4" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="551.2" dy="0">Margem EBIT (UDM)</tspan></text>
+<text x="485.8" y="404.6" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="485.8" dy="0">Crescimento da</tspan><tspan x="485.8" dy="17">receita (9M26 a/a)</tspan></text>
+<text x="274.2" y="404.6" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="274.2" dy="0">Inverso Dív.</tspan><tspan x="274.2" dy="17">líq./EBITDA (sem</tspan><tspan x="274.2" dy="17">arrendamento)</tspan></text>
+<text x="208.8" y="189.4" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="208.8" dy="0">ROE (UDM)</tspan></text>
+<line x1="195.0" y1="476" x2="230.0" y2="476" style="stroke:var(--accent,#2F5D50)" stroke-width="5" stroke-linecap="round"/><text x="238.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Americanas</text>
+<line x1="400.0" y1="476" x2="435.0" y2="476" style="stroke:var(--ink-muted,#4A5550)" stroke-width="5" stroke-linecap="round"/><text x="443.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Média Setor</text>
+</svg>
+<figcaption>Benchmarking Americanas vs Média Setor — score 0–100% por banda fixa (100% = melhor extremo; eixos "menor = melhor" invertidos). Valores no quadro abaixo.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin radar-tbl">
+<tr><th style="text-align:left;">Indicador (eixo do radar)</th><th>Americanas</th><th>Média Setor</th><th>Score Americanas</th><th>Score setor</th></tr>
+<tr><td style="text-align:left;">Margem EBITDA (UDM)</td><td>3,8%</td><td>19,2%</td><td>13%</td><td>64%</td></tr>
+<tr><td style="text-align:left;">Margem EBIT (UDM)</td><td>-1,9%</td><td>11,0%</td><td>12%</td><td>64%</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (9M26 a/a)</td><td>8,6%</td><td>1,3%</td><td>62%</td><td>38%</td></tr>
+<tr><td style="text-align:left;">Inverso Dív. líq./EBITDA (sem arrendamento)</td><td>3,8x</td><td>0,4x</td><td>5%</td><td>91%</td></tr>
+<tr><td style="text-align:left;">ROE (UDM)</td><td>-26,3%</td><td>-0,1%</td><td>6%</td><td>50%</td></tr>
+</table></div>
+
+  <p class="methodnote">Score 0–100% por banda fixa declarada na aba Peers (100% = melhor extremo; alavancagem invertida); setor = mediana de MGLU3, CEAB3, LREN3, RIAA3 e LJQQ3 (CVM/BRAPI, 11/12/2026). A AMER3 só lidera em crescimento da receita (9M26 a/a); fica muito atrás em margem, alavancagem e retorno sobre o PL.</p>
+  <div class="callout"><div class="lbl">Leitura da tese</div><p>O desconto da AMER3 frente aos peers não é “barato por múltiplo”: é o preço de uma margem EBITDA de 3,8% contra ~19% dos pares. A tese é de convergência parcial de margem; o Base fecha ~metade da distância até 2030E (8,4%).</p></div>
+</section>
+<section class="block" id="s16">
+  <div class="block-head"><span class="block-num">09</span><h2>Análise de Sensibilidade — WACC × g</h2></div>
+  <p>Preço por ação (R$) para combinações de WACC e g na perpetuidade, fluxos do Cenário Base fixos:</p>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ g</th><th>4,25%</th><th>4,50%</th><th>4,75%</th><th>5,00%</th><th>5,25%</th></tr><tr><th>12,97%</th><td>3,63</td><td>3,63</td><td>3,62</td><td>3,62</td><td>3,61</td></tr><tr><th>13,47%</th><td>3,67</td><td>3,66</td><td>3,66</td><td>3,65</td><td>3,65</td></tr><tr><th>13,97%</th><td>3,70</td><td>3,70</td><td class="hl">3,70</td><td>3,69</td><td>3,69</td></tr><tr><th>14,47%</th><td>3,74</td><td>3,73</td><td>3,73</td><td>3,73</td><td>3,72</td></tr><tr><th>14,97%</th><td>3,77</td><td>3,77</td><td>3,77</td><td>3,76</td><td>3,76</td></tr></table></div>
+  <p class="methodnote">Célula destacada = Base (WACC 13,97%, g 4,75%). A matriz é quase plana (R$ 3,61 a R$ 3,77) e o preço <b>sobe</b> com o WACC: o FCFF explícito e o terminal são negativos ou ≈ 0 (2030E: −3,6 mi), então descontar mais reduz a perda; os tributos a recuperar são descontados a Kd (14,51%), fora desta matriz. WACC e g não são as variáveis certas para esta empresa.</p>
+  <p>Preço por ação (R$) para WACC × múltiplo de saída EV/EBITDA (valor terminal por múltiplo, cross-check):</p>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ múltiplo</th><th>0,87x</th><th>1,37x</th><th>1,87x</th><th>2,37x</th><th>2,87x</th></tr><tr><th>12,97%</th><td>7,44</td><td>9,55</td><td>11,66</td><td>13,77</td><td>15,89</td></tr><tr><th>13,47%</th><td>7,40</td><td>9,48</td><td>11,55</td><td>13,62</td><td>15,70</td></tr><tr><th>13,97%</th><td>7,37</td><td>9,40</td><td class="hl">11,44</td><td>13,48</td><td>15,51</td></tr><tr><th>14,47%</th><td>7,33</td><td>9,33</td><td>11,33</td><td>13,33</td><td>15,34</td></tr><tr><th>14,97%</th><td>7,30</td><td>9,26</td><td>11,23</td><td>13,19</td><td>15,16</td></tr></table></div>
+  <p class="methodnote">Com o múltiplo mediano dos peers (1,87x) o valor terminal vira R$ 2.595 mi e o preço sobe a R$ 11,44 — contra R$ 3,70 por Gordon. A diferença é estrutural: o múltiplo de peers pressupõe a conversão de EBITDA em caixa dos pares, que a AMER3 não tem em 2030E. Por isso o Gordon é o método principal e o múltiplo, cross-check.</p>
+  <p>O que realmente move o preço — margem EBITDA terminal (aproximação linear da seção H do Excel; efeito de +1 p.p. = R$ 4,20/ação; valor negativo = equity value negativo, i.e. nada sobra ao acionista):</p>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>Margem EBITDA terminal (2030E)</th><th>Preço-alvo (R$/ação, linear)</th><th>vs preço atual</th></tr><tr><th>6,9%</th><td class="">−R$ 2,61</td><td>−171%</td></tr><tr><th>7,4%</th><td class="">−R$ 0,51</td><td>−114%</td></tr><tr><th>7,9%</th><td class="">R$ 1,59</td><td>−57%</td></tr><tr><th>8,4%</th><td class="hl">R$ 3,70</td><td>0%</td></tr><tr><th>8,9%</th><td class="">R$ 5,80</td><td>57%</td></tr><tr><th>9,4%</th><td class="">R$ 7,90</td><td>114%</td></tr><tr><th>9,9%</th><td class="">R$ 10,00</td><td>171%</td></tr></table></div>
+  <p class="methodnote">A margem terminal implícita no preço atual é de 8,40% (Base: 8,40%). O g implícito no preço atual (5,13%) é pouco informativo: com FCFF de 2030 ≈ 0, qualquer diferença de centavos desloca o g implícito. Como Base ≈ preço atual, o WACC implícito é ≈ o do cálculo (13,97%).</p>
+</section>
+<section class="block" id="s17">
+  <div class="block-head"><span class="block-num">10</span><h2>Fluxo de Caixa Descontado (FCFF)</h2></div>
+  <h3>Premissas que sustentam o preço</h3>
+  <div class="tablewrap"><table class="fin pr-tbl">
+<tr><th style="text-align:left;">Premissa que move o preço</th><th>Histórico (último ano)</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th style="text-align:left;">Base da escolha · Fonte</th><th style="text-align:left;">Racional — por que este valor</th></tr>
+<tr><td style="text-align:left;">Lojas (Tradicional + Express), fim do ano<span style="color:var(--ink-faint);"> (nº)</span></td><td>1.470</td><td>1.435 → 1.405</td><td class="pos">1.440 → 1.450</td><td>1.440 → 1.495</td><td style="text-align:left;">Histórico (média/tendência) · F10</td><td style="text-align:left;font-size:0.85em;">1.445 lojas em 30/09/2026 (1.470 no fim de 2025; −117 em 2025, −91 em 2024): fechamento de lojas deficitárias perde força e a base se estabiliza em ~1.440, com abertura líquida mínima só em 2029–30. Invalida: nova onda de fechamentos (Plano 100 anos) ou aberturas Express aceleradas.</td></tr>
+<tr><td style="text-align:left;">Vendas mesmas lojas (SSS)<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>2,9%</td><td>8,0% → 4,0%</td><td class="pos">8,5% → 4,5%</td><td>9,0% → 5,0%</td><td style="text-align:left;">Histórico (média/tendência) · F10</td><td style="text-align:left;font-size:0.85em;">9M26 reportado +8,7% (3T26 +7,3%; 1T26 +8,8%); 2026E 8,5% e convergência para IPCA (5,3% em 2027, 4,0% no longo prazo, Focus) + ~0,5–1 p.p. real, com PIB fraco (0,7% em 2027). Invalida: SSS abaixo da inflação por 2 trimestres seguidos.</td></tr>
+<tr><td style="text-align:left;">Efeito mix/portfólio sobre vendas por loja (vs SSS)<span style="color:var(--ink-faint);"> (p.p.)</span></td><td>2,6%</td><td>4,6% → 0,2%</td><td class="pos">4,8% → 0,5%</td><td>4,8% → 0,8%</td><td style="text-align:left;">Histórico (média/tendência) · F10</td><td style="text-align:left;font-size:0.85em;">2026E: 4,8 p.p. = vendas por loja crescendo ~13% com SSS de 8,5% porque as lojas médias caem ~5% (fechamento de 117 lojas fracas em 2025) enquanto a receita total cresce ~8% (9M26: +8,6%). A partir de 2027, com lojas estáveis, só +0,5 p.p. (O2O/serviços).</td></tr>
+<tr><td style="text-align:left;">Margem bruta<span style="color:var(--ink-faint);"> (% receita)</span></td><td>27,0%</td><td>26,5% → 28,0%</td><td class="pos">26,5% → 28,0%</td><td>26,5% → 28,1%</td><td style="text-align:left;">Histórico (média/tendência) · F10</td><td style="text-align:left;font-size:0.85em;">2025: 27,0%; 9M26: 26,8% (a companhia reporta 28,0% no físico+O2O, 29,3% no 3T26; o consolidado inclui 1P digital de menor margem). 2026E 26,5% (4T sazonalmente menor) e recuperação gradual a 28,0% em 2030 à medida que o 1P digital encolhe e o mix de serviços cresce — abaixo da média 2023–25 (29,2%). Invalida: margem bruta consolidada &lt;26% por 2 trimestres.</td></tr>
+<tr><td style="text-align:left;">Despesas com vendas + G&amp;A, ex-D&amp;A (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>27,4%</td><td>24,6% → 19,8%</td><td class="pos">24,6% → 19,6%</td><td>24,6% → 19,5%</td><td style="text-align:left;">Histórico (média/tendência) · F10</td><td style="text-align:left;font-size:0.85em;">Cai de 38,2% (2023) → 33,1% (2024) → 27,4% (2025) → 25,4% no 9M26 (−3,3 p.p. a/a, reportado). 2026E 24,6% (4T sazonalmente menor); ganho de alavancagem operacional desacelera (−1,7, −1,5, −1,1, −0,7 p.p.) até 19,6% em 2030 — ainda acima dos ~15–17% de varejistas de baixa margem bruta, coerente com 1.440 lojas e e-commerce. Fora da faixa histórica 2023–25 por construção: a tese de turnaround. Invalida: SG&amp;A/receita estagnada acima de 24% por 2 trimestres.</td></tr>
+<tr><td style="text-align:left;">Outras receitas/despesas operacionais (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>9,66%</td><td>−0,14% → 0,00%</td><td class="pos">−0,14% → 0,00%</td><td>−0,14% → 0,00%</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">2025 teve +R$ 1.189 mi (créditos extemporâneos de ICMS/PIS-COFINS R$ 830 mi, renegociações R$ 164 mi, acordos fiscais R$ 160 mi) e 2024 +R$ 1.831 mi: não recorrentes. 2026E = realizado no 9M26 (−R$ 18 mi; 4T26 zero); zero depois. Invalida: novos créditos/reversões relevantes (o upside não está no modelo).</td></tr>
+<tr><td style="text-align:left;">Aluguel pago — principal + juros (% da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>6,7%</td><td>6,1% → 6,0%</td><td class="pos">6,1% → 5,7%</td><td>6,1% → 5,6%</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">9M26: R$ 601 mi = 6,4% da receita (2025: 6,7%; 2024: 7,1%); 2026E R$ ~806 mi = 6,1%. Aluguéis crescem com IPCA (~5%), abaixo da receita (+5–6%): −0,1 p.p./ano até 5,7%. Invalida: reajustes de aluguel acima da inflação ou reabertura de contratos.</td></tr>
+<tr><td style="text-align:left;">Capex (imobilizado + intangível, % da receita)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>1,67%</td><td>1,50% → 2,00%</td><td class="pos">1,60% → 2,30%</td><td>1,60% → 2,40%</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">2024: 0,6% | 2025: 1,7% | 9M26: R$ 124 mi (1,3%); 2026E R$ ~214 mi (1,6%). A base de lojas envelhece (D&amp;A não-arrendamento ~R$ 300 mi/ano): o capex converge para ~2,3% da receita em 2030, perto da depreciação do imobilizado (manutenção + reformas), sem guidance numérico da companhia. Invalida: capex retido abaixo de 1,5% (subinvestimento adicional).</td></tr>
+<tr><td style="text-align:left;">D&amp;A imobilizado e intangível (% do saldo de abertura)<span style="color:var(--ink-faint);"> (%)</span></td><td>10,5%</td><td>19,0%</td><td class="pos">19,0%</td><td>19,0%</td><td style="text-align:left;">Histórico (média/tendência) · F01</td><td style="text-align:left;font-size:0.85em;">D&amp;A total 2026E ≈ R$ 741 mi (9M26: R$ 558 mi = R$ 186 mi/trimestre). Com a base de imobilizado+intangível de R$ 1,6 bi após as baixas/reclassificações de 2025 (de R$ 2,8 bi), a taxa efetiva sobe a ~19% (hist. 9,6–10,5% sobre base maior); mantida igual nos 3 cenários. Alerta de faixa explicado.</td></tr>
+<tr><td style="text-align:left;">Alíquota efetiva de caixa (IR/CSLL s/ base positiva)<span style="color:var(--ink-faint);"> (%)</span></td><td>41,3%</td><td>23,8%</td><td class="pos">23,8%</td><td>23,8%</td><td style="text-align:left;">Regulatório/contratual · F17</td><td style="text-align:left;font-size:0.85em;">Lucro Real, 34% estatutário, mas com prejuízos fiscais acumulados (base derivada ≈ R$ 18,1 bi: IR diferido sobre prejuízos de R$ 6.156 mi em 09/2026 ÷ 34%) que só podem compensar 30% do lucro tributável por ano (Lei 9.065/1995, art. 15): imposto de caixa = 34% × 70% = 23,8% do lucro positivo, durante todo o horizonte e a perpetuidade (compensação anual ~R$ 150–200 mi ≪ base). Prejuízo → sem IR (MAX(0,·) na fórmula). Hist.: efetiva contábil sem significado (RJ, haircut). Invalida: mudança na regra de compensação ou venda/limitação dos prejuízos (mudança de controle).</td></tr>
+<tr><td style="text-align:left;">Fim do 1º exercício projetado<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>31/12/2026</td><td class="pos">31/12/2026</td><td>31/12/2026</td><td style="text-align:left;">Regulatório/contratual · F01</td><td style="text-align:left;font-size:0.85em;">Exercício social = ano civil.</td></tr>
+<tr><td style="text-align:left;">Data-base do balanço (última dívida líquida reportada)<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>30/09/2026</td><td class="pos">30/09/2026</td><td>30/09/2026</td><td style="text-align:left;">Regulatório/contratual · F02</td><td style="text-align:left;font-size:0.85em;">ITR 3T26: último balanço reportado; só entram fluxos posteriores a esta data (4T26 em diante).</td></tr>
+<tr><td style="text-align:left;">Capex já realizado no ano (até a data-base)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>124</td><td class="pos">124</td><td>124</td><td style="text-align:left;">Regulatório/contratual · ANL</td><td style="text-align:left;font-size:0.85em;">Imobilizado + intangível do DFC 9M26; entra no capex do período parcial.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de recebimento (DSO, s/ receita)<span style="color:var(--ink-faint);"> (dias)</span></td><td>43,52</td><td>32</td><td class="pos">32</td><td>32</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">Recebíveis caíram de R$ 1.467 mi (12/2025, 43,5 dias) para R$ 787 mi (09/2026) — cartões R$ 715 mi. 2026E 32 dias (4T com recebíveis sazonais) e mantido; hist. 2024: 52,6 dias.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de estoques (DIO, s/ CPV)<span style="color:var(--ink-faint);"> (dias)</span></td><td>75,19</td><td>80</td><td class="pos">80</td><td>80</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">2024: 82 dias | 2025: 75 dias; 9M26 mostra estoque de formação do 4T (R$ 2.483 mi). 80 dias no fim do ano, igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de pagamento (DPO, s/ CPV)<span style="color:var(--ink-faint);"> (dias)</span></td><td>113</td><td>105</td><td class="pos">105</td><td>105</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">2024: 97 dias | 2025: 112 dias (fornecedores recuperando crédito pós-RJ). 105 dias, abaixo de 2025 por prudência (risco sacado depende de crédito dos bancos); igual nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">NCG de partida (receb. + estoques − forn. − risco sacado)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>654</td><td class="pos">654</td><td>654</td><td style="text-align:left;">Regulatório/contratual · ANL</td><td style="text-align:left;font-size:0.85em;">Mesma definição da NCG do modelo (tributos a recuperar ficam fora: valorados na ponte).</td></tr>
+<tr><td style="text-align:left;">WACC<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>13,97%</td><td class="pos">13,97%</td><td>13,97%</td><td style="text-align:left;">Consenso de mercado · ANL</td><td style="text-align:left;font-size:0.85em;">Ke × E/(D+E) + Kd líq. × D/(D+E); mesmo valor nos 3 cenários.</td></tr>
+<tr><td style="text-align:left;">Data do valuation<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>11/12/2026</td><td class="pos">11/12/2026</td><td>11/12/2026</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">Data da análise: referência do preço de mercado e dos prazos de desconto dos fluxos.</td></tr>
+<tr><td style="text-align:left;">Crescimento na perpetuidade (g)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>4,50%</td><td class="pos">4,75%</td><td>5,00%</td><td style="text-align:left;">Macro (Focus/Bacen) · F04</td><td style="text-align:left;font-size:0.85em;">g = IPCA de longo prazo (Focus 2030: 4,0%) + ~0,5–1,0 p.p. de crescimento real do consumo (PIB Focus 2027 de 0,7%, sem crescimento real forte); Base dentro de ±0,5 p.p. do Base (4,75%). Referência da skill: 4–6%.</td></tr>
+<tr><td style="text-align:left;">Dívida líquida na data-base (sem arrendamento)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>1.874</td><td class="pos">1.874</td><td>1.874</td><td style="text-align:left;">Regulatório/contratual · ANL</td><td style="text-align:left;font-size:0.85em;">Dívida bruta − caixa − aplicações = R$ 1.874 mi. O passivo de arrendamento (R$ 3.382 mi) fica FORA: o pagamento do aluguel é deduzido do FCFF (visão caixa). Recebíveis de cartão (R$ 715 mi) ficam na NCG; a dívida líquida da companhia (~R$ 1,2 bi) os deduz.</td></tr>
+<tr><td style="text-align:left;">Participação de minoritários<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>0</td><td class="pos">0</td><td>0</td><td style="text-align:left;">Regulatório/contratual · F02</td><td style="text-align:left;font-size:0.85em;">BP 30/09/2026: participação de não controladores = 0.</td></tr>
+<tr><td style="text-align:left;">Realização líquida de tributos a recuperar<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>1.025</td><td>340 → 650</td><td class="pos">383 → 700</td><td>383 → 760</td><td style="text-align:left;">Histórico (média/tendência) · F02</td><td style="text-align:left;font-size:0.85em;">2026E: saldo 3.893 (12/2025) → 3.510 = saldo de 30/09/2026 (3.808) − 298 &#x27;a realizar em 2026&#x27; (nota 9). 2027: 812 (cronograma da companhia). 2028+: R$ 700 mi/ano = média da realização líquida de 2023–25 (593, 467, 1.025) — o cronograma da companhia (&#x27;2028 em diante&#x27;: R$ 2.698 mi) não abre os anos. Invalida: lentidão de compensação/venda de créditos de ICMS (histórico de 9M26: R$ 356 mi).</td></tr>
+<tr><td style="text-align:left;">Tributos a recuperar na data-base (circ. + não circ.)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>3.808</td><td class="pos">3.808</td><td>3.808</td><td style="text-align:left;">Regulatório/contratual · F02</td><td style="text-align:left;font-size:0.85em;">Nota 9 do ITR 3T26 (consolidado): circulante 864 + não circulante 2.944. Cronograma da companhia: 298 a realizar no restante de 2026, 812 em 2027 e 2.698 de 2028 em diante.</td></tr>
+<tr><td style="text-align:left;">Custo da dívida pré-IR (Kd)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>14,51%</td><td class="pos">14,51%</td><td>14,51%</td><td style="text-align:left;">Macro (Focus/Bacen) · ANL</td><td style="text-align:left;font-size:0.85em;">CDI esperado + spread pelo ICR.</td></tr>
+<tr><td style="text-align:left;">Prazo médio de realização do saldo pós-2030<span style="color:var(--ink-faint);"> (anos)</span></td><td>—</td><td>1,25</td><td class="pos">1,00</td><td>0,75</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">O saldo que sobrar em 2030 é realizado, em média, 1.0 ano(s) depois de 2030 (cronograma da companhia só vai até &#x27;2028 em diante&#x27;). Base: ritmo médio histórico de 2023–2025 (R$ ~695 mi/ano) leva o saldo a zero ~1 ano após 2030.</td></tr>
+<tr><td style="text-align:left;">Outros ajustes à ponte EV → equity (ex-tributos)<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>−832</td><td class="pos">−832</td><td>−832</td><td style="text-align:left;">Julgamento do analista · ANL</td><td style="text-align:left;font-size:0.85em;">Passivos tipo dívida (fornecedores RJ LP, plano médico, tributos parcelados, provisões líquidas de depósitos judiciais) menos recebíveis de alienações já concluídas (Uni.co/HNT, R$ 169 mi, fora dos ativos mantidos para venda) e menos o valor líquido dos ativos mantidos para venda × recuperação. NÃO entram: IR/CS a recuperar LP (R$ 282 mi, conservadorismo), risco sacado (R$ 370 mi, na NCG) e imposto diferido ativo.</td></tr>
+<tr><td style="text-align:left;">Ações (ex-tesouraria)<span style="color:var(--ink-faint);"> (MM)</span></td><td>—</td><td>200,2</td><td class="pos">200,2</td><td>200,2</td><td style="text-align:left;">Regulatório/contratual · F03</td><td style="text-align:left;font-size:0.85em;">200.245.426 ações ON após o grupamento de 2024 (free float ~100,1 MM; classe única ON, Novo Mercado).</td></tr>
+</table></div>
+  <ul class="clean">
+    <li><b>WACC/Ke</b> (wacc.less.style, convenção dólar + risco-país; calculado uma vez e igual nos 3 cenários): ver tabela abaixo. O spread da dívida do site (19,00%, ICR −0,37) foi substituído pelo contratual (3,39%: 128% do CDI na 22ª emissão e nota comercial a CDI+0,75% a.m.); o βU de 0,90 (Damodaran, Retail General) difere da mediana dos peers (1,62) em mais de 0,3 — mantido o do site porque o βL realavancado já é 2,78, e o prêmio de tamanho (4,47%) e o risco-país (2,13%) entram à parte; com EBIT UDM negativo o site classifica a empresa na faixa máxima de spread (tratado pelo spread contratual); o Focus usado é de 04/12/2026, sete dias antes do valuation (não foi checado se houve evento relevante no intervalo).</li>
+    <li><b>Narrativa.</b> Receita: lojas estáveis em ~1.440–1.450 e vendas por loja crescendo com SSS de 8,5% (2026E, base de lojas menor) para 4,5% (2030E) mais +0,5 p.p. de mix — receita de R$ 16.511 mi em 2030E, +6,1% a.a. sobre 2025. Margem: bruta de 26,5% a 28,0% e SG&A/receita de 24,6% a 19,6% levam a margem EBITDA de 1,8% (2026E) a 8,4% (2030E); aluguel de 6,1% a 5,7% da receita e capex de 1,6% a 2,3%. Imposto: base tributável = EBITDA − aluguel pago − D&amp;A do imobilizado (neutralidade do CPC 06 na Lei 12.973/2014); IR de caixa só em 2030E.</li>
+  </ul>
+  <div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Componente</th><th>Valor</th><th>Fonte</th></tr><tr><td style="text-align:left;">Taxa livre de risco (EUA, Fernandez 2025)</td><td>4,1%</td><td>F06</td></tr><tr><td style="text-align:left;">Prêmio de risco de mercado (EUA, Fernandez 2025)</td><td>5,5%</td><td>F06</td></tr><tr><td style="text-align:left;">Beta desalavancado — Retail (General), Damodaran jan/2026</td><td>0,90</td><td>F06</td></tr><tr><td style="text-align:left;">D/E de mercado (dívida bruta sem IFRS 16 ÷ market cap)</td><td>3,17x</td><td>F02, F03</td></tr><tr><td style="text-align:left;">Beta realavancado</td><td>2,78</td><td>F06</td></tr><tr><td style="text-align:left;">Prêmio de tamanho (Kroll 2025; market cap ≈ US$ 129 mi)</td><td>4,47%</td><td>F06</td></tr><tr><td style="text-align:left;">Risco-país Brasil (Damodaran, 05/01/2026)</td><td>2,13%</td><td>F07</td></tr><tr><td style="text-align:left;">Diferencial de inflação BR−EUA (Focus 2030 4,00% vs T10YIE 2,09%)</td><td>1,87%</td><td>F04, F08</td></tr><tr><td style="text-align:left;">Custo de capital próprio (Ke)</td><td>27,87%</td><td>F06</td></tr><tr><td style="text-align:left;">CDI esperado (Selic média Focus 2027–2030)</td><td>11,12%</td><td>F04</td></tr><tr><td style="text-align:left;">Spread da dívida (contratual: 128% do CDI; nota comercial CDI+0,75% a.m.)</td><td>3,39%</td><td>F02</td></tr><tr><td style="text-align:left;">Custo da dívida pré-IR (Kd) / pós-IR</td><td>14,51% / 9,58%</td><td>F02, F04</td></tr><tr><td style="text-align:left;">Peso do equity E/(D+E)</td><td>24%</td><td>F03</td></tr><tr><td style="text-align:left;">WACC (Excel) — conferência wacc.less.style</td><td>13,97% — 13,96%</td><td>F06</td></tr></table></div>
+  <p class="methodnote">Fonte: wacc_raw/AMER3_2026-12-11.json (insumos, fontes com data, payload e resposta do site); WACC do Excel 13,97% vs site 13,96% (diferença &lt; 0,05 p.p.).</p>
+  <h3>Enterprise Value → Preço-alvo (Base)</h3>
+  <div class="tablewrap"><table class="fin"><tr><td>Σ VP dos FCFF explícitos (2026E parcial a 2030E)</td><td class="neg">−874</td></tr><tr><td>(+) VP do valor terminal (Gordon, g = 4,75%)</td><td class="neg">−24</td></tr><tr class="total"><td>Enterprise value das operações (sem tributos a recuperar)</td><td class="neg">−898</td></tr><tr><td>(−) Dívida líquida em 30/09/2026 (sem arrendamento)</td><td class="neg">−1.874</td></tr><tr><td>(+) VP dos tributos a recuperar (descontados a Kd pré-IR)</td><td>2.680</td></tr><tr><td>(+) Ativos mantidos para venda, líquidos (IFRS 5) × 100%</td><td>1.041</td></tr><tr><td>(−) Passivos tipo dívida (fornecedores RJ, plano médico, tributos parcelados, provisões líquidas de depósitos) líquidos de recebíveis de alienações</td><td class="neg">−209</td></tr><tr class="total"><td>Equity value</td><td>740</td></tr><tr class="total"><td>PREÇO-ALVO AMER3 (÷ 200,2 MM ações)</td><td style="white-space:nowrap;">R$ 3,70</td></tr></table></div>
+  <h3>Cruzamento do Valor Terminal — Gordon × Múltiplo de Saída</h3>
+  <div class="grid-2">
+    <div class="card"><h4 style="margin-top:0;">Gordon Growth (principal)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">R$ −41 mi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">FCFF 2030E × (1+g) ÷ (WACC − g), g = 4,75%; preço R$ 3,70</p></div>
+    <div class="card"><h4 style="margin-top:0;">Múltiplo de saída (cross-check)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">R$ 2.595 mi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">EBITDA 2030E × 1,87x (mediana dos peers); preço R$ 11,44</p></div>
+  </div>
+  <h3>Cenários</h3>
+  <div class="scenario-cards"><div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 3,09</div><div class="up neg">−16,3% vs preço atual</div><div class="assump">WACC <b>13,97%</b> · g <b>4,50%</b><br>SSS 2026E→2030E: <b>8,0% → 4,0%</b><br>Lojas 2030E: <b>1.405</b> · Receita 2030E: <b>15.231</b><br>Margem EBITDA 2030E: <b>8,15%</b><br>EV operações: <b>−941</b> · VP tributos: <b>2.601</b></div></div><div class="scenario base"><div class="tt">Base</div><div class="px">R$ 3,70</div><div class="up pos">0,2% vs preço atual</div><div class="assump">WACC <b>13,97%</b> · g <b>4,75%</b><br>SSS 2026E→2030E: <b>8,5% → 4,5%</b><br>Lojas 2030E: <b>1.450</b> · Receita 2030E: <b>16.511</b><br>Margem EBITDA 2030E: <b>8,40%</b><br>EV operações: <b>−898</b> · VP tributos: <b>2.680</b></div></div><div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 4,27</div><div class="up pos">15,6% vs preço atual</div><div class="assump">WACC <b>13,97%</b> · g <b>5,00%</b><br>SSS 2026E→2030E: <b>9,0% → 5,0%</b><br>Lojas 2030E: <b>1.495</b> · Receita 2030E: <b>17.563</b><br>Margem EBITDA 2030E: <b>8,59%</b><br>EV operações: <b>−821</b> · VP tributos: <b>2.717</b></div></div></div>
+  <p class="methodnote">Os três cenários usam o mesmo WACC (13,97%); g de 4,50% / 4,75% / 5,00%. Conservador e Otimista ficam a −16,4% e 15,5% do Base (banda de ±20%, regra da metodologia): as premissas operacionais do período explícito (SSS, lojas, margem bruta, SG&amp;A, capex, aluguel, realização de tributos) foram calibradas em passos curtos para caber na banda.
+  O intervalo econômico real é muito maior — ±1 p.p. de margem terminal move o preço em ±R$ 4,20 (≈ ±114%) — e deve ser lido na seção 09, não pela distância entre cenários.</p>
+  <h3>Football field — faixa de preço por método</h3>
+  <figure class="ff-fig">
+<svg class="ff" viewBox="0 0 760 288" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="ff-t">Football field AMER3</title><desc id="ff-d">DFC: R$ 3,09 a R$ 4,27 (central R$ 3,70); Múltiplos de peers — EV/EBITDA: R$ 9,61 a R$ 12,00 (central R$ 10,36); Transações passadas — EV/EBITDA: R$ 17,28 a R$ 30,70 (central R$ 18,39); preço atual R$ 3,69</desc>
+<line x1="300.0" y1="42" x2="300.0" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="300.0" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">0</text>
+<line x1="360.6" y1="42" x2="360.6" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="360.6" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">5</text>
+<line x1="421.1" y1="42" x2="421.1" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="421.1" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">10</text>
+<line x1="481.7" y1="42" x2="481.7" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="481.7" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">15</text>
+<line x1="542.3" y1="42" x2="542.3" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="542.3" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">20</text>
+<line x1="602.9" y1="42" x2="602.9" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="602.9" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">25</text>
+<line x1="663.4" y1="42" x2="663.4" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="663.4" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">30</text>
+<line x1="724.0" y1="42" x2="724.0" y2="248" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="724.0" y="266" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">35</text>
+<text x="512.0" y="284" text-anchor="middle" font-size="12.5" style="fill:var(--ink-muted,#3F4B44)">R$ por ação</text>
+<line x1="344.7" y1="36" x2="344.7" y2="248" style="stroke:var(--kraft,#9C6B3E)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="350.7" y="30" text-anchor="start" font-size="14" font-weight="700" style="fill:var(--kraft,#9C6B3E)">Preço atual R$ 3,69</text>
+<rect x="337.4" y="54" width="14.3" height="22" rx="3" style="fill:var(--accent,#2F5D50)"/>
+<line x1="344.8" y1="51" x2="344.8" y2="79" style="stroke:#FFFFFF" stroke-width="3"/>
+<text x="330.4" y="69.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">3,09</text>
+<text x="358.7" y="69.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">4,27</text>
+<text x="344.8" y="93" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">3,70</text>
+<text x="12" y="68"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DFC</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Principal — define o preço-alvo</tspan></text>
+<rect x="416.5" y="116.0" width="28.9" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="425.5" y1="113.0" x2="425.5" y2="141.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="409.5" y="131.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">9,61</text>
+<text x="452.4" y="131.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">12,00</text>
+<text x="425.5" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">10,36</text>
+<text x="12" y="130.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="509.3" y="178.0" width="162.5" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="522.7" y1="175.0" x2="522.7" y2="203.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="502.3" y="193.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">17,28</text>
+<text x="678.9" y="193.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">30,70</text>
+<text x="522.7" y="217.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">18,39</text>
+<text x="12" y="192.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Transações passadas — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx pagos</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+</svg>
+<figcaption>Football field AMER3 — faixa de preço por método (R$/ação): barra = mínimo a máximo, traço = central; barra cheia = método principal (define o preço-alvo), barra clara = cross-check (a mais clara, de peso baixo), tracejada = referência. Linha tracejada = preço atual.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin ff-tbl">
+<tr><th style="text-align:left;">Método (R$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
+<tr><td style="text-align:left;">DFC <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 3,09</td><td>R$ 3,70</td><td>R$ 4,27</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>R$ 9,61</td><td>R$ 10,36</td><td>R$ 12,00</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Transações passadas — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx pagos)</span></td><td>R$ 17,28</td><td>R$ 18,39</td><td>R$ 30,70</td><td style="text-align:left;">Cross-check</td></tr>
+<tr class="total"><td style="text-align:left;">Preço atual AMER3</td><td colspan="3" style="text-align:center;">R$ 3,69</td><td style="text-align:left;">Cotação de referência</td></tr>
+</table></div>
+
+  <p class="methodnote">O DCF (principal) define o preço-alvo: R$ 3,09–R$ 4,27, com o preço atual (R$ 3,69) dentro da faixa. Os dois cross-checks por múltiplos ficam muito acima (R$ 9,61–R$ 12,00 nos peers e R$ 17,28–R$ 30,70 nas transações) e têm peso baixo: (i) o EV/EBITDA dos peers e das transações (2021, controle, EBITDA derivado de múltiplos publicados) pressupõe a conversão de EBITDA em caixa dos comparáveis,
+  que a AMER3 não tem (aluguel + capex ≈ 95% do EBITDA 2030E); (ii) são poucos pares e as transações de 2021 antecedem a fraude e a RJ. Não são comparáveis o bastante para definir preço — apenas indicam que, se a margem convergir à dos pares, o equity vale bem mais do que R$ 3,70 (assimetria de alta, não incorporada ao Base).</p>
+  <p class="src">Fonte: AMER3_Valuation_Model.xlsx, aba Cenários (blocos 3 e 4) e Cenário Base, seções 4 e 5.</p>
+</section>
+<section class="block" id="s18">
+  <div class="block-head"><span class="block-num">11</span><h2>Conclusão</h2></div>
+  <p><b>Recomendação: Neutro</b> (Cenário Base R$ 3,70 vs R$ 3,69; faixa R$ 3,09 – R$ 4,27; preço-teto R$ 2,59). Preço atual R$ 3,69 ≈ Base R$ 3,70 (+0,2%) e dentro da faixa Conservador–Otimista (R$ 3,09–4,27); o preço-teto com 30% de margem de segurança (R$ 2,59) está abaixo da cotação — sem margem de segurança para compra e sem desconto relevante para venda. O valor do equity vem dos ativos não operacionais (VP dos tributos a recuperar R$ 2,7 bi e ativos mantidos para venda líquidos R$ 1,0 bi) frente à dívida líquida de R$ 1,9 bi e a outros passivos; as operações valem ~R$ −0,9 bi (EV) porque o FCFF só se aproxima de zero em 2030. Cada ±1 p.p. de margem EBITDA terminal move o preço em ~±R$ 4,2/ação (≫ a banda de ±20% entre cenários). Invalida a leitura Neutra (estimativa linear da seção H): margem EBITDA terminal sustentada acima de ~8,8% (preço-teto passaria da cotação → Compra) ou abaixo de ~8,2% (cotação acima do Otimista → Venda), ou preço de venda do HNT/imóveis muito diferente do contábil.</p>
+  <p>Coerência recomendação × cenários: o preço atual está acima do Conservador e abaixo do Otimista, e acima do preço-teto de R$ 2,59 (Base com 30% de margem de segurança): sem margem de segurança para compra e sem prêmio sobre o Otimista para venda. O que mudaria a leitura: confirmação de margem EBITDA recorrente acima de ~3% nos próximos trimestres, venda do HNT/imóveis perto do contábil e ritmo de realização dos tributos acima do Base (para cima); o contrário para baixo.</p>
+  <h3>Ressalvas de auditoria (transcrição da aba Fontes)</h3>
+  <ul class="clean"><li>DFP 2021 (emitida em 2022-03, antes da fraude): opinião sem ressalva — versão original; os números de 2021 usados aqui são os reapresentados nas DFPs seguintes (colunas comparativas).</li><li>DFP 2022: ABSTENÇÃO DE OPINIÃO (BDO RCS) — incertezas sobre a continuidade operacional (recuperação judicial de 19/01/2023) e sobre a recuperabilidade/valor de ativos e passivos após as inconsistências contábeis de R$ 25,3 bi; as demonstrações de 2022 não têm opinião.</li><li>DFPs 2023 e 2024: opinião sem ressalva, com parágrafo de ÊNFASE sobre a Recuperação Judicial (plano aprovado em 19/12/2023 e homologado em 27/02/2024).</li><li>DFP 2025 (parecer de 25/03/2026): opinião sem ressalva, com parágrafo de ÊNFASE sobre a Recuperação Judicial (Notas 1.3, 1.4(c) e 33; petição de bondholders de 25/09/2024 pendente; pedido de encerramento protocolado em 25/03/2026). Principais assuntos de auditoria: recuperabilidade de ativos, controles gerais de TI (deficiências significativas de exercícios anteriores) e contingências (provisão consolidada de R$ 701 mi).</li><li>ITR 3T26 (11/11/2026): informações trimestrais revisadas; sentença de encerramento da RJ proferida em 19/10/2026 (4ª Vara Empresarial), com trânsito em julgado pendente.</li></ul>
+  <h3>Lacunas declaradas</h3>
+  <ul class="clean"><li>Sem consenso sell-side, preço-alvo de casas nem guidance numérico: pesquisa de mercado de 2026 não encontrou cobertura publicada (XP/Rico 'sem cobertura'; sites de dados sem alvos). O 'Plano 100 anos' (2026–2029) é qualitativo. As premissas partem de histórico, KPIs reportados, peers e macro (Focus).</li><li>Quebra de série: a receita 2021–2025 não é comparável (e-commerce 1P de 54% da receita em 2022 → ~5% em 2025; operações descontinuadas reclassificadas; DFPs reapresentadas). O histórico de NCG/dias de 2021–2023 está distorcido por risco sacado/fornecedores da fraude e não entra nas médias.</li><li>KPIs não disponíveis: nº de lojas de 2021–2022, SSS de 2022–2023 e % de marca própria (n/d). SSS do ano de 2025 = 2,9% e do 4T25 = 7,8% (leitura do texto do release 4T25).</li><li>Preços de fim de ano 2021–2025 (ajustados ao grupamento de ações) não coletados: múltiplos históricos de mercado ficam 'n/d'; múltiplos de mercado só na data do valuation.</li><li>Custo de capital declarado pela companhia: não divulgado. Série histórica 'Séries Históricas' do RI não localizada: histórico montado a partir de DFP/ITR (CVM).</li><li>Peers: BHIA3 (Casas Bahia, também em recuperação judicial) excluída das estatísticas — EBITDA e PL negativos tornam os múltiplos sem significado. Múltiplos de peers: EV = market cap + dívida financeira líquida (sem arrendamento) sobre EBITDA pós-IFRS16 (convenção única, aplicada igual à Americanas).</li><li>Transações: o EBITDA-alvo das transações é derivado de múltiplos/margens publicados pela imprensa (não de demonstrações do alvo) — declarado em cada linha. Walmart Brasil–Advent (2018): preço não divulgado, fora da amostra.</li><li>Base de prejuízos fiscais derivada (IR diferido ativo bruto sobre prejuízos R$ 6.156 mi em 30/09/2026 ÷ 34% ≈ R$ 18,1 bi): a base fiscal exata (SPED/ECF) não é pública. Provisões/ativos de RJ e parcelamentos fiscais: só os itens de balanço identificáveis entram na ponte.</li><li>Base tributável do FCFF: aluguel pago dedutível e depreciação do direito de uso/juros do arrendamento neutralizados no Lalur (Lei 12.973/2014, arts. 46–49 e 58) — leitura do analista da neutralidade fiscal do CPC 06(R2); a norma exata de dedutibilidade das parcelas não foi confirmada em fonte primária no levantamento (busca só retornou doutrina). Efeito: se o aluguel não fosse dedutível, o IR do FCFF subiria ~R$ 130 mi/ano em 2030.</li><li>Ativos mantidos para venda (R$ 1.460 mi, líquido R$ 1.041 mi): sem preço divulgado para o negócio HNT; usado o valor contábil IFRS 5 (menor entre contábil e valor justo líquido de despesas de venda). Recuperação é premissa do analista (100%) com sensibilidade em Premissas.</li><li>Risco sacado (R$ 370 mi em 30/09/2026) tratado como fornecedor operacional (dentro da NCG), não como dívida financeira; a companhia o inclui em 'outras obrigações'. Contas a receber de cartões (R$ 715 mi) ficam na NCG (a dívida líquida da companhia, ~R$ 1,2 bi, as deduz; a do modelo, R$ 1,87 bi, não).</li></ul>
+  <p class="src">Fonte: AMER3_Valuation_Model.xlsx, aba Fontes (blocos B e C). Auditor independente: BDO RCS (F18).</p>
+</section>
+<section class="block" id="s20">
+  <div class="block-head"><span class="block-num">12</span><h2>Disclaimer</h2></div>
+  <div class="disclaimer">Esta análise não constitui recomendação de investimento. Material de estudo/apoio à decisão, com premissas e fontes declaradas ao longo do documento e no arquivo Excel do modelo (AMER3_Valuation_Model.xlsx). Antes de investir, consulte um profissional habilitado.</div>
+</section>
+</main>
+</div>
+</div>
+
+<div class="wrap"><div class="foot">Fontes principais: ITR 3T26 e DFPs 2021–2025 (CVM/RI Americanas), release 3T26, BRAPI (11/12/2026), Focus/BCB, wacc.less.style, Damodaran, Kroll, FRED, imprensa (transações) — IDs F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F14, F15, F16, F17, F18, F19 na aba Fontes · Modelo completo com fórmulas vivas, 3 cenários e histórico em AMER3_Valuation_Model.xlsx.</div></div>
+
+</body></html>
