@@ -1,0 +1,70 @@
+/* Tema dos laudos: mesmas cores da página principal (index.html).
+   Cada laudo carrega este arquivo com:
+     <link rel="stylesheet" href="tema.css" media="screen">
+   Vale só para a tela. O PDF/impressão continua como antes.
+   Para mudar as cores de todos os laudos, edite apenas este arquivo. */
+
+:root:not([data-theme="light"]) {
+  --bg: #101116;
+  --surface: #1a1b23;
+  --surface-2: #232430;
+  --ink: #f4f3f8;
+  --ink-muted: #b0b1c2;
+  --ink-faint: #7d7f94;
+  --border: #2f3140;
+  --accent: #b086ff;
+  --accent-ink: #101116;
+  --accent-soft: #2a2044;
+  --kraft: #5ea7ff;
+  --kraft-soft: #172845;
+  --positive: #3ee6a0;
+  --positive-soft: #12342a;
+  --negative: #ff6b7a;
+  --negative-soft: #3a1b22;
+  --warn: #ffc857;
+  --warn-soft: #382d16;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+/* Capa: manchas de cor como no topo do index */
+:root:not([data-theme="light"]) .masthead {
+  background:
+    radial-gradient(900px 460px at 0% 0%, rgba(165, 107, 255, .38), transparent 68%),
+    radial-gradient(760px 420px at 100% 15%, rgba(79, 157, 255, .30), transparent 68%),
+    radial-gradient(620px 320px at 55% 115%, rgba(255, 95, 162, .20), transparent 70%),
+    #101116;
+  color: #f4f3f8;
+  border-bottom: 5px solid transparent;
+  border-image: linear-gradient(90deg, #a56bff, #4f9dff, #ff5fa2) 1;
+}
+:root:not([data-theme="light"]) .masthead .ticker {
+  display: inline-block;
+  background: linear-gradient(120deg, #a56bff, #4f9dff);
+  color: #101116;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 10px;
+}
+:root:not([data-theme="light"]) .reco-chip {
+  background: linear-gradient(100deg, #a56bff, #4f9dff);
+  color: #101116;
+  box-shadow: 0 8px 24px rgba(165, 107, 255, .35);
+}
+:root:not([data-theme="light"]) .stat-row { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .12); }
+:root:not([data-theme="light"]) .stat { background: rgba(22, 23, 31, .72); }
+:root:not([data-theme="light"]) .stat .v.pos { color: #3ee6a0; }
+:root:not([data-theme="light"]) .stat .v.neg { color: #ff6b7a; }
+
+/* A ponte do preço e os gráficos de barras são descritos no texto dos laudos como
+   "verde" e "marrom": neles essas duas cores continuam, para a legenda não mentir. */
+:root:not([data-theme="light"]) figure.pp-fig,
+:root:not([data-theme="light"]) .bars {
+  --accent: #3ee6a0;
+  --accent-soft: #12342a;
+  --kraft: #d9a164;
+  --kraft-soft: #2b2318;
+}
+
+:root:not([data-theme="light"]) .toc a:hover { border-left-color: #4f9dff; }
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .scenario { border-radius: 18px; }

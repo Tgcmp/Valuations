@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patria Malls PMLL11</title>
+<meta name="claude:search" content="Laudo de viabilidade do fundo imobiliário PMLL11, de shopping centers: painel de risco, mapa de 12 meses, carteira, preço justo, projeção de 24 meses e parecer. Página de leitura, com tabelas e gráficos, em estilo papel e verde.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.al-tbl th,table.al-tbl td{text-align:right;} table.al-tbl th:first-child,table.al-tbl td:first-child{text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+<style>
+/* AJUSTES SÓ DE FII — o <style> acima é o do valuation-credito, byte a byte. */
+table.fin td.wrap{white-space:normal;text-align:left;}
+/* Tabela de 2 colunas é texto (Painel de Risco etc.): quebra linha em vez de estourar a margem */
+table.fin td:nth-child(2):last-child{white-space:normal;text-align:left;}
+/* Na tela, tabela larga rola dentro do quadro */
+@media screen{ .tablewrap{overflow-x:auto;} }
+table.fin tr.total td.pos{color:var(--positive);}
+table.fin tr.total td.neg{color:var(--negative);}
+@media print{
+  .stat-row{grid-template-columns:repeat(5,1fr);}
+  .stat{padding:12px 10px;}
+  .stat .v{font-size:18px;}
+  /* Tabela com 8 colunas ou mais (carteira): compacta, para o Edge não encolher a página toda */
+  table.fin:has(tr>:nth-child(8)){font-size:8.4px;}
+  table.fin:has(tr>:nth-child(8)) th{font-size:7.4px;padding:3px;letter-spacing:0;}
+  table.fin:has(tr>:nth-child(8)) td{padding:3px;}
+  table.fin:has(tr>:nth-child(8)) td:first-child{min-width:0;}
+  table.fin:has(tr>:nth-child(8)),.tablewrap:has(tr>:nth-child(8)){break-inside:auto;page-break-inside:auto;}
+  .foot{margin-top:12px;padding:8px 0 0;font-size:10px;line-height:1.5;}
+  .scenario.base{box-shadow:none;border-width:2px;}
+  /* Gráficos de barras lado a lado: encolher em vez de sair da página */
+  .grid-2>*,.grid-3>*,.bar-col{min-width:0;}
+  .bars{gap:3px;}
+  .bar-col .lbl,.bar-col .val{font-size:7px;text-align:center;line-height:1.3;}
+  /* O Mapa começa em página nova, para o título não ficar separado da tabela */
+  #s3{break-before:page;}
+  /* Mapa longo (fundo de papel) pode continuar na página seguinte; o cabeçalho se repete */
+  #s3 .tablewrap,#s3 table.fin{break-inside:auto;page-break-inside:auto;}
+  /* Mapa Comparativo de 12 meses: compacta para caber no A4 retrato */
+  #s3 table.fin{font-size:7.6px;}
+  #s3 table.fin th{font-size:7px;padding:3px 2px;letter-spacing:0;}
+  #s3 table.fin td{padding:2px;line-height:1.35;}
+  #s3 table.fin td:first-child,#s3 table.fin th:first-child{min-width:105px;padding-left:5px;}
+}
+</style>
+<link rel="stylesheet" href="tema.css" media="screen">
+</head>
+<body>
+<div class="masthead"><div class="masthead-inner">
+  <div class="eyebrow"><span>Análise de FIIs — Viabilidade &amp; Renda</span><span class="dot"></span><span>Tijolo · Shoppings · gestão ativa</span><span class="dot"></span><span>Reavaliação · dados até nov/26 · cotação 23/12/26</span></div>
+  <h1>Patria Malls FII<span class="ticker">PMLL11</span></h1>
+  <p class="sub">22 shoppings com gestão ativa da Patria. Leitura dos relatórios e informes até novembro de 2026, preço justo por Gordon em termos reais, projeção de 24 meses e parecer ancorado na cobertura do rendimento de R$ 1,00.</p>
+  <div class="reco-chip"><span class="arrow">●</span> Investir com cautela · preço perto do justo</div>
+  <div class="stat-row">
+    <div class="stat"><div class="k">Cotação</div><div class="v">R$ 98,60</div><div class="d">Fundamentus · 23/12/26</div></div>
+    <div class="stat"><div class="k">Preço justo (base)</div><div class="v">R$ 101,31</div><div class="d">Gordon real · r 8,5%</div></div>
+    <div class="stat"><div class="k">Margem de segurança</div><div class="v">2,7%</div><div class="d">faixa -29% a +32%</div></div>
+    <div class="stat"><div class="k">DY 12m</div><div class="v">12,0%</div><div class="d">payout recorrente 114%</div></div>
+    <div class="stat"><div class="k">P/VP</div><div class="v">0,82</div><div class="d">VP/cota R$ 120,14</div></div>
+  </div>
+</div></div>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="toc-title">Sumário</div><a href="#s1"><span class="num">01</span>Painel de Risco</a><a href="#s2"><span class="num">02</span>O Fundo</a><a href="#s3"><span class="num">03</span>Mapa 12 meses</a><a href="#s4"><span class="num">04</span>Carteira</a><a href="#s5"><span class="num">05</span>Vacância e operação</a><a href="#s6"><span class="num">06</span>Alavancagem</a><a href="#s7"><span class="num">07</span>Parâmetros e projeção</a><a href="#s8"><span class="num">08</span>Checklist</a><a href="#s9"><span class="num">09</span>Preço Justo</a><a href="#s10"><span class="num">10</span>Parecer</a><a href="#s11"><span class="num">11</span>Disclaimer</a></nav>
+<main>
+<section class="block" id="s1">
+  <div class="block-head"><span class="block-num">01</span><h2>Painel de Risco</h2></div>
+  <p class="lede">O fundo continua bem diversificado (22 shoppings, maior ativo com 11% do NOI) e ocupado (96,3%), mas o rendimento de <b>R$ 1,00 está acima do que a operação gera</b>: o recorrente por cota foi de R$ 0,78 em outubro e R$ 0,90 em novembro, e a reserva caiu para <b>R$ 0,08</b>. Com a taxa de desconto ajustada ao juro real de mercado, o preço justo base (R$ 101,31) fica a 2,7% da cotação.</p>
+  <div class="callout warn"><div class="lbl">O que mudou desde o laudo de 31/10/26</div>
+  <p><b>Reserva:</b> R$ 0,56 → R$ 0,08 por cota. <b>Recorrente/cota:</b> R$ 0,73 (set) → R$ 0,78 (out) → R$ 0,90 (nov). <b>Preço justo:</b> R$ 127,56 → R$ 101,31, quase todo pela troca de premissa (ponte na seção 09). <b>Operação:</b> NOI/m² nas mesmas participações virou para −5,6% a/a em out/26. <b>Eventos:</b> MoU para vender o Shopping Tacaruna (R$ 45 MM); administrador agora é a Apex (18/11); gestor fala em reciclar ativos em 2027.</p>
+  <p><b>Correção do laudo anterior:</b> os cartões de SSS e SSR do relatório são do mês, e eu os havia tratado como acumulado no ano.</p></div>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Dimensão</th><th style="text-align:left;">Situação</th></tr><tr><td style="text-align:left;white-space:normal;">Tipo e segmento</td><td style="text-align:left;white-space:normal;">Tijolo, gestão ativa · shopping centers: 22 ativos em 9 UFs, maioria em participações minoritárias (inclui Barra Malls e RBR Malls, de que é cotista único).</td></tr><tr><td style="text-align:left;white-space:normal;">Gestão</td><td style="text-align:left;white-space:normal;">Patria – VBI Asset Management. Administrador: Apex Group DTVM desde 18/11/26. Taxa total de 0,50% a.a. sobre o valor de mercado.</td></tr><tr><td style="text-align:left;white-space:normal;">Prazo</td><td style="text-align:left;white-space:normal;"><b>WAULT, vencimentos e indexador dos aluguéis não divulgados</b> em nenhum dos 14 relatórios.</td></tr><tr><td style="text-align:left;white-space:normal;">Vacância</td><td style="text-align:left;white-space:normal;">Física 3,7% em nov/26 (faixa de 12m: 3,4% a 4,4%); financeira não divulgada; tendência estável.</td></tr><tr><td style="text-align:left;white-space:normal;">Alavancagem</td><td style="text-align:left;white-space:normal;">Obrigações de R$ 300,3 MM = 12,4% do PL (CRIs R$ 170,1 MM + parcelas de aquisição R$ 130,2 MM). A pagar em 12m R$ 78,8 MM vs caixa + recebíveis R$ 70,1 MM.</td></tr><tr><td style="text-align:left;white-space:normal;">Indexação</td><td style="text-align:left;white-space:normal;">Aluguéis: não divulgado. Dívida: cerca de 92% IPCA e 8% CDI (CRIs IPCA + 6,50% a 7,95%; CDI + 1,95%).</td></tr><tr><td style="text-align:left;white-space:normal;">Concentração</td><td style="text-align:left;white-space:normal;">Maior ativo: 10,0% do valor e 11,0% do NOI (Maceió); SP 41,3% e RJ 28,8% do NOI.</td></tr><tr><td style="text-align:left;white-space:normal;">Renda</td><td style="text-align:left;white-space:normal;">DY 12m <b>12,0%</b> · payout 106% do reportado e <b>114% do recorrente</b> (123% em 6 meses) · DY que o recorrente sustenta: 10,5%.</td></tr><tr><td style="text-align:left;white-space:normal;">Liquidez</td><td style="text-align:left;white-space:normal;">R$ 5,2 MM por dia (Fundamentus, 2 meses); R$ 5,1 MM em 12 meses (relatório).</td></tr><tr><td style="text-align:left;white-space:normal;">Checklist</td><td style="text-align:left;white-space:normal;"><b>77,5%</b> → Vale a análise (tijolo, 9 critérios; dois sem dado, com nota 1).</td></tr><tr><td style="text-align:left;white-space:normal;">Valuation</td><td style="text-align:left;white-space:normal;">P/VP 0,82 (IFIX Shopping 0,83) · preço justo R$ 101,31 (faixa R$ 77 a R$ 145) · retorno real implícito 8,7% a.a. · teto com 10% de margem R$ 91.</td></tr></table></div>
+  <h3>Principais riscos correntes</h3>
+  <div class="tablewrap"><table class="risk-table"><tr><th style="width:44%;">Risco</th><th style="width:11%;">Severidade</th><th>Mitigante e o que observar</th></tr>
+<tr><td>Rendimento de R$ 1,00 acima do recorrente e reserva quase zerada: payout recorrente de 114% em 12 meses; R$ 0,78 (out) e R$ 0,90 (nov) por cota; reserva de R$ 0,08.</td><td><span class="sev alto">🔴 Alto</span></td><td>Nov-jan é o pico sazonal; venda do Tacaruna (R$ 45 mi) e parcelas do Park Sul. Rebaixar se o recorrente de dez-jan não chegar a R$ 0,95 em média ou se o guidance do 1S27 for sustentado só por reserva.</td></tr>
+<tr><td>Juro real alto (NTN-B longa 7,1% a 7,5%): a margem de segurança desaparece acima de 8,7% real.</td><td><span class="sev medio">🟡 Médio</span></td><td>Selic em queda (13,75%); desconto de 18% ao VP. Acompanhar a curva.</td></tr>
+<tr><td>Obrigações de R$ 300 mi (12,4% do PL); R$ 78,8 mi a pagar em 12 meses contra R$ 70,1 mi de caixa e recebíveis do período.</td><td><span class="sev medio">🟡 Médio</span></td><td>Venda do Tacaruna à vista (R$ 45 mi, ainda condicionada); CRIs longos, com amortização de R$ 15 a 19 mi por ano.</td></tr>
+<tr><td>Operação esfriando: NOI/m² nas mesmas participações -5,6% a/a em out/26, SSS 0,0% e SSR 1,8%.</td><td><span class="sev medio">🟡 Médio</span></td><td>Outubro teve dois turnos de eleição; ocupação de 96,3% e vendas totais/m² +12,2% a/a. Ver nov e dez.</td></tr>
+<tr><td>Governança e dados: compra do RBR Malls (grupo Patria), critérios para ativos conflitados e acumulados de 2026 reapresentados no RG de nov sem explicação.</td><td><span class="sev medio">🟡 Médio</span></td><td>Aprovado em assembleia; administrador já é a Apex desde 18/11/26. Pedir conciliação ao RI.</td></tr>
+<tr><td>Sem WAULT, vencimentos, indexador dos aluguéis, vacância financeira ou padrão construtivo.</td><td><span class="sev medio">🟡 Médio</span></td><td>Inadimplência baixa e ocupação estável. Pedir os dados ao RI.</td></tr>
+<tr><td>Liquidez: R$ 5,2 mi por dia (média de 2 meses, Fundamentus).</td><td><span class="sev baixo">🟢 Baixo</span></td><td>Suficiente para posições de varejo.</td></tr>
+<tr><td>Concentração: maior ativo com 10,0% do valor e 11,0% do NOI.</td><td><span class="sev baixo">🟢 Baixo</span></td><td>22 shoppings, 9 UFs.</td></tr>
+<tr><td>Quem entrou na 7ª emissão (cerca de R$ 117) está 16% abaixo, o que pode pesar na cota.</td><td><span class="sev baixo">🟢 Baixo</span></td><td>Emissão feita perto do VP; base de 141 mil cotistas.</td></tr>
+</table></div>
+</section>
+<section class="block" id="s2">
+  <div class="block-head"><span class="block-num">02</span><h2>O Fundo</h2></div>
+  <div class="two-col-text"><p>O Patria Malls FII (CNPJ 26.499.833/0001-32) começou em dezembro de 2017 como Genial Malls e é gerido pela Patria desde agosto de 2025. Obtém renda de participações em shopping centers e ganho de capital com compra e venda de ativos.</p>
+  <p>Entre agosto de 2025 e setembro de 2026 fez 15 movimentações (13 aquisições e 2 vendas, R$ 1,3 bi) e a 7ª emissão (R$ 718 MM). Em novembro assinou MoU para vender os 6,67% do Shopping Tacaruna por R$ 45 MM à vista (5,8% acima do laudo, cap rate de 8,3%), ainda sujeito a condições. Para 2027 o gestor anuncia qualificar, otimizar e reciclar, com “pelo menos R$ 10/cota” de ganho potencial entre custo e laudo.</p></div>
+  <div class="grid-3" style="margin-top:12px;">
+    <div class="card"><h4 style="margin-top:0;">Patrimônio</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">R$ 2.415,9 MM</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">20.108.428 cotas · VP/cota R$ 120,14 · 141.681 cotistas</p></div>
+    <div class="card"><h4 style="margin-top:0;">Taxa</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">0,50% a.a.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">total, sobre o valor de mercado (comparação com pares não feita)</p></div>
+    <div class="card"><h4 style="margin-top:0;">Gestão</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">Ativa</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Patria – VBI; administrador Apex</p></div>
+  </div>
+  <p class="src">Fonte: relatórios gerenciais de out/25 a nov/26, Informe Mensal de nov/26, Fato Relevante de 11/11/26 e apresentação do gestor de 14/12/26.</p>
+</section>
+<section class="block" id="s3">
+  <div class="block-head"><span class="block-num">03</span><h2>Mapa Comparativo — 12 Meses</h2></div>
+  <p class="lede">Dez/25 a nov/26 (espelho da aba Histórico, que guarda também out e nov/25). A seta é a direção do número; a cor diz se foi bom para o cotista: dívida menor conta como melhora, dívida maior como piora. Operação dos shoppings refere-se ao mês anterior ao do relatório.</p>
+  <div class="tablewrap"><table class="fin"><tr><th></th><th>Dez/25</th><th>Jan/26</th><th>Fev/26</th><th>Mar/26</th><th>Abr/26</th><th>Mai/26</th><th>Jun/26</th><th>Jul/26</th><th>Ago/26</th><th>Set/26</th><th>Out/26</th><th>Nov/26</th><th>Σ / média</th><th>Δ 12m</th></tr>
+<tr><td colspan="15" style="text-align:left;font-weight:600;background:var(--surface-2);color:var(--accent);">Resultado (R$ MM)</td></tr>
+<tr class="total"><td>Receita de locação</td><td>14,7</td><td>21,3</td><td>14,0</td><td>12,6</td><td>11,6</td><td>12,9</td><td>13,4</td><td>17,5</td><td>15,2</td><td>16,3</td><td>16,4</td><td>19,9</td><td>185,9</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>Receitas mobiliárias</td><td>0,3</td><td>1,5</td><td>0,8</td><td>0,5</td><td>0,7</td><td>0,6</td><td>0,6</td><td>0,6</td><td>0,8</td><td>0,7</td><td>0,6</td><td>0,5</td><td>8,2</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>Extraordinárias <em>(não rec.)</em></td><td>0,1</td><td>8,1</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>6,5</td><td>0,0</td><td>0,1</td><td>1,3</td><td>0,0</td><td>16,1</td><td>↓</td></tr>
+<tr><td>Despesas totais</td><td>5,4</td><td>1,8</td><td>2,2</td><td>1,8</td><td>1,9</td><td>2,0</td><td>1,9</td><td>2,4</td><td>2,9</td><td>1,5</td><td>2,4</td><td>2,3</td><td>28,6</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr class="total"><td>Resultado reportado</td><td>9,7</td><td>29,1</td><td>12,6</td><td>11,4</td><td>10,4</td><td>11,5</td><td>12,2</td><td>22,2</td><td>13,0</td><td>15,6</td><td>15,9</td><td>18,1</td><td>181,7</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>Não recorrente — gestor</td><td>-3,2</td><td>9,5</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>6,5</td><td>0,0</td><td>0,1</td><td>1,3</td><td>0,0</td><td>14,3</td><td>↑</td></tr>
+<tr><td>Atípico — analista</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>-0,4</td><td>-0,4</td><td>0,9</td><td>-1,0</td><td>0,0</td><td>-1,0</td><td>→</td></tr>
+<tr class="total"><td>RESULTADO RECORRENTE</td><td>12,9</td><td>19,6</td><td>12,6</td><td>11,4</td><td>10,4</td><td>11,5</td><td>12,2</td><td>16,1</td><td>13,5</td><td>14,6</td><td>15,6</td><td>18,1</td><td>168,4</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td colspan="15" style="text-align:left;font-weight:600;background:var(--surface-2);color:var(--accent);">Distribuição e caixa</td></tr>
+<tr class="total"><td>Recorrente / cota (R$)</td><td>0,92</td><td>1,40</td><td>0,90</td><td>0,81</td><td>0,75</td><td>0,82</td><td>0,69</td><td>0,91</td><td>0,76</td><td>0,73</td><td>0,78</td><td>0,90</td><td>0,86</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr><td>Distribuição / cota (R$)</td><td>0,86</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>11,86</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr class="total"><td>Payout recorrente %</td><td>93</td><td>71</td><td>111</td><td>123</td><td>134</td><td>121</td><td>130</td><td>110</td><td>132</td><td>131</td><td>129</td><td>111</td><td>114</td><td>↑</td></tr>
+<tr class="total"><td>Reserva / cota (R$)</td><td>0,72</td><td>1,81</td><td>1,71</td><td>1,52</td><td>1,26</td><td>1,09</td><td>0,83</td><td>1,14</td><td>0,81</td><td>0,56</td><td>0,18</td><td>0,08</td><td>—</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr><td>Caixa (R$ MM)</td><td>21,4</td><td>89,9</td><td>86,3</td><td>81,0</td><td>70,5</td><td>64,0</td><td>58,4</td><td>84,4</td><td>76,2</td><td>61,6</td><td>63,9</td><td>61,0</td><td>68,2</td><td>↑</td></tr>
+<tr><td colspan="15" style="text-align:left;font-weight:600;background:var(--surface-2);color:var(--accent);">Vacância e operação</td></tr>
+<tr class="total"><td>Vacância física %</td><td>3,8</td><td>3,6</td><td>3,4</td><td>4,2</td><td>4,1</td><td>3,6</td><td>3,7</td><td>3,8</td><td>4,4</td><td>3,9</td><td>3,8</td><td>3,7</td><td>3,8</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr><td>Vacância financeira</td><td colspan="12" style="text-align:center;font-style:italic;color:var(--ink-faint);">não divulgada</td><td>—</td><td>—</td></tr>
+<tr><td>Inadimplência líquida %</td><td>0</td><td>-6</td><td>8</td><td>4</td><td>2</td><td>2</td><td>3</td><td>3</td><td>2</td><td>1</td><td>3</td><td>2</td><td>2</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>SSS a/a do mês %</td><td>1,0</td><td>1,2</td><td>6,9</td><td>-2,4</td><td>7,1</td><td>-1,1</td><td>4,6</td><td>0,6</td><td>0,8</td><td>2,1</td><td>2,5</td><td>0,0</td><td>1,9</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr><td>SSR a/a do mês %</td><td>5,4</td><td>4,1</td><td>5,2</td><td>2,9</td><td>5,1</td><td>2,6</td><td>3,3</td><td>2,9</td><td>4,1</td><td>4,3</td><td>6,1</td><td>1,8</td><td>4,0</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr><td>NOI/m² (R$)</td><td>96</td><td>126</td><td>133</td><td>91</td><td>86</td><td>90</td><td>92</td><td>107</td><td>108</td><td>112</td><td>111</td><td>108</td><td>105</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>NOI/m² mesmas part. %</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>5,4</td><td>5,3</td><td>3,7</td><td>4,4</td><td>4,0</td><td>5,2</td><td>5,3</td><td>-5,6</td><td>—</td><td>n.d.</td></tr>
+<tr><td>Vendas/m² (R$)</td><td>1.614</td><td>2.324</td><td>1.524</td><td>1.277</td><td>1.449</td><td>1.412</td><td>1.642</td><td>1.591</td><td>1.595</td><td>1.623</td><td>1.506</td><td>1.575</td><td>1.594</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↓</td></tr>
+<tr><td colspan="15" style="text-align:left;font-weight:600;background:var(--surface-2);color:var(--accent);">Carteira</td></tr>
+<tr><td>Nº de shoppings</td><td>15</td><td>15</td><td>14</td><td>14</td><td>14</td><td>14</td><td>18</td><td>18</td><td>17</td><td>22</td><td>22</td><td>22</td><td>—</td><td>↑</td></tr>
+<tr><td>ABL detida (m²)</td><td>147.744</td><td>147.748</td><td>139.012</td><td>139.012</td><td>139.269</td><td>139.412</td><td>139.426</td><td>149.493</td><td>140.103</td><td>163.954</td><td>163.377</td><td>164.456</td><td>—</td><td>↑</td></tr>
+<tr><td colspan="15" style="text-align:left;font-weight:600;background:var(--surface-2);color:var(--accent);">Alavancagem (dívida menor = melhora)</td></tr>
+<tr><td>CRIs (R$ MM)</td><td>168,7</td><td>168,5</td><td>168,5</td><td>168,7</td><td>169,2</td><td>169,9</td><td>170,6</td><td>171,0</td><td>170,5</td><td>170,1</td><td>169,4</td><td>170,1</td><td>—</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>Parcelas a pagar (R$ MM)</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>129,6</td><td>129,6</td><td>130,2</td><td>—</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr class="total"><td>Obrigações totais (R$ MM)</td><td>168,7</td><td>168,5</td><td>168,5</td><td>168,7</td><td>169,2</td><td>169,9</td><td>170,6</td><td>171,0</td><td>170,5</td><td>299,7</td><td>299,0</td><td>300,3</td><td>—</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr class="total"><td>Obrigações / PL %</td><td>10,3</td><td>10,2</td><td>10,2</td><td>10,3</td><td>10,3</td><td>10,4</td><td>8,1</td><td>8,1</td><td>8,1</td><td>12,5</td><td>12,5</td><td>12,4</td><td>—</td><td style="color:var(--negative);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td>Caixa / PL %</td><td>1,3</td><td>5,4</td><td>5,2</td><td>4,9</td><td>4,3</td><td>3,9</td><td>2,8</td><td>4,0</td><td>3,6</td><td>2,6</td><td>2,7</td><td>2,5</td><td>—</td><td>↑</td></tr>
+<tr><td>PL (R$ MM)</td><td>1.640</td><td>1.653</td><td>1.645</td><td>1.639</td><td>1.636</td><td>1.631</td><td>2.096</td><td>2.112</td><td>2.118</td><td>2.391</td><td>2.387</td><td>2.416</td><td>—</td><td>↑</td></tr>
+<tr><td>VP / cota (R$)</td><td>117,32</td><td>118,21</td><td>117,68</td><td>117,23</td><td>117,01</td><td>116,67</td><td>118,10</td><td>118,98</td><td>119,32</td><td>118,93</td><td>118,73</td><td>120,14</td><td>—</td><td style="color:var(--positive);font-weight:700;font-size:1.15em;">↑</td></tr>
+<tr><td colspan="15" style="text-align:left;font-weight:600;background:var(--surface-2);color:var(--accent);">Mercado</td></tr>
+<tr><td>Cota (R$)</td><td>105,24</td><td>106,34</td><td>108,94</td><td>108,35</td><td>110,51</td><td>107,35</td><td>106,14</td><td>102,10</td><td>102,36</td><td>105,11</td><td>100,19</td><td>99,95</td><td>105,21</td><td>↓</td></tr>
+<tr><td>P/VP</td><td>0,90</td><td>0,90</td><td>0,93</td><td>0,92</td><td>0,94</td><td>0,92</td><td>0,90</td><td>0,86</td><td>0,86</td><td>0,88</td><td>0,84</td><td>0,83</td><td>0,89</td><td>↓</td></tr>
+<tr><td>Volume diário (R$ MM)</td><td>4,8</td><td>4,1</td><td>9,4</td><td>6,4</td><td>5,4</td><td>4,6</td><td>3,9</td><td>5,3</td><td>3,9</td><td>2,7</td><td>5,5</td><td>5,1</td><td>5,1</td><td>↑</td></tr>
+<tr><td>WAULT · vencimentos · indexadores · típicos × atípicos</td><td colspan="12" style="text-align:center;font-style:italic;color:var(--ink-faint);">não divulgados em nenhum relatório</td><td>—</td><td>—</td></tr>
+</table></div>
+  <div class="callout warn"><div class="lbl">O que melhorou e o que piorou</div>
+  <p><b>Melhorou:</b> receita de locação (R$ 14,7 MM em dez/25 → R$ 19,9 MM em nov/26, com 7 shoppings a mais), VP/cota e despesas (dez/25 tinha R$ 3,2 MM de indenização não recorrente). <b>Piorou:</b> recorrente por cota, reserva (0,72 → 0,08) e dívida: as obrigações subiram de R$ 168,7 MM para R$ 300,3 MM pelas parcelas de aquisição (o saldo dos CRIs ficou praticamente parado).</p>
+  <p><b>Renda ou caixa?</b> Em 12 meses o fundo pagou R$ 192,5 MM contra R$ 168,4 MM recorrentes: a diferença saiu de ganhos de venda (Bauru, Park Sul) e da reserva acumulada.</p>
+  <p><b>Ressalva sobre a fonte:</b> no relatório de novembro, o acumulado de 2026 (R$ 167,4 MM) não bate com a soma dos meses publicados (R$ 172,0 MM) e as barras mensais do gráfico não fecham com a própria linha de reserva. Mantive os valores publicados em cada mês.</p></div>
+</section>
+<section class="block" id="s4">
+  <div class="block-head"><span class="block-num">04</span><h2>Ativos</h2></div>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Ativo</th><th>UF</th><th>Administradora</th><th>% fundo</th><th>ABL detida (m²)</th><th>Ocupação</th><th>NOI/m² no ano</th><th>Vendas/m² no ano</th><th>% do valor</th><th>% do NOI</th></tr><tr><td style="text-align:left;white-space:normal;">Madureira</td><td>RJ</td><td>Ancar Ivanhoe</td><td>80%</td><td>29.302</td><td>95%</td><td><span style="color:var(--negative)">-1,7%</span></td><td>2,8%</td><td>10,0%</td><td>10,3%</td></tr><tr><td style="text-align:left;white-space:normal;">Maceió</td><td>AL</td><td>Proshopping</td><td>54%</td><td>17.830</td><td>99%</td><td>3,7%</td><td>1,2%</td><td>10,0%</td><td>11,0%</td></tr><tr><td style="text-align:left;white-space:normal;">Jardim Sul</td><td>SP</td><td>Ancar Ivanhoe</td><td>29%</td><td>8.335</td><td>98%</td><td>6,2%</td><td>1,8%</td><td>7,9%</td><td>7,0%</td></tr><tr><td style="text-align:left;white-space:normal;">Pátio Higienópolis</td><td>SP</td><td>Iguatemi</td><td>7%</td><td>2.390</td><td>96%</td><td>10,1%</td><td>1,6%</td><td>6,7%</td><td>5,3%</td></tr><tr><td style="text-align:left;white-space:normal;">Taboão</td><td>SP</td><td>Allos</td><td>17%</td><td>6.200</td><td>94%</td><td>4,9%</td><td>10,4%</td><td>6,3%</td><td>6,0%</td></tr><tr><td style="text-align:left;white-space:normal;">Park Lagos</td><td>RJ</td><td>Argoplan</td><td>40%</td><td>11.455</td><td>98%</td><td>7,1%</td><td>0,2%</td><td>6,0%</td><td>6,6%</td></tr><tr><td style="text-align:left;white-space:normal;">Rio Anil</td><td>MA</td><td>Allos</td><td>45%</td><td>17.908</td><td>96%</td><td><span style="color:var(--negative)">-4,0%</span></td><td><span style="color:var(--negative)">-2,4%</span></td><td>6,0%</td><td>5,5%</td></tr><tr><td style="text-align:left;white-space:normal;">Boulevard Feira</td><td>BA</td><td>Allos</td><td>30%</td><td>7.198</td><td>97%</td><td>0,1%</td><td>2,5%</td><td>5,5%</td><td>6,4%</td></tr><tr><td style="text-align:left;white-space:normal;">Suzano</td><td>SP</td><td>HBR Realty</td><td>40%</td><td>10.023</td><td>96%</td><td>9,3%</td><td>14,3%</td><td>5,3%</td><td>5,7%</td></tr><tr><td style="text-align:left;white-space:normal;">Eldorado</td><td>SP</td><td>Allos</td><td>4%</td><td>3.262</td><td>99%</td><td>8,4%</td><td>2,9%</td><td>4,2%</td><td>4,3%</td></tr><tr><td style="text-align:left;white-space:normal;">Plaza Sul</td><td>SP</td><td>Allos</td><td>15%</td><td>3.656</td><td>96%</td><td>9,9%</td><td>6,1%</td><td>4,0%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Península Open Mall</td><td>RJ</td><td>Argoplan</td><td>100%</td><td>2.865</td><td>100%</td><td>4,0%</td><td>6,8%</td><td>3,7%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Campinas</td><td>SP</td><td>Argoplan</td><td>20%</td><td>7.227</td><td>96%</td><td>3,4%</td><td>3,3%</td><td>3,6%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Metropolitano Barra</td><td>RJ</td><td>Syn</td><td>20%</td><td>8.797</td><td>95%</td><td>6,0%</td><td>5,1%</td><td>2,9%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Rio2</td><td>RJ</td><td>Argoplan</td><td>100%</td><td>2.755</td><td>92%</td><td><span style="color:var(--negative)">-7,8%</span></td><td>1,9%</td><td>2,7%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Granja Vianna</td><td>SP</td><td>Alqia</td><td>14%</td><td>4.292</td><td>95%</td><td>5,4%</td><td>6,1%</td><td>2,7%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">PrudenShopping</td><td>SP</td><td>Argoplan</td><td>12%</td><td>3.945</td><td>97%</td><td>0,4%</td><td><span style="color:var(--negative)">-0,2%</span></td><td>2,6%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Caxias</td><td>RJ</td><td>Allos</td><td>18%</td><td>4.862</td><td>95%</td><td>9,9%</td><td>10,7%</td><td>2,6%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Curitiba</td><td>PR</td><td>Allos</td><td>13%</td><td>2.983</td><td>97%</td><td>10,2%</td><td>4,9%</td><td>2,2%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Natal</td><td>RN</td><td>Ancar Ivanhoe</td><td>10%</td><td>2.840</td><td>95%</td><td><span style="color:var(--negative)">-0,7%</span></td><td>2,2%</td><td>2,0%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Tacaruna (MoU de venda)</td><td>PE</td><td>Tmall</td><td>7%</td><td>3.317</td><td>93%</td><td><span style="color:var(--negative)">-11,1%</span></td><td>3,0%</td><td>1,7%</td><td>—</td></tr><tr><td style="text-align:left;white-space:normal;">Maracanaú</td><td>CE</td><td>Ancar Ivanhoe</td><td>15%</td><td>3.015</td><td>96%</td><td>13,4%</td><td>7,7%</td><td>1,2%</td><td>—</td></tr><tr class="total"><td style="text-align:left;white-space:normal;">Total (22 ativos)</td><td></td><td></td><td></td><td>164.456</td><td>96,3%</td><td>3,8%</td><td>3,3%</td><td>100%</td><td>67,9% + 32,1% (12 outros)</td></tr></table></div>
+  <p class="methodnote">Operação de out/26. NOI e vendas no ano comparam as mesmas participações. Contrato, vencimento e índice por ativo não são divulgados. Aluguel médio: R$ 126/m² por mês (locação de nov/26 ÷ ABL ocupada). Preço de mercado do m²: R$ 13.511 (valor de mercado − caixa + obrigações, ÷ ABL).</p>
+  <p class="src">Fonte: relatório de nov/26, p.12, 16 e 17.</p>
+</section>
+<section class="block" id="s5">
+  <div class="block-head"><span class="block-num">05</span><h2>Vacância e operação</h2></div>
+  <p>A vacância física ficou entre 3,4% e 4,4% nos 12 meses e fechou nov/26 em 3,7%. No Informe Trimestral de set/26, as maiores vacâncias por ativo são Tacaruna (8,8%), Taboão (7,7%) e Caxias (5,5%). A inadimplência líquida (sem Eldorado) foi de 2% em out/26.</p>
+  <p>O sinal novo está na operação nas mesmas participações. Em outubro o NOI/m² caiu <b>5,6% a/a</b> (vinha de +5,3% em set), o SSS ficou em 0,0% e o SSR em 1,8%. No ano, o NOI/m² sobe 3,8% e as vendas/m² 3,3%, abaixo do IPCA esperado de 5,2%. As vendas totais/m² (+12,2% a/a) e o NOI/m² do portfólio (+15,8%) parecem melhores porque incluem a troca de ativos.</p>
+  <div class="callout"><div class="lbl">Leitura</div><p>Um mês ruim não faz tendência, e outubro teve dois turnos de eleição. Se novembro e dezembro (Black Friday e Natal) também vierem negativos nas mesmas participações, a tese de que a sazonalidade recompõe a reserva perde força. O ponto cego segue sendo a duração dos contratos.</p></div>
+  <p class="src">Fonte: relatórios de out e nov/26; Informe Trimestral de set/26 (vários índices de inadimplência repetem os de jun/26).</p>
+</section>
+<section class="block" id="s6">
+  <div class="block-head"><span class="block-num">06</span><h2>Alavancagem e Obrigações</h2></div>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Obrigação em nov/26</th><th>R$ MM</th><th>Indexador e taxa</th><th>Prazo</th><th style="text-align:left;">Observação</th></tr><tr><td style="text-align:left;white-space:normal;">CRI Madureira Série 470</td><td>101,7</td><td>IPCA + 6,50%</td><td>15 anos (jan/22)</td><td style="text-align:left;white-space:normal;">sem carência</td></tr><tr><td style="text-align:left;white-space:normal;">CRI Rio Anil IPCA (10 e 12 anos)</td><td>54,8</td><td>IPCA + 7,95%</td><td>10 e 12 anos (jan/25)</td><td style="text-align:left;white-space:normal;">2 anos de carência de principal</td></tr><tr><td style="text-align:left;white-space:normal;">CRI Rio Anil CDI</td><td>13,6</td><td>CDI + 1,95%</td><td>7 anos (jan/25)</td><td style="text-align:left;white-space:normal;">incorpora 35% da parcela por 24 meses</td></tr><tr><td style="text-align:left;white-space:normal;">Parcelas: Jardim Sul e 5 shoppings</td><td>130,2</td><td>não divulgado</td><td>set/27 (64,2) e mar/28 (66,0)</td><td style="text-align:left;white-space:normal;">custo não aparece no resultado</td></tr><tr class="total"><td style="text-align:left;white-space:normal;">Obrigações totais</td><td>300,3</td><td></td><td></td><td style="text-align:left;white-space:normal;">12,4% do PL</td></tr></table></div>
+  <p>Em 12 meses vencem R$ 78,8 MM (inclui R$ 14,7 MM de CRI) contra caixa de R$ 61,0 MM mais R$ 9,1 MM a receber do Park Sul: cobertura de 0,89x. A venda do Tacaruna (R$ 45 MM) resolve a folga, se for concluída. O gestor projeta alavancagem financeira de 6,2% no fim de 2026 (medida sobre o ativo total; antes falava em 7,0% sobre o PL) e amortização de R$ 15 a 19 MM por ano entre 2027 e 2035.</p>
+  <p class="src">Fonte: relatório de nov/26, p.9 a 11; Informe Mensal de nov/26.</p>
+</section>
+<section class="block" id="s7">
+  <div class="block-head"><span class="block-num">07</span><h2>Parâmetros e projeção de 24 meses</h2></div>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Métrica</th><th>PMLL11</th><th>Referência</th><th style="text-align:left;">Leitura</th></tr><tr><td style="text-align:left;white-space:normal;">DY do mês / anualizado</td><td>1,01% / 12,2%</td><td>R$ 1,00 mantido</td><td style="text-align:left;white-space:normal;">sobre R$ 98,60</td></tr><tr><td style="text-align:left;white-space:normal;">DY 12m</td><td>12,0%</td><td>R$ 11,86 por cota</td><td style="text-align:left;white-space:normal;">dez/25 a nov/26 (0,86 + 11 × 1,00)</td></tr><tr><td style="text-align:left;white-space:normal;">DY que o recorrente sustenta</td><td>10,5%</td><td>R$ 10,39 por cota</td><td style="text-align:left;white-space:normal;">resultado recorrente normalizado ÷ cotação</td></tr><tr><td style="text-align:left;white-space:normal;">P/VP</td><td>0,82</td><td>IFIX Shopping 0,83 · IFIX 0,86</td><td style="text-align:left;white-space:normal;">em linha com o segmento (nov/26)</td></tr><tr><td style="text-align:left;white-space:normal;">VP/cota</td><td>R$ 120,14</td><td>set/26: R$ 118,93</td><td style="text-align:left;white-space:normal;">subiu 1,2% em nov sem reavaliação divulgada</td></tr><tr><td style="text-align:left;white-space:normal;">Payout</td><td>106% · 114% · 123%</td><td>12m reportado · 12m recorrente · 6m recorrente</td><td style="text-align:left;white-space:normal;">acima de 100% do recorrente consome reserva</td></tr><tr><td style="text-align:left;white-space:normal;">Caixa e reserva</td><td>R$ 61,0 MM · R$ 0,08/cota</td><td>nov/26</td><td style="text-align:left;white-space:normal;">reserva de cerca de R$ 1,6 MM</td></tr><tr><td style="text-align:left;white-space:normal;">Preço do m²</td><td>R$ 13.511</td><td>relatório: R$ 13.447</td><td style="text-align:left;white-space:normal;">valor de mercado − caixa + obrigações, ÷ ABL</td></tr><tr><td style="text-align:left;white-space:normal;">Aluguel/m² (mês)</td><td>R$ 126</td><td>NOI/m² out/26: R$ 107,8</td><td style="text-align:left;white-space:normal;">locação de nov/26 ÷ ABL ocupada</td></tr></table></div>
+  <h3>Resultado por cota: realizado e projetado</h3>
+<svg viewBox="0 0 800 260" width="100%" role="img" aria-label="Resultado recorrente por cota realizado em 12 meses e projetado para 12 meses, contra a distribuição" style="max-width:900px;display:block;margin:14px 0 4px;"><line x1="40" x2="792" y1="226.0" y2="226.0" style="stroke:var(--border)"/><text x="35" y="230.0" text-anchor="end" style="font:10px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">0,00</text><line x1="40" x2="792" y1="167.9" y2="167.9" style="stroke:var(--border)"/><text x="35" y="171.9" text-anchor="end" style="font:10px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">0,50</text><line x1="40" x2="792" y1="109.8" y2="109.8" style="stroke:var(--border)"/><text x="35" y="113.8" text-anchor="end" style="font:10px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">1,00</text><line x1="40" x2="792" y1="51.6" y2="51.6" style="stroke:var(--border)"/><text x="35" y="55.6" text-anchor="end" style="font:10px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">1,50</text><rect x="44.4" y="118.7" width="22.6" height="107.3" rx="2" style="fill:var(--accent)"/><text x="55.7" y="114.7" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,92</text><line x1="40.0" x2="71.3" y1="126.0" y2="126.0" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="55.7" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Dez/25</text><rect x="75.7" y="63.0" width="22.6" height="163.0" rx="2" style="fill:var(--accent)"/><text x="87.0" y="59.0" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">1,40</text><line x1="71.3" x2="102.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="107.1" y="121.3" width="22.6" height="104.7" rx="2" style="fill:var(--negative)"/><text x="118.3" y="117.3" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,90</text><line x1="102.7" x2="134.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="118.3" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Fev/26</text><rect x="138.4" y="131.5" width="22.6" height="94.5" rx="2" style="fill:var(--negative)"/><text x="149.7" y="127.5" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,81</text><line x1="134.0" x2="165.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="169.7" y="139.3" width="22.6" height="86.7" rx="2" style="fill:var(--negative)"/><text x="181.0" y="135.3" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,75</text><line x1="165.3" x2="196.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="181.0" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Abr/26</text><rect x="201.1" y="130.1" width="22.6" height="95.9" rx="2" style="fill:var(--negative)"/><text x="212.3" y="126.1" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,82</text><line x1="196.7" x2="228.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="232.4" y="146.3" width="22.6" height="79.7" rx="2" style="fill:var(--negative)"/><text x="243.7" y="142.3" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,69</text><line x1="228.0" x2="259.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="243.7" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Jun/26</text><rect x="263.7" y="120.6" width="22.6" height="105.4" rx="2" style="fill:var(--negative)"/><text x="275.0" y="116.6" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,91</text><line x1="259.3" x2="290.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="295.1" y="137.9" width="22.6" height="88.1" rx="2" style="fill:var(--negative)"/><text x="306.3" y="133.9" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,76</text><line x1="290.7" x2="322.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="306.3" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Ago/26</text><rect x="326.4" y="141.6" width="22.6" height="84.4" rx="2" style="fill:var(--negative)"/><text x="337.7" y="137.6" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,73</text><line x1="322.0" x2="353.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="357.7" y="135.7" width="22.6" height="90.3" rx="2" style="fill:var(--negative)"/><text x="369.0" y="131.7" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,78</text><line x1="353.3" x2="384.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="369.0" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Out/26</text><rect x="389.1" y="121.6" width="22.6" height="104.4" rx="2" style="fill:var(--negative)"/><text x="400.3" y="117.6" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,90</text><line x1="384.7" x2="416.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="420.4" y="125.3" width="22.6" height="100.7" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="431.7" y="121.3" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,87</text><line x1="416.0" x2="447.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="431.7" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Dez/26</text><rect x="451.7" y="124.9" width="22.6" height="101.1" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="463.0" y="120.9" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,87</text><line x1="447.3" x2="478.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="483.1" y="124.6" width="22.6" height="101.4" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="494.3" y="120.6" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,87</text><line x1="478.7" x2="510.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="494.3" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Fev/27</text><rect x="514.4" y="124.2" width="22.6" height="101.8" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="525.7" y="120.2" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,88</text><line x1="510.0" x2="541.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="545.7" y="123.8" width="22.6" height="102.2" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="557.0" y="119.8" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,88</text><line x1="541.3" x2="572.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="557.0" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Abr/27</text><rect x="577.1" y="123.4" width="22.6" height="102.6" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="588.3" y="119.4" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,88</text><line x1="572.7" x2="604.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="608.4" y="123.0" width="22.6" height="103.0" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="619.7" y="119.0" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,89</text><line x1="604.0" x2="635.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="619.7" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Jun/27</text><rect x="639.7" y="122.6" width="22.6" height="103.4" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="651.0" y="118.6" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,89</text><line x1="635.3" x2="666.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="671.1" y="122.2" width="22.6" height="103.8" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="682.3" y="118.2" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,89</text><line x1="666.7" x2="698.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="682.3" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Ago/27</text><rect x="702.4" y="121.8" width="22.6" height="104.2" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="713.7" y="117.8" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,90</text><line x1="698.0" x2="729.3" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><rect x="733.7" y="121.4" width="22.6" height="104.6" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="745.0" y="117.4" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,90</text><line x1="729.3" x2="760.7" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="745.0" y="240" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink-faint)">Out/27</text><rect x="765.1" y="121.0" width="22.6" height="105.0" rx="2" style="fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 2"/><text x="776.3" y="117.0" text-anchor="middle" style="font:9px 'IBM Plex Mono',monospace;fill:var(--ink)">0,90</text><line x1="760.7" x2="792.0" y1="109.8" y2="109.8" style="stroke:var(--kraft);stroke-width:2;stroke-dasharray:5 3"/><text x="40" y="14" style="font:11px 'IBM Plex Sans',sans-serif;fill:var(--ink-muted)">Cheias: recorrente realizado (vermelho = abaixo do pago). Claras: projeção base. Tracejado: distribuição (R$ 1,00 suposto adiante).</text></svg>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Projeção (distribuição = resultado)</th><th>1º ano (dez/26–nov/27)</th><th>2º ano (dez/27–nov/28)</th></tr><tr><td style="text-align:left;white-space:normal;">Distribuição por cota — base</td><td>R$ 10,61</td><td>R$ 11,07</td></tr><tr><td style="text-align:left;white-space:normal;">DY — base</td><td>10,8%</td><td>11,2%</td></tr><tr><td style="text-align:left;white-space:normal;">DY — conservador</td><td>10,7%</td><td>11,0%</td></tr><tr><td style="text-align:left;white-space:normal;">DY — otimista</td><td>10,8%</td><td>11,4%</td></tr></table></div>
+  <p class="methodnote">Ponto de partida: locação média de out–nov/26 ajustada pela sazonalidade do histórico, R$ 61 MM de caixa a CDI e despesas de out–nov, com IPCA e Selic do Focus de 18/12/26. A média base fica em R$ 0,88 por cota ao mês no 1º ano, abaixo dos R$ 1,00. Os cenários da projeção só mudam CDI e IPCA (sem vencimentos divulgados, não há como simular vacância); o risco operacional está nos cenários de preço. Não entram a venda do Tacaruna, ganhos de venda nem o pagamento das parcelas, que reduz o caixa. É cenário, não promessa.</p>
+  <p class="src">Fonte: PMLL11_Analise.xlsx, abas Projeção e Histórico.</p>
+</section>
+<section class="block" id="s8">
+  <div class="block-head"><span class="block-num">08</span><h2>Checklist de Qualidade</h2></div>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Critério</th><th>Nota</th><th>Peso</th><th>Pontos</th><th style="text-align:left;">Evidência</th></tr><tr><td style="text-align:left;white-space:normal;">Localização dos imóveis</td><td>2</td><td>10%</td><td>0,20</td><td style="text-align:left;white-space:normal;">Sem % de "áreas nobres" nos RGs. Proxy: SP 41,3% + RJ 28,8% = 70% do NOI, parte em cidades médias e periferia. Nota conservadora mantida (lacuna parcial).</td></tr><tr><td style="text-align:left;white-space:normal;">Qualidade da gestão</td><td>4</td><td>10%</td><td>0,40</td><td style="text-align:left;white-space:normal;">Patria: 30+ FIIs, R$ 38 bi (RG nov/26); taxa total de 0,5% a.a. sobre o valor de mercado; 7ª emissão de R$ 718 mi concluída. Ressalvas de governança estão nos riscos.</td></tr><tr><td style="text-align:left;white-space:normal;">Histórico de vacância</td><td>4</td><td>10%</td><td>0,40</td><td style="text-align:left;white-space:normal;">Fundo de 2017; vacância física entre 3,4% e 4,4% nos 14 relatórios (3,7% em nov/26).</td></tr><tr><td style="text-align:left;white-space:normal;">Diversificação dos inquilinos</td><td>4</td><td>10%</td><td>0,40</td><td style="text-align:left;white-space:normal;">Shoppings com lojistas de vários setores; dado por inquilino não divulgado. Inadimplência líquida de 2% em out/26.</td></tr><tr><td style="text-align:left;white-space:normal;">Vencimento dos contratos</td><td>1</td><td>10%</td><td>0,10</td><td style="text-align:left;white-space:normal;">LACUNA: WAULT e cronograma de vencimento não divulgados em nenhum relatório. Nota mínima pela regra da skill.</td></tr><tr><td style="text-align:left;white-space:normal;">Histórico de proventos (DY 12m)</td><td>4</td><td>10%</td><td>0,40</td><td style="text-align:left;white-space:normal;">DY 12m de 12,0% (R$ 11,86 ÷ R$ 98,60). Mede histórico, não sustentabilidade: payout recorrente de 114%.</td></tr><tr><td style="text-align:left;white-space:normal;">Diversificação de ativos</td><td>4</td><td>20%</td><td>0,80</td><td style="text-align:left;white-space:normal;">22 shoppings em 9 UFs; maior ativo com 10,0% do valor e 11,0% do NOI (Maceió).</td></tr><tr><td style="text-align:left;white-space:normal;">Padrão construtivo</td><td>1</td><td>10%</td><td>0,10</td><td style="text-align:left;white-space:normal;">LACUNA: classificação AAA/A não divulgada. Nota mínima pela regra da skill.</td></tr><tr><td style="text-align:left;white-space:normal;">Concentração de receita</td><td>3</td><td>10%</td><td>0,30</td><td style="text-align:left;white-space:normal;">Maior ativo com 11,0% da receita direta no ITR de set/26 (Maceió); crédito dos lojistas não divulgado.</td></tr><tr class="total"><td style="text-align:left;white-space:normal;">Score final</td><td>77,5%</td><td></td><td>3,10 / 4</td><td style="text-align:left;white-space:normal;">Vale a análise (≥75%). Só o bloco de tijolo, que é o tipo do fundo.</td></tr></table></div>
+  <p class="methodnote">Sem as duas lacunas (WAULT nota 4 e padrão construtivo nota 3) o score iria a 90%. O score é filtro de qualidade, não o parecer.</p>
+  <p class="src">Fonte: PMLL11_Analise.xlsx, aba Checklist.</p>
+</section>
+<section class="block" id="s9">
+  <div class="block-head"><span class="block-num">09</span><h2>Preço Justo e Margem de Segurança</h2></div>
+  <ul class="clean">
+  <li><b>Modelo:</b> Gordon de tijolo com gestão ativa, em termos reais, sobre o resultado recorrente (já líquido dos juros dos CRIs).</li>
+  <li><b>Ajustes:</b> deduz as parcelas de aquisição a pagar (R$ 6,47 por cota), que não têm custo no resultado, e soma a receber do Park Sul (R$ 1,94).</li>
+  <li><b>Taxa real 8,5%:</b> a NTN-B longa está entre IPCA + 7,1% e 7,5% (18 a 22/12/26; a própria Patria cita 7,49%). Os 7% usados em outubro ficavam abaixo do título público.</li>
+  <li><b>Renda:</b> R$ 10,39 por cota ao ano (rentabilidade recorrente de 12 meses sobre o PL, aplicada ao VP atual) · retenção 9,7% · vacância 3,7% · crescimento real 0,0%.</li></ul>
+  <h3>Da renda ao preço justo (base)</h3>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Passo</th><th>R$ por cota</th></tr><tr><td style="text-align:left;white-space:normal;">Resultado recorrente anual</td><td>R$ 10,39</td></tr><tr><td style="text-align:left;white-space:normal;">(−) retenção e vacância</td><td>R$ 1,40</td></tr><tr><td style="text-align:left;white-space:normal;">÷ taxa real de 8,5% = valor da operação</td><td>R$ 105,84</td></tr><tr><td style="text-align:left;white-space:normal;">(−) parcelas a pagar de aquisições</td><td>R$ 6,47</td></tr><tr><td style="text-align:left;white-space:normal;">(+) parcelas a receber do Park Sul</td><td>R$ 1,94</td></tr><tr class="total"><td style="text-align:left;white-space:normal;">Preço justo</td><td>R$ 101,31</td></tr><tr><td style="text-align:left;white-space:normal;">Cotação em 23/12/26</td><td>R$ 98,60</td></tr><tr class="total"><td style="text-align:left;white-space:normal;">Margem de segurança</td><td>2,7%</td></tr><tr><td style="text-align:left;white-space:normal;">Retorno real implícito na cotação</td><td>8,72%</td></tr></table></div>
+  <h3>Ponte desde o laudo de outubro</h3>
+<div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Etapa</th><th>Efeito (R$)</th><th>Preço justo</th></tr><tr><td style="text-align:left;white-space:normal;">Laudo de 31/10/26 (dados out/25–set/26, r 7%)</td><td>—</td><td>R$ 127,56</td></tr><tr><td style="text-align:left;white-space:normal;">Dados novos (até nov/26), mesmas premissas</td><td>+0,95</td><td>R$ 128,51</td></tr><tr><td style="text-align:left;white-space:normal;">Deduz parcelas de aquisição e soma recebíveis</td><td>−4,53</td><td>R$ 123,99</td></tr><tr class="total"><td style="text-align:left;white-space:normal;">Taxa real de 7% para 8,5% (NTN-B)</td><td>−22,68</td><td>R$ 101,31</td></tr></table></div>
+  <h3>Cenários</h3>
+  <div class="scenario-cards">
+<div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 76,59</div><div class="up neg">-28,7% de margem</div><div class="assump">r <b>9,5%</b> · g <b>-0,5%</b><br>renda R$ 10,05 · retenção 14,5% · vacância 4,4%</div></div>
+<div class="scenario base"><div class="tt">Base</div><div class="px">R$ 101,31</div><div class="up pos">2,7% de margem</div><div class="assump">r <b>8,5%</b> · g <b>0,0%</b><br>renda R$ 10,39 · retenção 9,7% · vacância 3,7%</div></div>
+<div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 145,12</div><div class="up pos">32,1% de margem</div><div class="assump">r <b>7,0%</b> · g <b>0,5%</b><br>renda R$ 10,57 · retenção 5,0% · vacância 3,4%</div></div>
+  </div>
+  <h3>Sensibilidade do cenário base (R$/cota)</h3>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>Renda \ taxa real</th><th>6,5%</th><th>7,5%</th><th>8,5%</th><th>9,5%</th><th>10,5%</th></tr>
+<tr><th>Renda −20%</th><td>106,2</td><td>91,4</td><td>80,1</td><td>71,2</td><td>64,0</td></tr>
+<tr><th>Renda −10%</th><td>120,0</td><td>103,4</td><td>90,7</td><td>80,7</td><td>72,6</td></tr>
+<tr><th>Renda base</th><td>133,9</td><td>115,4</td><td class="hl">101,3</td><td>90,2</td><td>81,1</td></tr>
+<tr><th>Renda +10%</th><td>147,7</td><td>127,4</td><td>111,9</td><td>99,6</td><td>89,7</td></tr>
+</table></div>
+  <p class="methodnote">A cotação equivale a uma taxa real de 8,72%. Abaixo disso o fundo está barato, acima está caro. O cenário conservador (R$ 77) combina renda do ritmo de out–nov sem sazonalidade, retenção igual ao capex orçado e juro real de 9,5%.</p>
+  <p class="src">Fonte: PMLL11_Analise.xlsx, aba Preço Justo (premissas editáveis em amarelo).</p>
+</section>
+<section class="block" id="s10">
+  <div class="block-head"><span class="block-num">10</span><h2>Parecer de Viabilidade</h2></div>
+  <p><b>Parecer: investir com cautela, preço perto do justo.</b> A carteira é boa (score de 77,5%, 22 shoppings, ocupação de 96%) e o desconto ao patrimônio é de 18%. Mas o rendimento de R$ 1,00 não está coberto (payout recorrente de 114%), a reserva está quase zerada e, com taxa real de 8,5%, sobra margem de só 2,7%. O quadro pede acompanhamento de perto; uma margem de 10% no cenário base só aparece a partir de R$ 91.</p>
+  <p><b>Condição de rebaixamento:</b> passa a “acompanhar e, se não melhorar, vender” se o recorrente por cota de dez/26 e jan/27 ficar em média abaixo de R$ 0,95, ou se o guidance do 1º semestre de 2027 mantiver R$ 1,00 apoiado só em reserva e ganhos de venda. A condição do laudo de outubro (recorrente abaixo de R$ 0,90 e reserva zerada) está quase atingida: out e nov ficaram abaixo de R$ 0,90, mas a reserva ainda é de R$ 0,08 e o VP não caiu.</p>
+  <div class="grid-2" style="margin-top:14px;">
+    <div class="card"><h4 style="margin-top:0;">Pontos fortes</h4><ul class="clean">
+      <li>Carteira pulverizada: maior ativo com 11% do NOI.</li><li>Ocupação de 96,3% e vacância sempre abaixo de 5%.</li>
+      <li>Gestão ativa: venda do Tacaruna acima do laudo; reciclagem anunciada para 2027.</li><li>Dívida com CRIs longos e taxa de gestão baixa.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;">Pontos de atenção</h4><ul class="clean">
+      <li>Payout recorrente de 114% e reserva de R$ 0,08.</li><li>NOI nas mesmas participações negativo em out/26.</li>
+      <li>R$ 79 MM a pagar em 12 meses.</li><li>Sem WAULT e com reapresentação não explicada nos números de 2026.</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:18px;"><h4 style="margin-top:0;">O que monitorar no próximo ciclo</h4><ul class="clean">
+    <li><b>Relatório de dez/26:</b> guidance do 1º semestre de 2027 e recorrente por cota (meta: R$ 1,00 no pico sazonal).</li>
+    <li><b>Jan/27:</b> aluguel em dobro do Natal; a reserva precisa voltar a subir.</li>
+    <li><b>Mesmas participações:</b> NOI/m², SSS e SSR de nov e dez.</li>
+    <li><b>Tacaruna:</b> contrato definitivo e entrada dos R$ 45 MM; destino do caixa.</li>
+    <li><b>Parcelas de set/27 (R$ 64 MM):</b> como serão pagas.</li>
+    <li><b>Reavaliação anual:</b> laudo e efeito no VP.</li>
+    <li><b>Conciliação dos acumulados de 2026</b> e divulgação de WAULT e indexadores pelo RI.</li>
+    <li><b>Juros:</b> NTN-B longa; a taxa de equilíbrio da cotação é 8,7% real.</li></ul></div>
+  <p class="methodnote">Diversifique: nenhum FII deve ser a posição central da carteira.</p>
+</section>
+<section class="block" id="s11">
+  <div class="block-head"><span class="block-num">11</span><h2>Disclaimer</h2></div>
+  <div class="disclaimer">Esta análise não constitui recomendação de investimento. É material de estudo/apoio à decisão, com premissas e fontes declaradas ao longo do documento e no arquivo PMLL11_Analise.xlsx. As simulações de preço justo e de projeção dependem de premissas que podem estar erradas. Antes de investir, consulte um profissional habilitado.</div>
+</section>
+</main></div></div>
+<div class="wrap"><div class="foot">Fontes: relatórios gerenciais e informes mensais do PMLL11 de out/25 a nov/26 e informes trimestrais de mar, jun e set/26 (Fundos.net/B3); fato relevante de 11/11/26; apresentação do gestor de 14/12/26; Fundamentus (23/12/26); Banco Central (Focus de 18/12/26).</div></div>
+
+</body></html>

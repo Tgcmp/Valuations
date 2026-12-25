@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTG Pactual Logística BTLG11 — Análise de FII</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.al-tbl th,table.al-tbl td{text-align:right;} table.al-tbl th:first-child,table.al-tbl td:first-child{text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+<style>
+/* AJUSTES SÓ DE FII — o <style> acima é o do valuation-credito, byte a byte. */
+table.fin td.wrap{white-space:normal;text-align:left;}
+/* Tabela de 2 colunas é texto (Painel de Risco etc.): quebra linha em vez de estourar a margem */
+table.fin td:nth-child(2):last-child{white-space:normal;text-align:left;}
+/* Na tela, tabela larga rola dentro do quadro */
+@media screen{ .tablewrap{overflow-x:auto;} }
+table.fin tr.total td.pos{color:var(--positive);}
+table.fin tr.total td.neg{color:var(--negative);}
+@media print{
+  .stat-row{grid-template-columns:repeat(5,1fr);}
+  .stat{padding:12px 10px;}
+  .stat .v{font-size:18px;}
+  /* Tabela com 8 colunas ou mais (carteira): compacta, para o Edge não encolher a página toda */
+  table.fin:has(tr>:nth-child(8)){font-size:8.4px;}
+  table.fin:has(tr>:nth-child(8)) th{font-size:7.4px;padding:3px;letter-spacing:0;}
+  table.fin:has(tr>:nth-child(8)) td{padding:3px;}
+  table.fin:has(tr>:nth-child(8)) td:first-child{min-width:0;}
+  table.fin:has(tr>:nth-child(8)),.tablewrap:has(tr>:nth-child(8)){break-inside:auto;page-break-inside:auto;}
+  .foot{margin-top:12px;padding:8px 0 0;font-size:10px;line-height:1.5;}
+  .scenario.base{box-shadow:none;border-width:2px;}
+  /* Gráficos de barras lado a lado: encolher em vez de sair da página */
+  .grid-2>*,.grid-3>*,.bar-col{min-width:0;}
+  .bars{gap:3px;}
+  .bar-col .lbl,.bar-col .val{font-size:7px;text-align:center;line-height:1.3;}
+  /* O Mapa começa em página nova, para o título não ficar separado da tabela */
+  #s3{break-before:page;}
+  /* Mapa longo (fundo de papel) pode continuar na página seguinte; o cabeçalho se repete */
+  #s3 .tablewrap,#s3 table.fin{break-inside:auto;page-break-inside:auto;}
+  /* Mapa Comparativo de 12 meses: compacta para caber no A4 retrato */
+  #s3 table.fin{font-size:7.6px;}
+  #s3 table.fin th{font-size:7px;padding:3px 2px;letter-spacing:0;}
+  #s3 table.fin td{padding:2px;line-height:1.35;}
+  #s3 table.fin td:first-child,#s3 table.fin th:first-child{min-width:105px;padding-left:5px;}
+}
+</style>
+<style>
+/* AJUSTES DESTE LAUDO */
+table.fin[data-wrap] td{white-space:normal;}
+</style>
+<link rel="stylesheet" href="tema.css" media="screen">
+</head>
+<body>
+<div class="masthead"><div class="masthead-inner">
+<div class="eyebrow"><span>Análise de FIIs — Viabilidade &amp; Renda</span><span class="dot"></span><span>Tijolo · Logística</span><span class="dot"></span><span>Data-base: 24/12/2026</span></div>
+<h1>BTG Pactual Logística<span class="ticker">BTLG11</span></h1>
+<p class="sub">Galpões, gestão ativa. Série de nov/25 a nov/26, preço justo por soma das partes (Gordon nos imóveis, a taxa real) e projeção de 24 meses.</p>
+<div class="reco-chip"><span class="arrow">●</span> Investir com cautela: acompanhar a recorrência da distribuição</div>
+<div class="stat-row"><div class="stat"><div class="k">Cotação</div><div class="v ">R$ 98,00</div><div class="d">23/12/2026</div></div><div class="stat"><div class="k">Preço justo</div><div class="v ">R$ 97,88</div><div class="d">cenário base</div></div>
+<div class="stat"><div class="k">Margem de segurança</div><div class="v neg">−0,12%</div><div class="d">vs. cotação</div></div><div class="stat"><div class="k">DY 12m</div><div class="v ">9,88%</div><div class="d">payout 102,8%</div></div>
+<div class="stat"><div class="k">P/VP</div><div class="v ">0,92</div><div class="d">VP/cota R$ 106,20</div></div></div></div></div>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="toc-title">Sumário</div><a href="#s1"><span class="num">01</span>Painel de Risco</a><a href="#s2"><span class="num">02</span>O Fundo</a><a href="#s3"><span class="num">03</span>Mapa 12 meses</a><a href="#s4"><span class="num">04</span>Carteira</a><a href="#s5"><span class="num">05</span>Vacância</a><a href="#s6"><span class="num">06</span>Alavancagem</a><a href="#s7"><span class="num">07</span>Parâmetros</a><a href="#s8"><span class="num">08</span>Checklist</a><a href="#s9"><span class="num">09</span>Preço Justo</a><a href="#s10"><span class="num">10</span>Parecer</a><a href="#s11"><span class="num">11</span>Lacunas e Disclaimer</a></nav>
+<main>
+<section class="block" id="s1"><div class="block-head"><span class="block-num">01</span><h2>Painel de Risco</h2></div>
+<p class="lede">O BTLG11 é um dos maiores fundos de galpões da B3 (PL de R$ 8,3 bi), com vacância de 1,1%, dívida baixa e
+92% da carteira em São Paulo. A carteira é boa; a dúvida é a renda: nos 12 meses até out/26, o aluguel líquido de juros e
+despesas cobriu 57% do que foi distribuído, e o restante veio de aplicações financeiras, FIIs/CRIs,
+vendas e ajustes de competência. A cotação está praticamente igual ao preço justo do cenário base.</p>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Dimensão</th><th style="text-align:left;">Situação</th></tr><tr><td class="" style="text-align:left;">Tipo de fundo</td><td class="" style="text-align:left;">Tijolo (renda) — gestão ativa · prazo indeterminado · desde 06/08/2010</td></tr><tr><td class="" style="text-align:left;">Segmento</td><td class="" style="text-align:left;">Logística (galpões); na classificação Anbima do informe, “Multicategoria”</td></tr><tr><td class="" style="text-align:left;">Gestão</td><td class="" style="text-align:left;">BTG Pactual Gestora de Recursos (no fundo desde 2019) · administração BTG Pactual Serviços Financeiros DTVM · taxa 0,90% a.a.</td></tr><tr><td class="" style="text-align:left;">Prazo dos contratos</td><td class="" style="text-align:left;">WAULT 4 anos (RG nov/26, arredondado) · 30% da receita vence em 2026–27 · 32% de contratos atípicos</td></tr><tr><td class="" style="text-align:left;">Vacância</td><td class="" style="text-align:left;">Física 1,1% · Financeira 1,1% · tendência 12m ↓ (era 2,3% em nov/25, pico de 3,2% em dez/25)</td></tr><tr><td class="" style="text-align:left;">Alavancagem</td><td class="" style="text-align:left;">Obrigações R$ 574,7 mi = 6,9% do PL · LTV dos CRIs 1,8% · última parcela contratada em 2028, CRIs até 2032</td></tr><tr><td class="" style="text-align:left;">Indexação</td><td class="" style="text-align:left;">Aluguéis ~97% IPCA e ~3% IGP-M · dívida em IPCA + 5,9% a 8,0%</td></tr><tr><td class="" style="text-align:left;">Concentração</td><td class="" style="text-align:left;">Maior imóvel 10% da receita (Louveira I) · maior inquilino ~12% (Mercado Livre) · 92% em SP · 35 imóveis no RG + 3 da compra AAA</td></tr><tr><td class="" style="text-align:left;">Renda</td><td class="" style="text-align:left;">DY 12m 9,88% · payout 12m 102,8% · recorrência média (ver bloco 03) · caixa + CRIs 16,3% do PL</td></tr><tr><td class="" style="text-align:left;">Liquidez</td><td class="" style="text-align:left;">Volume médio diário R$ 23,5 mi (2 meses) · ADTV de nov/26 R$ 30,6 mi</td></tr><tr class="total"><td class="" style="text-align:left;">Score checklist</td><td class="" style="text-align:left;">87,5% → Vale a análise</td></tr><tr class="total"><td class="" style="text-align:left;">Valuation</td><td class="" style="text-align:left;">P/VP 0,92 · preço justo R$ 97,88 · margem de segurança −0,12%</td></tr></table></div>
+<h3>Principais riscos correntes</h3>
+<div class="tablewrap"><table class="risk-table"><tr><th style="width:42%;">Risco</th><th style="width:10%;">Severidade</th><th>Mitigante / o que monitorar</th></tr><tr><td><b>Distribuição de R$ 0,81 acima do que a carteira gera de forma recorrente: parte vem de ganhos com cotas de FII, vendas e caixa de emissão que será gasto em parcelas.</b></td><td><span class="sev alto">Alto</span></td><td>Lucro de vendas acumulado de R$ 67,4 mi nas SPEs e reciclagem recorrente; banda da gestora de R$ 0,78 a 0,84. Monitorar resultado sem lucro de vendas.</td></tr><tr><td><b>Compra de Guarulhos II e Londrina (R$ 798,5 mi) de parte relacionada ao BTG, precificada sobre aluguel projetado de R$ 5,99 mi/mês, não o vigente.</b></td><td><span class="sev alto">Alto</span></td><td>Laudo Cushman de R$ 856 mi (preço 6,7% abaixo); descontos por conta do vendedor. O ajuste no mês 24 só está descrito para cima. Votação até 28/12.</td></tr><tr><td><b>Cerca de 87% da ABL da compra AAA (Jacareí e São José dos Pinhais) está em obras, com entrega prevista para o 1º semestre de 2027.</b></td><td><span class="sev medio">Médio</span></td><td>Remuneração de IPCA + 11% até a entrega, parcela diferida após a obra e garantias. Monitorar entrega e entrada da Amazon e do Mercado Livre.</td></tr><tr><td><b>30% da receita vence em 2026-27 e 57% passa por revisional até 2027.</b></td><td><span class="sev medio">Médio</span></td><td>Revisionais recentes com ganho real (17% a 25%) e vacância de 1,1%.</td></tr><tr><td><b>Concentração crescente em Mercado Livre (de ~12% para ~19% da receita com a compra em votação).</b></td><td><span class="sev medio">Médio</span></td><td>Contratos longos (BTS de 12 anos em Jacareí; Guarulhos II até 2034).</td></tr><tr><td><b>Preço sem margem de segurança no cenário base e sensível à taxa real: +1 p.p. reduz o preço justo em cerca de 10%.</b></td><td><span class="sev medio">Médio</span></td><td>P/VP de 0,92 e posição líquida de caixa e títulos de ~R$ 19 por cota.</td></tr><tr><td><b>R$ 575 mi a pagar (6,9% do PL) até 2028; a AGE permite dar imóveis em garantia e elevar o capital autorizado de R$ 8 bi para R$ 30 bi.</b></td><td><span class="sev baixo">Baixo</span></td><td>Caixa e CRIs de R$ 1,36 bi em nov/26 cobrem as parcelas contratadas.</td></tr><tr><td><b>Embu com 32% de vacância e renda mínima garantida ao comprador por até 24 meses; Santo André com 10%.</b></td><td><span class="sev baixo">Baixo</span></td><td>Ativos pequenos (cada um até 2% da receita).</td></tr></table></div>
+<div class="callout warn"><div class="lbl">Evento com prazo</div><p>A compra de Guarulhos II e Londrina, de fundos ligados ao BTG,
+está em consulta aos cotistas com <b>votação até 28/12/2026</b> e apuração prevista para 05/01/2027 (proposta de 24/11/26).</p></div>
+<div class="pillrow"><span class="pill">Data-base: 24/12/2026</span><span class="pill">Cotação: R$ 98,00 (23/12/26)</span>
+<span class="pill">Preço justo: R$ 97,88 (−0,12%)</span><span class="pill">DY 12m: 9,88%</span></div></section><section class="block" id="s2"><div class="block-head"><span class="block-num">02</span><h2>O Fundo</h2></div>
+<div class="two-col-text"><p>FII de tijolo administrado pela BTG Pactual Serviços Financeiros DTVM e gerido, desde 2019, pela
+BTG Pactual Gestora de Recursos. Em funcionamento desde 06/08/2010, prazo indeterminado, aberto a investidores em geral,
+exercício social encerrado em 30/06. Mandato de renda, com gestão ativa: o fundo compra, desenvolve e vende imóveis e
+mantém uma carteira de cotas de FIIs, CRIs e participações em SPEs.</p>
+<p>A estratégia do período foi emitir cotas acima do valor patrimonial (16ª emissão, R$ 1,81 bi a R$ 102,51; 17ª emissão,
+R$ 807,9 mi a R$ 106,69), quitar parcelas de compras anteriores e adquirir galpões perto de São Paulo, reciclando ativos
+menores com lucro. A consulta em curso também propõe elevar o capital autorizado de R$ 8 bi para R$ 30 bi.</p></div>
+<div class="grid-3" style="margin-top:12px;">
+<div class="card"><h4 style="margin-top:0;">Patrimônio</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">R$ 8,34 bi</p>
+<p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">78.512.350 cotas · VP/cota R$ 106,20 · 552.780 cotistas</p></div>
+<div class="card"><h4 style="margin-top:0;">Taxa de administração</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">0,90% a.a.</p>
+<p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Sobre o valor de mercado. Taxa dos pares: n.d. (não levantada).</p></div>
+<div class="card"><h4 style="margin-top:0;">Gestão</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">Ativa</p>
+<p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">BTG Pactual Gestora de Recursos</p></div></div>
+<p class="src">Fonte: Informes Mensais (dados cadastrais), Relatório Gerencial nov/26, regulamento e proposta da consulta de 24/11/26.</p></section><section class="block" id="s3"><div class="block-head"><span class="block-num">03</span><h2>Mapa Comparativo — 12 Meses</h2></div>
+<p class="lede">Espelho da aba Histórico de BTLG11_Analise.xlsx. O resultado (DRE) vai até out/26, último mês divulgado.
+Δ 12m compara o último mês disponível com nov/25; verde é melhora e vermelho é piora para o cotista (dívida menor = melhora).</p>
+<div class="tablewrap"><table class="fin mapa"><tr><th></th><th>nov/25</th><th>dez/25</th><th>jan/26</th><th>fev/26</th><th>mar/26</th><th>abr/26</th><th>mai/26</th><th>jun/26</th><th>jul/26</th><th>ago/26</th><th>set/26</th><th>out/26</th><th>nov/26</th><th>Δ 12m</th></tr><tr class="total"><td colspan="15">DRE — competência (R$ mi)</td></tr><tr><td>Receita de locação líquida</td><td>31,7</td><td>35,2</td><td>34,3</td><td>34,0</td><td>35,0</td><td>35,0</td><td>33,0</td><td>36,3</td><td>36,4</td><td>36,5</td><td>39,5</td><td>39,7</td><td>n.d.</td><td class="pos">+8,0 ↑</td></tr><tr><td>Descontos e carências (negativo)</td><td>−1,3</td><td>−1,3</td><td>−1,5</td><td>−1,4</td><td>−1,0</td><td>−1,0</td><td>−2,8</td><td>−1,4</td><td>−1,5</td><td>−1,5</td><td>−1,4</td><td>−1,4</td><td>n.d.</td><td class="neg">−0,2 ↓</td></tr><tr><td>Despesa imobiliária (vacância etc.)</td><td>1,4</td><td>1,2</td><td>0,7</td><td>0,9</td><td>1,0</td><td>0,8</td><td>2,0</td><td>1,6</td><td>1,6</td><td>1,0</td><td>0,8</td><td>2,3</td><td>n.d.</td><td class="neg">+0,9 ↑</td></tr><tr><td>NOI (receita − despesa imobiliária)</td><td>30,3</td><td>34,0</td><td>33,6</td><td>33,1</td><td>34,0</td><td>34,2</td><td>31,0</td><td>34,7</td><td>34,9</td><td>35,5</td><td>38,7</td><td>37,4</td><td>n.d.</td><td class="pos">+7,1 ↑</td></tr><tr><td>Lucro com vendas (não recorrente)</td><td>2,1</td><td>7,6</td><td>5,1</td><td>9,6</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>n.d.</td><td class="">−2,1 ↓</td></tr><tr><td>Ajuste caixa × competência</td><td>−1,1</td><td>−7,8</td><td>−5,2</td><td>5,2</td><td>−3,2</td><td>5,9</td><td>16,7</td><td>−11,7</td><td>−2,3</td><td>10,6</td><td>7,4</td><td>−1,3</td><td>n.d.</td><td class="">−0,2 ↓</td></tr><tr><td>Rendimento do caixa</td><td>4,1</td><td>3,1</td><td>5,3</td><td>6,0</td><td>7,3</td><td>3,9</td><td>1,3</td><td>15,2</td><td>16,5</td><td>15,2</td><td>11,2</td><td>11,2</td><td>n.d.</td><td class="">+7,1 ↑</td></tr><tr><td>Receita de FII / CRI</td><td>4,0</td><td>4,1</td><td>6,9</td><td>5,3</td><td>2,8</td><td>2,4</td><td>2,0</td><td>25,1</td><td>16,7</td><td>5,0</td><td>5,5</td><td>18,1</td><td>n.d.</td><td class="">+14,1 ↑</td></tr><tr><td>Juros dos CRIs do fundo</td><td>1,1</td><td>1,1</td><td>1,4</td><td>1,4</td><td>1,3</td><td>1,4</td><td>1,4</td><td>1,4</td><td>1,4</td><td>1,4</td><td>1,4</td><td>1,3</td><td>n.d.</td><td class="neg">+0,3 ↑</td></tr><tr><td>Despesas do fundo</td><td>4,2</td><td>4,7</td><td>4,6</td><td>4,6</td><td>4,6</td><td>4,5</td><td>4,9</td><td>6,3</td><td>6,4</td><td>5,9</td><td>5,9</td><td>6,2</td><td>n.d.</td><td class="neg">+1,9 ↑</td></tr><tr><td>Taxa de administração</td><td>3,8</td><td>4,1</td><td>3,9</td><td>4,3</td><td>4,1</td><td>4,2</td><td>4,2</td><td>5,3</td><td>5,4</td><td>5,3</td><td>5,3</td><td>5,4</td><td>n.d.</td><td class="neg">+1,6 ↑</td></tr><tr><td>Resultado do fundo</td><td>34,0</td><td>35,3</td><td>39,7</td><td>53,3</td><td>34,9</td><td>40,6</td><td>44,8</td><td>55,5</td><td>58,0</td><td>58,8</td><td>55,5</td><td>57,9</td><td>n.d.</td><td class="pos">+23,9 ↑</td></tr><tr><td>Resultado sem lucro com vendas</td><td>32,0</td><td>27,6</td><td>34,6</td><td>43,7</td><td>34,9</td><td>40,6</td><td>44,8</td><td>55,5</td><td>58,0</td><td>58,8</td><td>55,5</td><td>57,9</td><td>n.d.</td><td class="pos">+26,0 ↑</td></tr><tr class="total"><td colspan="15">Cota e distribuição</td></tr><tr><td>Resultado por cota (gestora)</td><td>0,68</td><td>0,66</td><td>0,74</td><td>1,00</td><td>0,66</td><td>0,76</td><td>0,84</td><td>0,80</td><td>0,82</td><td>0,83</td><td>0,78</td><td>0,82</td><td>n.d.</td><td class="pos">+0,14 ↑</td></tr><tr><td>Distribuição por cota</td><td>0,79</td><td>0,79</td><td>0,80</td><td>0,80</td><td>0,81</td><td>0,81</td><td>0,81</td><td>0,81</td><td>0,81</td><td>0,81</td><td>0,81</td><td>0,81</td><td>0,81</td><td class="pos">+0,02 ↑</td></tr><tr><td>Distribuição total (R$ mi)</td><td>40,6</td><td>42,1</td><td>42,6</td><td>42,6</td><td>43,2</td><td>43,2</td><td>44,1</td><td>56,2</td><td>57,1</td><td>57,5</td><td>57,5</td><td>57,5</td><td>n.d.</td><td class="">+16,9 ↑</td></tr><tr><td>Payout (distribuição ÷ resultado)</td><td>119,3</td><td>119,4</td><td>107,4</td><td>80,0</td><td>123,6</td><td>106,4</td><td>98,7</td><td>101,2</td><td>98,4</td><td>97,7</td><td>103,6</td><td>99,2</td><td>n.d.</td><td class="">−20,1 pp ↓</td></tr><tr><td>Cotação no fim do mês</td><td>103,62</td><td>102,65</td><td>102,61</td><td>103,70</td><td>103,35</td><td>103,60</td><td>103,60</td><td>102,33</td><td>100,81</td><td>99,10</td><td>98,94</td><td>97,92</td><td>n.d.</td><td class="">−5,70 ↓</td></tr><tr><td>Valor patrimonial por cota</td><td>103,76</td><td>103,13</td><td>103,06</td><td>102,69</td><td>102,51</td><td>102,47</td><td>102,40</td><td>107,04</td><td>106,86</td><td>106,69</td><td>106,22</td><td>106,14</td><td>106,20</td><td class="pos">+3,07 ↑</td></tr><tr><td>P/VP</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,01</td><td>1,01</td><td>1,01</td><td>1,01</td><td>0,96</td><td>0,94</td><td>0,93</td><td>0,93</td><td>0,92</td><td>n.d.</td><td class="">−0,08 ↓</td></tr><tr><td>Cotistas</td><td>414.292</td><td>438.517</td><td>451.524</td><td>462.182</td><td>469.777</td><td>476.467</td><td>501.290</td><td>505.908</td><td>515.243</td><td>525.374</td><td>537.579</td><td>547.067</td><td>552.780</td><td class="pos">+114.263 ↑</td></tr><tr><td>Volume médio diário (R$ mi)</td><td>7,9</td><td>8,9</td><td>21,4</td><td>18,9</td><td>16,4</td><td>11,8</td><td>11,5</td><td>12,8</td><td>10,5</td><td>11,8</td><td>16,7</td><td>18,4</td><td>30,6</td><td class="pos">+21,7 ↑</td></tr><tr class="total"><td colspan="15">Vacância</td></tr><tr><td>Vacância financeira (%)</td><td>2,3</td><td>3,2</td><td>2,9</td><td>2,9</td><td>2,9</td><td>2,6</td><td>2,6</td><td>2,1</td><td>2,1</td><td>1,2</td><td>1,1</td><td>1,1</td><td>1,1</td><td class="pos">−2,1 pp ↓</td></tr><tr><td>Vacância física (%)</td><td>2,2</td><td>3,2</td><td>2,9</td><td>2,9</td><td>2,9</td><td>2,6</td><td>2,6</td><td>2,1</td><td>2,1</td><td>1,2</td><td>1,1</td><td>1,1</td><td>1,1</td><td class="pos">−2,1 pp ↓</td></tr><tr class="total"><td colspan="15">Carteira</td></tr><tr><td>Imóveis</td><td>33</td><td>34</td><td>34</td><td>34</td><td>34</td><td>34</td><td>34</td><td>34</td><td>34</td><td>34</td><td>35</td><td>35</td><td>35</td><td class="">+1 ↑</td></tr><tr><td>ABL (mil m²)</td><td>1.352</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.435</td><td>1.531</td><td>1.531</td><td>1.531</td><td class="">+96 ↑</td></tr><tr><td>Inquilinos (soma por ativo)</td><td>78</td><td>86</td><td>86</td><td>86</td><td>86</td><td>86</td><td>86</td><td>86</td><td>86</td><td>86</td><td>97</td><td>97</td><td>97</td><td class="">+11 ↑</td></tr><tr><td>Cotas de FIIs (R$ mi)</td><td>773,0</td><td>563,2</td><td>520,4</td><td>389,9</td><td>363,2</td><td>342,4</td><td>413,8</td><td>585,0</td><td>603,4</td><td>554,4</td><td>653,6</td><td>623,7</td><td>668,8</td><td class="">+105,6 ↑</td></tr><tr><td>Caixa + CRIs (R$ mi)</td><td>280,3</td><td>520,9</td><td>558,3</td><td>695,0</td><td>709,8</td><td>54,3</td><td>1.632,3</td><td>1.548,4</td><td>1.696,7</td><td>1.457,4</td><td>1.326,8</td><td>1.348,9</td><td>1.355,6</td><td class="">+834,7 ↑</td></tr><tr><td>Patrimônio líquido (R$ mi)</td><td>5.220,9</td><td>5.497,7</td><td>5.494,1</td><td>5.474,4</td><td>5.464,8</td><td>5.462,7</td><td>7.105,2</td><td>7.427,4</td><td>7.580,9</td><td>7.568,3</td><td>7.535,1</td><td>7.530,9</td><td>8.337,9</td><td class="">+2.840,2 ↑</td></tr><tr><td>Cotas emitidas (milhões)</td><td>50,3</td><td>53,3</td><td>53,3</td><td>53,3</td><td>53,3</td><td>53,3</td><td>69,4</td><td>69,4</td><td>70,9</td><td>70,9</td><td>70,9</td><td>71,0</td><td>78,5</td><td class="">+25,2 ↑</td></tr><tr><td>Caixa + CRIs ÷ PL</td><td>5,4</td><td>9,5</td><td>10,2</td><td>12,7</td><td>13,0</td><td>1,0</td><td>23,0</td><td>20,8</td><td>22,4</td><td>19,3</td><td>17,6</td><td>17,9</td><td>16,3</td><td class="">+6,8 pp ↑</td></tr><tr class="total"><td colspan="15">Alavancagem (dívida menor = melhora)</td></tr><tr><td>Obrigações por aquisição (R$ mi)</td><td>623,3</td><td>673,3</td><td>673,3</td><td>673,3</td><td>673,3</td><td>12,2</td><td>12,2</td><td>59,1</td><td>59,1</td><td>159,1</td><td>159,1</td><td>159,1</td><td>n.d.</td><td class="pos">−464,2 ↓</td></tr><tr><td>CRIs emitidos (R$ mi)</td><td>124,2</td><td>161,4</td><td>158,7</td><td>156,0</td><td>153,7</td><td>151,6</td><td>149,7</td><td>147,4</td><td>144,9</td><td>141,8</td><td>138,5</td><td>135,3</td><td>n.d.</td><td class="neg">+11,1 ↑</td></tr><tr><td>Obrigações totais (R$ mi)</td><td>747,5</td><td>834,7</td><td>832,0</td><td>829,3</td><td>827,0</td><td>163,8</td><td>161,9</td><td>206,5</td><td>204,0</td><td>300,9</td><td>297,6</td><td>294,4</td><td>574,7</td><td class="pos">−260,0 ↓</td></tr><tr><td>Obrigações ÷ PL (%)</td><td>14,3</td><td>15,2</td><td>15,1</td><td>15,2</td><td>15,1</td><td>3,0</td><td>2,3</td><td>2,8</td><td>2,7</td><td>4,0</td><td>4,0</td><td>3,9</td><td>6,9</td><td class="pos">−8,3 pp ↓</td></tr><tr><td>LTV dos CRIs (%)</td><td>2,4</td><td>2,3</td><td>3,3</td><td>3,3</td><td>3,2</td><td>3,2</td><td>2,8</td><td>2,1</td><td>2,0</td><td>1,9</td><td>1,9</td><td>1,9</td><td>1,8</td><td class="pos">−0,5 pp ↓</td></tr><tr class="total"><td colspan="15">Contratos</td></tr><tr><td>WAULT (anos)</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>4</td><td>4</td><td>4</td><td class="neg">−1 ↓</td></tr><tr><td>Atípicos (% receita)</td><td>35,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>34,0</td><td>32,0</td><td>32,0</td><td>32,0</td><td class="">−2,0 pp ↓</td></tr><tr><td>Indexados ao IPCA (%)</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>n.d.</td><td>96,8</td><td>n.d.</td><td>97,0</td><td class="">+0,2 pp ↑</td></tr><tr><td>Multa ≥ 12 aluguéis (%)</td><td>42,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>38,0</td><td>35,0</td><td>35,0</td><td>35,0</td><td class="neg">−3,0 pp ↓</td></tr></table></div>
+<div class="grid-2">
+<div class="card"><h4 style="margin-top:0;">O que melhorou</h4><ul class="clean">
+<li>Receita de locação de R$ 31,7 mi para R$ 39,7 mi por mês (+25%) e NOI de R$ 30,3 mi para R$ 37,4 mi (+23%).</li>
+<li>Vacância financeira de 2,3% para 1,1%.</li>
+<li>Obrigações de R$ 747,5 mi para R$ 574,7 mi (14,3% → 6,9% do PL). A queda em % é maior porque o PL também cresceu.</li>
+<li>Distribuição de R$ 0,79 para R$ 0,81; VP por cota de R$ 103,76 para R$ 106,20.</li>
+<li>Cotistas de 414 mil para 553 mil; volume diário de R$ 7,9 mi para R$ 30,6 mi.</li></ul></div>
+<div class="card"><h4 style="margin-top:0;">O que piorou ou pede atenção</h4><ul class="clean">
+<li>Em nov/26 as obrigações voltaram a subir (R$ 294,4 mi em out/26 → R$ 574,7 mi) com as parcelas da compra AAA.</li>
+<li>WAULT informado de 5 para 4 anos.</li>
+<li>Saldo dos CRIs emitidos: R$ 124,2 mi em nov/25, pico de R$ 161,4 mi em dez/25, R$ 135,3 mi em out/26 (amortizando).</li>
+<li>Despesas do fundo de R$ 4,2 mi para R$ 6,2 mi por mês (mais cotas, mais taxa).</li>
+<li>Cotação de R$ 103,62 para R$ 97,92 (out/26): P/VP de 1,00 para 0,92.</li></ul></div></div>
+<h3>Distribuição por cota — realizado e média mensal projetada (base)</h3>
+<div class="bars"><div class="bar-col"><div class="val">0,79</div><div class="bar" style="height:78%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">nov/25</div></div><div class="bar-col"><div class="val">0,79</div><div class="bar" style="height:78%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">dez/25</div></div><div class="bar-col"><div class="val">0,80</div><div class="bar" style="height:79%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">jan/26</div></div><div class="bar-col"><div class="val">0,80</div><div class="bar" style="height:79%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">fev/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">mar/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">abr/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">mai/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">jun/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">jul/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">ago/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">set/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">out/26</div></div><div class="bar-col"><div class="val">0,81</div><div class="bar" style="height:80%;"><div class="fill" style="height:100%;"></div></div><div class="lbl">nov/26</div></div><div class="bar-col"><div class="val">0,746</div><div class="bar proj" style="height:74%;"></div><div class="lbl">méd. 27</div></div><div class="bar-col"><div class="val">0,728</div><div class="bar proj" style="height:72%;"></div><div class="lbl">méd. 28</div></div></div>
+<div class="callout warn"><div class="lbl">Recorrente × não recorrente — 12 meses até out/26</div>
+<p>Resultado de R$ 568,3 mi contra R$ 584,2 mi distribuídos (payout de 102,8%). Composição do resultado:
+<b>imóveis</b> (NOI − juros dos CRIs − despesas do fundo) R$ 332,7 mi (59%);
+caixa em renda fixa R$ 100,4 mi; FIIs/CRIs R$ 97,9 mi; lucro com vendas R$ 24,4 mi;
+ajustes entre caixa e competência R$ 13,0 mi.</p>
+<p>O payout mensal ficou acima de 100% em 7 dos 12 meses (124% em mar/26) e em 99% em out/26. A carteira financeira subiu
+com as emissões, não com sobra de resultado: caixa + CRIs foram de R$ 280,3 mi (nov/25) para R$ 54,3 mi (abr/26, após pagar
+R$ 661 mi) e R$ 1.355,6 mi (nov/26). Esse caixa será gasto em parcelas já contratadas, e o rendimento dele cai junto.</p></div>
+<p class="src">Fonte: 13 Relatórios Gerenciais e 13 Informes Mensais, nov/25 a nov/26 (Fundos.net).</p></section><section class="block" id="s4"><div class="block-head"><span class="block-num">04</span><h2>Ativos / Carteira</h2></div>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Ativo</th><th>UF</th><th>ABL (m²)</th><th>Ocupação</th><th>Aluguel/m² (est.)</th><th style="text-align:left;">Contrato / inquilinos</th><th>Vencimento</th><th>% receita</th></tr><tr><td class="" style="text-align:left;">BTLG Louveira I</td><td class="">SP</td><td class="">137.255</td><td class="">100%</td><td class="">27,82</td><td class="" style="text-align:left;">5 inquilino(s)</td><td class="">n.d.</td><td class="">10%</td></tr><tr><td class="" style="text-align:left;">BTLG Itapevi I</td><td class="">SP</td><td class="">73.242</td><td class="">100%</td><td class="">36,49</td><td class="" style="text-align:left;">2 inquilino(s)</td><td class="">n.d.</td><td class="">7%</td></tr><tr><td class="" style="text-align:left;">BTLG Mauá I</td><td class="">SP</td><td class="">88.774</td><td class="">100%</td><td class="">25,81</td><td class="" style="text-align:left;">5 inquilino(s)</td><td class="">n.d.</td><td class="">6%</td></tr><tr><td class="" style="text-align:left;">BTLG Jundiaí</td><td class="">SP</td><td class="">100.028</td><td class="">100%</td><td class="">22,90</td><td class="" style="text-align:left;">6 inquilino(s)</td><td class="">n.d.</td><td class="">6%</td></tr><tr><td class="" style="text-align:left;">BTLG Cajamar II</td><td class="">SP</td><td class="">78.639</td><td class="">100%</td><td class="">29,13</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">6%</td></tr><tr><td class="" style="text-align:left;">BTLG Campinas II</td><td class="">SP</td><td class="">99.592</td><td class="">99%</td><td class="">23,00</td><td class="" style="text-align:left;">12 inquilino(s)</td><td class="">n.d.</td><td class="">6%</td></tr><tr><td class="" style="text-align:left;">BTLG Guarulhos I</td><td class="">SP</td><td class="">95.348</td><td class="">100%</td><td class="">24,03</td><td class="" style="text-align:left;">11 inquilino(s)</td><td class="">n.d.</td><td class="">6%</td></tr><tr><td class="" style="text-align:left;">BTLG Louveira V, VI &amp; VII</td><td class="">SP</td><td class="">87.003</td><td class="">100%</td><td class="">21,94</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">5%</td></tr><tr><td class="" style="text-align:left;">BTLG Louveira VIII</td><td class="">SP</td><td class="">73.020</td><td class="">100%</td><td class="">26,15</td><td class="" style="text-align:left;">2 inquilino(s)</td><td class="">n.d.</td><td class="">5%</td></tr><tr><td class="" style="text-align:left;">BTLG Cajamar I</td><td class="">SP</td><td class="">57.153</td><td class="">100%</td><td class="">26,72</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">4%</td></tr><tr><td class="" style="text-align:left;">BTLG SBC I</td><td class="">SP</td><td class="">47.752</td><td class="">100%</td><td class="">31,98</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">4%</td></tr><tr><td class="" style="text-align:left;">BTLG Mauá II</td><td class="">SP</td><td class="">48.417</td><td class="">100%</td><td class="">31,54</td><td class="" style="text-align:left;">6 inquilino(s)</td><td class="">n.d.</td><td class="">4%</td></tr><tr><td class="" style="text-align:left;">BTLG Ribeirão Preto</td><td class="">SP</td><td class="">57.210</td><td class="">100%</td><td class="">26,70</td><td class="" style="text-align:left;">12 inquilino(s)</td><td class="">n.d.</td><td class="">4%</td></tr><tr><td class="" style="text-align:left;">BTLG Extrema</td><td class="">MG</td><td class="">38.000</td><td class="">100%</td><td class="">30,14</td><td class="" style="text-align:left;">4 inquilino(s)</td><td class="">n.d.</td><td class="">3%</td></tr><tr><td class="" style="text-align:left;">BRF Fortaleza</td><td class="">CE</td><td class="">23.274</td><td class="">100%</td><td class="">49,22</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">3%</td></tr><tr><td class="" style="text-align:left;">BTLG Cajamar III</td><td class="">SP</td><td class="">51.109</td><td class="">100%</td><td class="">22,41</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">3%</td></tr><tr><td class="" style="text-align:left;">BTLG Louveira II, III, IV e IX</td><td class="">SP</td><td class="">64.644</td><td class="">100%</td><td class="">17,72</td><td class="" style="text-align:left;">4 inquilino(s)</td><td class="">n.d.</td><td class="">3%</td></tr><tr><td class="" style="text-align:left;">BTLG Osasco</td><td class="">SP</td><td class="">35.011</td><td class="">100%</td><td class="">32,72</td><td class="" style="text-align:left;">2 inquilino(s)</td><td class="">n.d.</td><td class="">3%</td></tr><tr><td class="" style="text-align:left;">BTLG Araçatuba</td><td class="">SP</td><td class="">26.783</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">2%</td></tr><tr><td class="" style="text-align:left;">BTLG Hortolândia</td><td class="">SP</td><td class="">36.024</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">5 inquilino(s)</td><td class="">n.d.</td><td class="">2%</td></tr><tr><td class="" style="text-align:left;">Natura São Paulo (8,22%)</td><td class="">SP</td><td class="">7.338</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">2%</td></tr><tr><td class="" style="text-align:left;">BTLG Embu (venda de 49% em nov/26)</td><td class="">SP</td><td class="">30.592</td><td class="">68%</td><td class="">n.d.</td><td class="" style="text-align:left;">3 inquilino(s)</td><td class="">n.d.</td><td class="">2%</td></tr><tr><td class="" style="text-align:left;">BTLG Cotia</td><td class="">SP</td><td class="">7.538</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">2%</td></tr><tr><td class="" style="text-align:left;">BTLG Santana de Parnaíba</td><td class="">SP</td><td class="">18.940</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">1%</td></tr><tr><td class="" style="text-align:left;">BTLG Queimados</td><td class="">RJ</td><td class="">22.783</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">1%</td></tr><tr><td class="" style="text-align:left;">BTLG Santo André</td><td class="">SP</td><td class="">40.474</td><td class="">90%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">1%</td></tr><tr><td class="" style="text-align:left;">BTLG Cabreúva</td><td class="">SP</td><td class="">38.214</td><td class="">94%</td><td class="">n.d.</td><td class="" style="text-align:left;">3 inquilino(s)</td><td class="">n.d.</td><td class="">1%</td></tr><tr><td class="" style="text-align:left;">BTLG Suape</td><td class="">PE</td><td class="">35.962</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">1%</td></tr><tr><td class="" style="text-align:left;">Dengo FL</td><td class="">SP</td><td class="">1.499</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">1%</td></tr><tr><td class="" style="text-align:left;">BTLG Navegantes</td><td class="">SC</td><td class="">9.794</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">1 inquilino(s)</td><td class="">n.d.</td><td class="">0%</td></tr><tr><td class="" style="text-align:left;">BTLG Imigrantes (32%) — adquirido nov/26</td><td class="">SP</td><td class="">24.299</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">Mercado Livre · típico</td><td class="">mai/31</td><td class="">n.d.</td></tr><tr><td class="" style="text-align:left;">BTLG Jacareí (83%) — em obras, 1S27</td><td class="">SP</td><td class="">111.433</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">Mercado Livre · BTS 12 anos atípico</td><td class="">12 anos após entrega</td><td class="">n.d.</td></tr><tr><td class="" style="text-align:left;">BTLG São José dos Pinhais (77%) — em obras, 1S27</td><td class="">PR</td><td class="">46.743</td><td class="">100%</td><td class="">n.d.</td><td class="" style="text-align:left;">Amazon · BTS 10 anos (5 atípico + 5 típico)</td><td class="">10 anos após entrega</td><td class="">n.d.</td></tr></table></div>
+<p class="methodnote">Aluguel por imóvel não é divulgado: é <b>estimativa</b> (% da receita informado × receita de out/26), mostrada
+só para imóveis com mais de 2% da receita, porque o percentual inteiro distorce os menores. Valor de avaliação, indexador e
+vencimento por imóvel: n.d. As três últimas linhas são a compra AAA de nov/26, ainda fora da tabela de receita do relatório.</p>
+<div class="grid-3">
+<div class="card"><h4 style="margin-top:0;">Segmento do inquilino</h4><ul class="clean"><li>Logístico 44%</li><li>Alimentos e bebidas 17%</li>
+<li>Varejo 15%</li><li>E-commerce 10%</li><li>Papel 2% · Farma 2% · Outros 10%</li></ul></div>
+<div class="card"><h4 style="margin-top:0;">Maiores inquilinos</h4><ul class="clean"><li>Assaí 8%</li><li>DHL, Unilever e Ceva 6% cada</li>
+<li>Amazon, Luft e Nestlé 4% cada</li><li>20 maiores: 67%</li><li>Mercado Livre pro forma da compra AAA: ~12%; com Guarulhos II e Londrina: 19%</li></ul></div>
+<div class="card"><h4 style="margin-top:0;">Contratos</h4><ul class="clean"><li>68% típicos · 32% atípicos (40% no material pós-compra AAA)</li>
+<li>~97% IPCA · ~3% IGP-M</li><li>Multa de 12 aluguéis ou mais: 35% da receita</li><li>Vencimento: 2026 14% · 2027 16% · 2028 17% · 2029+ 53%</li></ul></div></div>
+<h3>Carteira financeira e participações (30/09/26)</h3>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Classe</th><th>Valor (R$ mi)</th><th style="text-align:left;">Posições</th></tr><tr><td class="" style="text-align:left;">SPEs de imóveis</td><td class="">608,8</td><td class="" style="text-align:left;">Bonsucesso Logistics Park e BTLG SBC III</td></tr><tr><td class="" style="text-align:left;">Cotas de FIIs</td><td class="">283,4</td><td class="" style="text-align:left;">6 fundos; o maior é o Inter Oportunidade Imobiliária (R$ 139,0 mi)</td></tr><tr><td class="" style="text-align:left;">CRIs</td><td class="">263,0</td><td class="" style="text-align:left;">6 papéis; o maior é o CRI Vert 176ª emissão (R$ 101,4 mi)</td></tr></table></div>
+<p class="methodnote">O Informe Mensal de 30/09 mostra R$ 654 mi em cotas de FIIs, contra R$ 283 mi no Trimestral; a diferença
+não é explicada. O valuation usa o saldo mensal de nov/26 (R$ 668,8 mi).</p>
+<h3>Movimentações relevantes</h3>
+<ul class="clean">
+<li><b>Compra AAA (09/11/26), R$ 964,65 mi</b>: BTLG Imigrantes (32%, Mercado Livre, até mai/31), Jacareí (83%, Mercado Livre, BTS 12 anos)
+e São José dos Pinhais (77%, Amazon, BTS 10 anos); entrega das obras no 1º semestre de 2027. Yield informado de ~14% nos 12 primeiros
+meses e ~11% em 36 meses; cap rate não divulgado.</li>
+<li><b>Guarulhos I (26/08/26), R$ 375 mi</b>: cap rate de 9,1% e yield de ~15,2% nos 18 primeiros meses; R$ 150 mi a prazo (18 meses).</li>
+<li><b>Venda de 49% de Embu (nov–dez/26), R$ 56,1 mi</b>: R$ 35,9 mi recebidos, R$ 20,2 mi em até 24 meses + IPCA; há renda mínima garantida ao comprador.</li>
+<li><b>Em votação — Guarulhos II (86,35%) e Londrina, R$ 798,5 mi</b>: cap de 9% sobre aluguel <i>projetado</i> de R$ 5,99 mi/mês,
+6,7% abaixo do laudo Cushman (R$ 856 mi); R$ 559,0 mi à vista e R$ 239,6 mi em 24 meses + IPCA; yield de 13,05% durante o diferimento.
+O ajuste de preço no mês 24 está descrito só para diferença positiva. Vendedores ligados ao BTG (conflito de interesse).</li>
+<li><b>Reavaliação (jul/26)</b>: imóveis +5,72% (R$ 5,15 bi → R$ 5,44 bi).</li></ul>
+<p class="src">Fonte: Relatório Gerencial nov/26; Informe Trimestral 30/09/26; fatos relevantes de 26/08, 03/11, 09/11 e 08/12/26; proposta da consulta de 24/11/26.</p></section><section class="block" id="s5"><div class="block-head"><span class="block-num">05</span><h2>Vacância</h2></div>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">% de vacância</th><th>nov/25</th><th>dez/25</th><th>jan/26</th><th>fev/26</th><th>mar/26</th><th>abr/26</th><th>mai/26</th><th>jun/26</th><th>jul/26</th><th>ago/26</th><th>set/26</th><th>out/26</th><th>nov/26</th></tr><tr><td class="" style="text-align:left;">Financeira</td><td class="">2,3</td><td class="">3,2</td><td class="">2,9</td><td class="">2,9</td><td class="">2,9</td><td class="">2,6</td><td class="">2,6</td><td class="">2,1</td><td class="">2,1</td><td class="">1,2</td><td class="">1,1</td><td class="">1,1</td><td class="">1,1</td></tr><tr><td class="" style="text-align:left;">Física</td><td class="">2,2</td><td class="">3,2</td><td class="">2,9</td><td class="">2,9</td><td class="">2,9</td><td class="">2,6</td><td class="">2,6</td><td class="">2,1</td><td class="">2,1</td><td class="">1,2</td><td class="">1,1</td><td class="">1,1</td><td class="">1,1</td></tr></table></div>
+<ul class="clean">
+<li><b>dez/25 (3,2%)</b>: saída de locatária no Embu (~9,7 mil m²) e ajuste pela saída de uma locatária inadimplente em Cabreúva
+(~13 mil m², caso citado desde out/2024), com medidas legais anunciadas.</li>
+<li><b>jan–jun/26 (2,9% → 2,1%)</b>: novas locações, entre elas em Cabreúva.</li>
+<li><b>ago/26 (1,2%)</b>: 13,5 mil m² locados em Santo André para e-commerce, por 5 anos.</li>
+<li><b>set/26 (1,1%)</b>: 3,4 mil m² locados em Jundiaí. Sobras hoje: Embu (32% vago), Santo André (10%), Cabreúva (6%), Campinas II (1%).</li></ul>
+<h3>Contratos a vencer, por trimestre (% da receita dos imóveis)</h3>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Trimestre</th><th>4T26</th><th>1T27</th><th>2T27</th><th>3T27</th><th>4T27</th><th>1T28</th><th>2T28</th><th>3T28</th><th>4T28</th></tr><tr><td class="" style="text-align:left;">% da receita</td><td class="">2,0</td><td class="">2,6</td><td class="">1,5</td><td class="">2,9</td><td class="">1,2</td><td class="">10,2</td><td class="">6,4</td><td class="">0,8</td><td class="">4,3</td></tr></table></div>
+<p>No relatório de nov/26, 28% da receita passa por revisional em 2026, 29% em 2027 e 15% em 2028. Os ganhos reais recentes foram
+relevantes: Mauá +25%, Ribeirão Preto +43% e Louveira IV +17% sobre o contrato anterior, Navegantes +31%, Cajamar I ~+20% e
+Louveira III +9,2%.</p>
+<p class="methodnote">Os dois documentos do fundo não batem: o perfil anual do relatório de nov/26 põe 30% da receita vencendo em 2026–27,
+e a abertura trimestral do Informe de 30/09 soma 10,2% de 4T26 a 4T27. A projeção usa a trimestral; com o perfil do relatório, a
+distribuição seria cerca de R$ 0,005 por cota ao mês menor no base e R$ 0,02 no conservador.</p>
+<div class="callout"><div class="lbl">Leitura</div><p>Vacância baixa e em queda, com revisionais a favor. O ponto a acompanhar é o bloco de
+vencimentos do 1º e 2º trimestres de 2028 (16,6% da receita). A inadimplência realizada da carteira não é divulgada em número (n.d.);
+a projeção usa 1% no cenário base e 3% no conservador.</p></div>
+<p class="src">Fonte: Relatórios Gerenciais nov/25–nov/26; Informe Trimestral 30/09/26 (vencimentos por trimestre).</p></section><section class="block" id="s6"><div class="block-head"><span class="block-num">06</span><h2>Alavancagem e Obrigações</h2></div>
+<p>Alavancagem pequena: R$ 574,7 mi de obrigações em nov/26 (6,9% do PL), cobertos 2,4 vezes por caixa + CRIs (R$ 1.355,6 mi).</p>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Obrigação</th><th>R$ mi</th><th style="text-align:left;">Correção</th><th style="text-align:left;">Vencimento</th></tr><tr><td class="" style="text-align:left;">Guarulhos I — parcela a prazo</td><td class="">159,1</td><td class="" style="text-align:left;">sem juro real (premissa)</td><td class="" style="text-align:left;">mai/28</td></tr><tr><td class="" style="text-align:left;">Compra AAA — diferido do BTLG Imigrantes</td><td class="">37,3</td><td class="" style="text-align:left;">IPCA + 6%</td><td class="" style="text-align:left;">nov/27</td></tr><tr><td class="" style="text-align:left;">Compra AAA — diferido de Jacareí e S. J. dos Pinhais</td><td class="">242,8</td><td class="" style="text-align:left;">IPCA + 6%</td><td class="" style="text-align:left;">jun/28 (12 meses após a entrega)</td></tr><tr><td class="" style="text-align:left;">CRIs emitidos pelo fundo (out/26)</td><td class="">135,3</td><td class="" style="text-align:left;">IPCA + 6,47% médio</td><td class="" style="text-align:left;">amortização até 2032</td></tr><tr class="total"><td class="" style="text-align:left;">Total</td><td class="">574,5</td><td class="" style="text-align:left;"></td><td class="" style="text-align:left;">soma das linhas; o informe mostra 574,7</td></tr></table></div>
+<h3>CRIs emitidos pelo fundo (RG nov/26)</h3>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">CRI</th><th>Saldo (R$ mi)</th><th>Taxa</th><th>Vencimento</th></tr><tr><td class="" style="text-align:left;">CRI I</td><td class="">35,1</td><td class="">IPCA + 5,92%</td><td class="">jul/31</td></tr><tr><td class="" style="text-align:left;">CRI II</td><td class="">44,9</td><td class="">IPCA + 5,90%</td><td class="">dez/28</td></tr><tr><td class="" style="text-align:left;">CRI III</td><td class="">20,9</td><td class="">IPCA + 5,90%</td><td class="">dez/28</td></tr><tr><td class="" style="text-align:left;">CRI IV</td><td class="">37,4</td><td class="">IPCA + 8,00%</td><td class="">jul/32</td></tr><tr class="total"><td class="" style="text-align:left;">Total</td><td class="">138,3</td><td class="">6,47% real médio</td><td class=""></td></tr></table></div>
+<p>Amortização dos CRIs (R$ mi): 2026 7 · 2027 39 · 2028 42 · 2029 14 · 2030 16 · 2031 18.</p>
+<div class="callout warn"><div class="lbl">Se a compra em votação for aprovada</div>
+<p>São mais R$ 798,5 mi a pagar (R$ 559,0 mi no fechamento). No cenário otimista, que inclui a compra, o caixa chega ao mínimo de
+R$ 35 mi em 2027–28 se o fundo não vender FIIs/CRIs; sem a compra, o mínimo do cenário base é R$ 596 mi. A consulta também permite
+dar imóveis em garantia.</p></div>
+<p class="src">Fonte: Informe Mensal nov/26; Relatório Gerencial nov/26; fatos relevantes; aba Projeção de BTLG11_Analise.xlsx.</p></section><section class="block" id="s7"><div class="block-head"><span class="block-num">07</span><h2>Parâmetros Quantitativos</h2></div>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Métrica</th><th>BTLG11</th><th>Média dos pares</th><th style="text-align:left;">Leitura</th></tr><tr><td class="" style="text-align:left;">DY do último mês (a.m.)</td><td class="">0,83%</td><td class="">n.d.</td><td class="" style="text-align:left;">R$ 0,81 sobre R$ 98,00</td></tr><tr><td class="" style="text-align:left;">DY 12m (a.a.)</td><td class="">9,88% (9,68% no Fundamentus)</td><td class="">10,07%</td><td class="" style="text-align:left;">Um pouco abaixo dos pares, na mesma fonte</td></tr><tr><td class="" style="text-align:left;">P/VP</td><td class="">0,92</td><td class="">0,87</td><td class="" style="text-align:left;">Prêmio sobre os pares</td></tr><tr><td class="" style="text-align:left;">VP por cota</td><td class="">R$ 106,20</td><td class="">—</td><td class="" style="text-align:left;">Reavaliação em jul/26</td></tr><tr><td class="" style="text-align:left;">Payout 12m</td><td class="">102,8%</td><td class="">n.d.</td><td class="" style="text-align:left;">Distribui um pouco mais que o resultado</td></tr><tr><td class="" style="text-align:left;">Preço implícito do m² (estimativa)</td><td class="">≈ R$ 4.050</td><td class="">n.d.</td><td class="" style="text-align:left;">Abaixo dos ~R$ 5.290/m² pagos na compra AAA</td></tr><tr><td class="" style="text-align:left;">Aluguel por m²/mês (estimativa)</td><td class="">R$ 26,22</td><td class="">n.d.</td><td class="" style="text-align:left;">Média da carteira</td></tr><tr><td class="" style="text-align:left;">Tempo de consumo de caixa</td><td class="">sem consumo relevante pelo resultado</td><td class="">n.d.</td><td class="" style="text-align:left;">Parcelas levam o caixa de R$ 1,17 bi a R$ 0,61 bi até dez/28 (base)</td></tr></table></div>
+<h3>Pares de logística</h3>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Fundo</th><th>Cotação</th><th>P/VP</th><th>DY 12m</th></tr><tr class="total"><td class="" style="text-align:left;">BTLG11</td><td class="">R$ 98,00</td><td class="">0,92</td><td class="">9,68%</td></tr><tr><td class="" style="text-align:left;">HGLG11</td><td class="">R$ 148,72</td><td class="">0,90</td><td class="">9,04%</td></tr><tr><td class="" style="text-align:left;">BRCO11</td><td class="">R$ 105,77</td><td class="">0,92</td><td class="">10,39%</td></tr><tr><td class="" style="text-align:left;">LVBI11</td><td class="">R$ 102,50</td><td class="">0,85</td><td class="">9,10%</td></tr><tr><td class="" style="text-align:left;">VILG11</td><td class="">R$ 91,98</td><td class="">0,85</td><td class="">10,49%</td></tr><tr><td class="" style="text-align:left;">XPLG11</td><td class="">R$ 86,15</td><td class="">0,83</td><td class="">11,32%</td></tr></table></div>
+<p class="methodnote">Preço do m²: (valor de mercado − posição financeira líquida de R$ 1.496 mi) ÷ 1,53 milhão de m². Não mede
+diferença de padrão nem de participação em cada ativo.</p>
+<p class="src">Fonte: Fundamentus (24/12/2026) para os pares; BTLG11_Analise.xlsx para o fundo.</p></section><section class="block" id="s8"><div class="block-head"><span class="block-num">08</span><h2>Checklist de Qualidade</h2></div><div class="tablewrap"><table class="fin" data-wrap="1"><tr><th style="text-align:left;">Critério</th><th>Nota (1–4)</th><th>Peso</th><th style="text-align:left;">Evidência</th></tr><tr><td class="" style="text-align:left;">Localização dos imóveis</td><td class="">3</td><td class="">10%</td><td class="" style="text-align:left;">92% da receita em SP, principal mercado logístico; 42% no raio de 30 km pro forma. Acima de 70% em boa localização; não é 100%.</td></tr><tr><td class="" style="text-align:left;">Qualidade da gestão</td><td class="">4</td><td class="">10%</td><td class="" style="text-align:left;">Gestão BTG desde 2019, 17 emissões concluídas (16ª: R$ 1,81 bi; 17ª: R$ 807,9 mi), taxa de 0,90% a.a.</td></tr><tr><td class="" style="text-align:left;">Histórico de vacância</td><td class="">4</td><td class="">10%</td><td class="" style="text-align:left;">Vacância financeira entre 1,1% e 3,2% nos 13 relatórios (1,1% em nov/26).</td></tr><tr><td class="" style="text-align:left;">Diversificação dos inquilinos</td><td class="">4</td><td class="">10%</td><td class="" style="text-align:left;">97 ocupações de inquilinos somando os ativos, em logística, alimentos e bebidas, varejo, e-commerce, papel e farma.</td></tr><tr><td class="" style="text-align:left;">Vencimento dos contratos</td><td class="">3</td><td class="">20%</td><td class="" style="text-align:left;">WAULT de 4 anos no RG nov/26 e 5 anos no material da AGE; 30% da receita vence em 2026-27 e mais 17% em 2028.</td></tr><tr><td class="" style="text-align:left;">Histórico de proventos (DY 12m)</td><td class="">4</td><td class="">10%</td><td class="" style="text-align:left;">R$ 9,68 por cota pagos nos 12 meses (competência dez/25 a nov/26): 9,9% sobre R$ 98,00.</td></tr><tr><td class="" style="text-align:left;">Diversificação de ativos</td><td class="">4</td><td class="">10%</td><td class="" style="text-align:left;">35 imóveis em SP, MG, RJ, PR, SC, CE e PE; maior ativo com 10% da receita.</td></tr><tr><td class="" style="text-align:left;">Padrão construtivo</td><td class="">2</td><td class="">10%</td><td class="" style="text-align:left;">O fundo não divulga o % AAA/A da carteira. Os ativos identificados como AAA (Guarulhos I e compra de nov/26) somam ao menos ~16% da ABL: nota do piso comprovado.</td></tr><tr><td class="" style="text-align:left;">Concentração de receita</td><td class="">4</td><td class="">10%</td><td class="" style="text-align:left;">Maior inquilino hoje ~12% (Mercado Livre, pro forma nov/26); Assaí 8%; 20 maiores = 67%. Subiria a 19% com Guarulhos II e Londrina.</td></tr><tr class="total"><td class="" style="text-align:left;">Score final</td><td class="">87,5%</td><td class=""></td><td class="" style="text-align:left;">Vale a análise (corte ≥ 75%)</td></tr></table></div><p class="src">Fonte: BTLG11_Analise.xlsx — aba Checklist (notas editáveis).</p></section><section class="block" id="s9"><div class="block-head"><span class="block-num">09</span><h2>Preço Justo e Margem de Segurança</h2></div>
+<h3>Modelo e premissas</h3>
+<ul class="clean">
+<li><b>Modelo</b>: soma das partes. Os imóveis valem uma perpetuidade (Gordon, tijolo de gestão ativa) sobre a renda recorrente;
+a posição financeira líquida entra pelo valor contábil. Assim o lucro com vendas e o rendimento do caixa não são perpetuados.</li>
+<li><b>Fórmula dos imóveis</b>: renda anual × (1 − retenção − vacância) × (1 + g) ÷ (r − g).</li>
+<li><b>Renda</b>: (NOI médio de set–out/26 − parte vendida do Embu + compra AAA estabilizada − despesas do fundo) × 12 ÷ cotas = R$ 5,88 por cota.</li>
+<li><b>Taxa real</b> 7% (padrão da casa para tijolo), crescimento real 0%, retenção 5%, vacância 1,1%.</li>
+<li><b>Cap rate da compra AAA</b>: 9% — é <b>premissa</b>, o fundo não divulga.</li></ul>
+<h3>Preço justo → margem de segurança (base)</h3>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Componente</th><th>R$ por cota</th></tr><tr><td class="" style="text-align:left;">Imóveis: renda recorrente</td><td class="">78,83</td></tr><tr><td class="" style="text-align:left;">(+) Posição líquida: caixa, FIIs, CRIs e recebíveis − obrigações − rendimento a pagar</td><td class="">19,05</td></tr><tr><td class="" style="text-align:left;">(+) Compra de Guarulhos II + Londrina (só no otimista)</td><td class="">0,00</td></tr><tr class="total"><td class="" style="text-align:left;">Preço justo</td><td class="">97,88</td></tr><tr><td class="" style="text-align:left;">(−) Cotação em 23/12/26</td><td class="neg">98,00</td></tr><tr class="total"><td class="" style="text-align:left;">Margem de segurança</td><td class="neg">−0,12%</td></tr></table></div>
+<p class="methodnote">Posição líquida (R$ mi): caixa 1.133,8 + FIIs 668,8 + CRIs 221,7 + aluguéis a receber 66,7 + venda do Embu 20,2 +
+outros 28,5 − passivo 580,3 − rendimento a pagar 63,6 = 1.495,9.</p>
+<h3>Cenários</h3>
+<div class="scenario-cards">
+<div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 83,78</div><div class="up neg">−17,0% de margem</div><div class="assump">r <b>8%</b> · g <b>0%</b><br>vacância 5% · renda R$ 5,75 · não inclui a compra em votação</div></div>
+<div class="scenario base"><div class="tt">Base</div><div class="px">R$ 97,88</div><div class="up neg">−0,12% de margem</div><div class="assump">r <b>7%</b> · g <b>0%</b><br>vacância 1,1% · renda R$ 5,88 · não inclui a compra em votação</div></div>
+<div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 116,68</div><div class="up pos">16,0% de margem</div><div class="assump">r <b>6,5%</b> · g <b>0,5%</b><br>vacância 1,1% · renda R$ 5,94 · inclui a compra (+R$ 4,23)</div></div>
+</div>
+<h3>Sensibilidade — renda × taxa real (R$ por cota)</h3>
+<div class="tablewrap"><table class="sensitivity"><tr><th>renda \ r real</th><th>5%</th><th>6%</th><th>7%</th><th>8%</th><th>9%</th></tr><tr><th>Renda −20%</th><td class="">107,34</td><td class="">92,63</td><td class="">82,12</td><td class="">74,23</td><td class="">68,10</td></tr><tr><th>Renda −10%</th><td class="">118,38</td><td class="">101,82</td><td class="">90,00</td><td class="">81,13</td><td class="">74,23</td></tr><tr><th>Renda base</th><td class="">129,41</td><td class="">111,02</td><td class="hl">97,88</td><td class="">88,03</td><td class="">80,36</td></tr><tr><th>Renda +10%</th><td class="">140,45</td><td class="">120,22</td><td class="">105,77</td><td class="">94,93</td><td class="">86,50</td></tr></table></div>
+<p class="methodnote">A cotação de R$ 98,00 embute taxa real de 6,99%. Cada ponto percentual a mais na taxa tira cerca de 10% do preço justo.
+Se a compra em votação fosse somada, o valor por cota mudaria em +R$ 2,11 (base), +R$ 0,13 (conservador) e +R$ 4,23 (otimista).</p>
+<h3>Projeção de 24 meses (jan/27 a dez/28)</h3>
+<div class="tablewrap"><table class="fin" ><tr><th style="text-align:left;">Indicador</th><th>Conservador</th><th>Base</th><th>Otimista</th></tr><tr><td class="" style="text-align:left;">Distribuição média mensal 2027 (R$/cota)</td><td class="">0,644</td><td class="">0,746</td><td class="">0,839</td></tr><tr><td class="" style="text-align:left;">Distribuição média mensal 2028 (R$/cota)</td><td class="">0,614</td><td class="">0,728</td><td class="">0,846</td></tr><tr><td class="" style="text-align:left;">DY 2027 sobre R$ 98,00</td><td class="">7,9%</td><td class="">9,1%</td><td class="">10,3%</td></tr><tr><td class="" style="text-align:left;">DY 2028 sobre R$ 98,00</td><td class="">7,5%</td><td class="">8,9%</td><td class="">10,4%</td></tr><tr><td class="" style="text-align:left;">Menor caixa do período (R$ mi)</td><td class="">596</td><td class="">596</td><td class="">35</td></tr></table></div>
+<ul class="clean">
+<li><b>Juros e inflação (Focus, mediana de 18/12/26)</b>: Selic hoje 13,75%; fim de 2027 12,75%, 2028 11,00%; IPCA 2027 5,38%, 2028 4,07%; IGP-M 4,73% e 4,00%.</li>
+<li><b>Base</b>: inadimplência 1%, perda de 5% nos contratos que vencem, entrega das obras em jun/27, FIIs + CRIs a 10% a.a.,
+lucro de vendas já realizado distribuído em 24 meses.</li>
+<li><b>Conservador</b>: juros 1,5 p.p. e inflação 1 p.p. menores, inadimplência 3%, perda de 25%, entrega em set/27, FIIs + CRIs a 8%, sem distribuir lucro de vendas.</li>
+<li><b>Otimista</b>: juros e inflação 1 p.p. maiores, sem inadimplência, ganho de 5% nas revisionais, entrega em abr/27, FIIs + CRIs a 13%,
+R$ 30 mi/ano de novos ganhos e a compra aprovada.</li></ul>
+<div class="callout warn"><div class="lbl">Implicação para a renda</div><p>No base, a distribuição sustentável em 2027 fica perto de
+<b>R$ 0,75</b> (R$ 0,70 sem lucro de vendas), abaixo dos R$ 0,81 atuais e da faixa de R$ 0,78 a 0,84 que a gestora indicou para o 2º semestre de 2026.</p></div>
+<p class="src">Fonte: BTLG11_Analise.xlsx — abas Preço Justo e Projeção; BCB (Focus e SGS), coletado em 24/12/2026.</p></section><section class="block" id="s10"><div class="block-head"><span class="block-num">10</span><h2>Parecer de Viabilidade</h2></div>
+<p><b>Parecer: Investir com cautela: acompanhar a recorrência da distribuição</b> — a carteira é de boa qualidade, ocupada, pouco endividada e líquida. O preço, porém, não dá margem:
+R$ 98,00 contra R$ 97,88 no base, e R$ 83,78 no conservador. E a distribuição atual depende, em parte, de receitas que
+diminuem quando o caixa for gasto. Quem compra hoje paga o valor justo e deve contar com renda mais perto de R$ 0,75 do que de R$ 0,81.</p>
+<div class="grid-2" style="margin-top:14px;">
+<div class="card"><h4 style="margin-top:0;">Pontos fortes</h4><ul class="clean">
+<li>Vacância de 1,1% e revisionais com ganho real.</li><li>Obrigações de 6,9% do PL, com caixa que cobre as parcelas contratadas.</li>
+<li>35 imóveis, maior com 10% da receita; 92% em SP.</li><li>Liquidez alta (R$ 23,5 mi por dia).</li><li>P/VP de 0,92 após reavaliação.</li></ul></div>
+<div class="card"><h4 style="margin-top:0;">O que monitorar no próximo ciclo</h4><ul class="clean">
+<li>Resultado por cota sem lucro de vendas e sem picos de FII/CRI (alerta se ficar abaixo de R$ 0,75).</li>
+<li>Resultado da consulta e termos finais de Guarulhos II e Londrina.</li>
+<li>Entrega de Jacareí e São José dos Pinhais (1º semestre de 2027).</li>
+<li>Vencimentos de 2028 e revisionais de 2027.</li>
+<li>Saldo de caixa e venda de FIIs/CRIs para pagar parcelas.</li></ul></div></div>
+<p class="methodnote">Primeira análise do fundo nesta pasta: não há parecer anterior para comparar. As mudanças dos últimos 12 meses estão no bloco 03.</p></section><section class="block" id="s11"><div class="block-head"><span class="block-num">11</span><h2>Lacunas, Fontes e Disclaimer</h2></div>
+<h3>Dados não obtidos (n.d.)</h3><div class="tablewrap"><table class="fin" data-wrap="1"><tr><th style="text-align:left;">Lacuna</th><th style="text-align:left;">Tratamento</th></tr><tr><td class="" style="text-align:left;">Aluguel, valor de avaliação, vencimento e indexador por imóvel</td><td class="" style="text-align:left;">n.d.; aluguel por ativo estimado pelo % da receita divulgado (soma 104% nas tabelas, normalizada).</td></tr><tr><td class="" style="text-align:left;">DRE de nov/26</td><td class="" style="text-align:left;">n.d.; a série de resultado vai até out/26.</td></tr><tr><td class="" style="text-align:left;">Balanço gerencial de nov/26 (CRIs e obrigações separados)</td><td class="" style="text-align:left;">n.d.; usado o total do Informe Mensal (R$ 574,7 mi).</td></tr><tr><td class="" style="text-align:left;">Composição dos picos de FII/CRI em jun, jul e out/26 (R$ 25,1, 16,7 e 18,1 mi)</td><td class="" style="text-align:left;">Não explicados nos relatórios; a projeção base usa 10% a.a. sobre o saldo, sem os picos.</td></tr><tr><td class="" style="text-align:left;">% da carteira com padrão AAA/A</td><td class="" style="text-align:left;">n.d.; nota do piso comprovado no checklist.</td></tr><tr><td class="" style="text-align:left;">Cap rate e aluguel da compra AAA de nov/26, por ativo</td><td class="" style="text-align:left;">n.d.; premissa de 9,0% (mesmo patamar das outras compras do período); yield de 14% nos 12 primeiros meses é o divulgado.</td></tr><tr><td class="" style="text-align:left;">Cotação de fechamento de nov/26</td><td class="" style="text-align:left;">n.d. na série; a cotação atual (23/12/26) é usada no valuation.</td></tr><tr><td class="" style="text-align:left;">Diferença entre os FIIs do Informe Trimestral (R$ 283 mi) e do Informe Mensal (R$ 654 mi) em 30/09/26</td><td class="" style="text-align:left;">Carteira lista o trimestral; o valuation usa o saldo do mensal.</td></tr><tr><td class="" style="text-align:left;">Inadimplência realizada da carteira</td><td class="" style="text-align:left;">Não divulgada em número; premissa de 1% (base) na projeção.</td></tr><tr><td class="" style="text-align:left;">Calendário dos lucros de venda ainda a distribuir</td><td class="" style="text-align:left;">Premissa: diluídos em 24 meses no cenário base; zero no conservador.</td></tr><tr><td class="" style="text-align:left;">Vencimentos: o perfil anual do RG nov/26 (30% em 2026–27) não bate com a abertura do Informe Trimestral de 30/09 (10,2% de 4T26 a 4T27)</td><td class="" style="text-align:left;">A projeção usa a trimestral. Se valer o perfil do RG, a distribuição cai cerca de R$ 0,005 por cota ao mês no base e R$ 0,02 no conservador.</td></tr></table></div>
+<h3>Fontes</h3><div class="tablewrap"><table class="fin" data-wrap="1"><tr><th style="text-align:left;">Fonte</th><th style="text-align:left;">Uso</th></tr><tr><td class="" style="text-align:left;">13 Relatórios Gerenciais BTLG11, nov/25 a nov/26 (Fundos.net)</td><td class="" style="text-align:left;">DRE, balanço, vacância, carteira, contratos, CRIs, comentários da gestora</td></tr><tr><td class="" style="text-align:left;">13 Informes Mensais estruturados, 11/2025 a 11/2026 (Fundos.net)</td><td class="" style="text-align:left;">PL, VP/cota, cotas, cotistas, caixa, passivo</td></tr><tr><td class="" style="text-align:left;">Informes Trimestrais, inclusive 30/09/2026 (Fundos.net)</td><td class="" style="text-align:left;">Carteira de FIIs, CRIs e SPEs; vencimento dos contratos por trimestre</td></tr><tr><td class="" style="text-align:left;">Avisos aos cotistas (rendimentos), jan a dez/26</td><td class="" style="text-align:left;">Distribuição por cota e datas de pagamento</td></tr><tr><td class="" style="text-align:left;">Fatos relevantes: Guarulhos I (26/08/26), AAA (09/11/26), Embu (03/11 e 08/12/26), Osasco e outros</td><td class="" style="text-align:left;">Preços, parcelas, prazos e correção</td></tr><tr><td class="" style="text-align:left;">Proposta da AGE / carta consulta (24/11/26)</td><td class="" style="text-align:left;">Termos de Guarulhos II e Londrina, conflito de interesse, regulamento</td></tr><tr><td class="" style="text-align:left;">Fundamentus, consulta em 24/12/2026</td><td class="" style="text-align:left;">Cotação R$ 98,00 (23/12/26), volume médio de 2 meses R$ 23,5 mi, pares</td></tr><tr><td class="" style="text-align:left;">BCB: Focus (mediana de 2026-12-18) e SGS 4391/433/189/432; coletado em 24/12/2026</td><td class="" style="text-align:left;">Selic, IPCA e IGP-M esperados; CDI e inflação realizados</td></tr></table></div>
+<div class="disclaimer">Esta análise não constitui recomendação de investimento. É material de estudo/apoio à decisão, com premissas e
+fontes declaradas ao longo do documento e no arquivo Excel do estudo (BTLG11_Analise.xlsx). As simulações de preço justo dependem de
+premissas que podem estar erradas. Antes de investir, consulte um profissional habilitado.</div></section>
+</main></div></div>
+<div class="wrap"><div class="foot">Fontes principais: Relatórios Gerenciais e Informes Mensais de nov/25 a nov/26 (Fundos.net/B3) ·
+Série mensal completa, checklist, preço justo e projeção no arquivo BTLG11_Analise.xlsx.</div></div>
+</body></html>
