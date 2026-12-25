@@ -109,7 +109,7 @@
     .painel { background: color-mix(in srgb, var(--surface) 75%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 22px; padding: 1rem; margin-bottom: 1.75rem; display: flex; flex-direction: column; gap: .85rem; }
     .linha { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; }
     .abas { display: flex; gap: .25rem; background: var(--bg); padding: .3rem; border-radius: 99px; }
-    .abas button { border: 0; background: transparent; border-radius: 99px; padding: .55rem 1.5rem; font-family: var(--display); font-weight: 600; font-size: .85rem; color: var(--muted); }
+    .abas button { border: 0; background: transparent; border-radius: 99px; padding: .55rem 1.05rem; font-family: var(--display); font-weight: 600; font-size: .85rem; color: var(--muted); }
     .abas button[aria-pressed="true"] { background: linear-gradient(100deg, var(--c1), var(--c2)); color: #101116; box-shadow: 0 6px 20px color-mix(in srgb, var(--c1) 45%, transparent); }
     .abas .n { opacity: .7; margin-left: .45rem; font-size: .8em; }
     .controles { display: flex; gap: .5rem; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
@@ -168,7 +168,7 @@
     .card:hover .abrir { translate: 5px 0; }
     .vazio { grid-column: 1 / -1; color: var(--muted); padding: 2rem 0; text-align: center; }
 
-    footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 0 1.25rem 6rem; max-width: 760px; margin: 0 auto; }
+    footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 2rem 1.25rem 6rem; max-width: 760px; margin: 0 auto; }
 
     /* Seletor só do protótipo: remover depois de escolher */
     .proto { position: fixed; right: 1rem; bottom: 1rem; z-index: 30; display: flex; align-items: center; gap: .6rem; padding: .5rem .9rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: .78rem; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
@@ -203,7 +203,7 @@
     <div>
       <p class="marca"><span></span>ValorAção</p>
       <h1>Laudos de <em>Valuation</em></h1>
-      <p class="sub">Análises independentes de ações e fundos imobiliários: preço-alvo, cenários, riscos e fontes.</p>
+      <p class="sub">Análises independentes de ações, stocks e fundos imobiliários: preço-alvo, cenários, riscos e fontes.</p>
     </div>
     <div class="cena" aria-hidden="true">
       <div class="palco">
@@ -224,6 +224,7 @@
       <div class="linha">
         <div class="abas" role="group" aria-label="Tipo de ativo">
           <button type="button" data-tipo="acoes">Ações<span class="n"></span></button>
+          <button type="button" data-tipo="stocks">Stocks<span class="n"></span></button>
           <button type="button" data-tipo="fiis">FIIs<span class="n"></span></button>
         </div>
         <div class="controles">
@@ -244,9 +245,6 @@
   </main>
 
   <footer>
-    Preços e indicadores são os da data-base de cada laudo, não são cotações em tempo real.<br>
-    Upside: quanto falta do preço atual até o preço-alvo. P/VP e P/L: estimativa do laudo para 2026 (ou último dado, quando não há). DY: últimos 12 meses ou último ano fechado.<br>
-    “—”: o laudo não traz o número ou ele não se aplica (empresa com prejuízo, por exemplo).<br>
     Material de estudo e apoio à decisão. Não constitui recomendação de investimento.
   </footer>
 
@@ -264,12 +262,13 @@
     const REPO  = 'Valuations';
 
     // Arquivos aceitos na raiz do repositório:
-    //   laudo_TICKER.html                              -> ações
+    //   laudo_TICKER.html                              -> ações (B3) ou stocks (fora da B3 e BDRs)
     //   fii_TICKER.html  ou  "Cobertura TICKER.html"   -> FIIs
     const PADRAO = /^(laudo_|fii_|cobertura[ _]).+\.html$/i;
 
     const ROTULOS = {
       acoes: { todos: 'Todos', pos: 'Compra',   neu: 'Neutro',  neg: 'Venda' },
+      stocks: { todos: 'Todos', pos: 'Compra',  neu: 'Neutro',  neg: 'Venda' },
       fiis:  { todos: 'Todos', pos: 'Investir', neu: 'Cautela', neg: 'Não investir' }
     };
 
@@ -281,7 +280,8 @@
     const comMouse = matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo;
 
     let laudos = [];
-    let tipo = location.hash === '#fiis' ? 'fiis' : 'acoes';
+    const abaDoEndereco = () => ['#stocks', '#fiis'].includes(location.hash) ? location.hash.slice(1) : 'acoes';
+    let tipo = abaDoEndereco();
     let filtro = 'todos';
 
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -299,6 +299,9 @@
       return (t === '0,0' ? '' : n > 0 ? '+' : '−') + t + '%';
     };
 
+    const secao = l => l.fii ? 'fiis'
+      : /^(US\$|€|£)/.test(l.preco) || !/^[A-Z][A-Z0-9]{3}(\d|11)$/.test(l.ticker) ? 'stocks' : 'acoes';
+
     function tom(v) {
       const t = v.toLowerCase();
       if (/não investir|venda|vender|evitar/.test(t)) return 'neg';
@@ -312,7 +315,7 @@
       const l = {
         arquivo, ticker, nome: ticker, setor: '', veredito: '', data: '', ordemData: '',
         fii: !/^laudo_/i.test(arquivo),
-        rotuloPreco: 'Preço atual', preco: '', alvo: '', upside: '', pvp: '', dy: '', rotuloPL: 'P/L', pl: '', payout: ''
+        rotuloPreco: 'Preço atual', preco: '', alvo: '', upside: '', rotuloPVP: 'P/VP', pvp: '', dy: '', rotuloPL: 'P/L', pl: '', payout: ''
       };
       try {
         const res = await fetch(encodeURIComponent(arquivo));
@@ -365,6 +368,10 @@
         // mantém a precisão do laudo (no máximo 2 casas) e sempre com "x"
         const pvpTexto = pvp?.v ?? meta('pvp');
         if (numero(pvpTexto) !== null) l.pvp = pvpTexto.replace(/\s*x$/i, '').replace(/(,\d\d)0+$/, '$1') + 'x';
+        else if (meta('setor-valor')) {
+          l.rotuloPVP = meta('setor-rotulo') || 'Múltiplo';
+          l.pvp = meta('setor-valor');
+        }
         const dyBruto = numero(dy?.v ?? meta('dy'));
         if (dyBruto !== null) l.dy = decimal(dyBruto, 1) + '%';
         l.payout = (dy?.d.match(/payout[^\d]*(\d+(?:,\d+)?%)/i) ?? [])[1] ?? '';
@@ -391,7 +398,7 @@
       // mesma grade nos dois tipos; só o último campo muda (P/L não existe para FII)
       const metricas =
         metrica(l.rotuloPreco, l.preco) + metrica('Preço-alvo', l.alvo) + metrica('Upside', l.upside, corUpside) +
-        metrica('P/VP', l.pvp) + metrica('DY 12m', l.dy) +
+        metrica(l.rotuloPVP, l.pvp) + metrica('DY 12m', l.dy) +
         (l.fii ? metrica('Payout', l.payout) : metrica(l.rotuloPL, l.pl));
 
       return `
@@ -432,11 +439,11 @@
     }
 
     function render(animar = true) {
-      const daAba = laudos.filter(l => l.fii === (tipo === 'fiis'));
+      const daAba = laudos.filter(l => secao(l) === tipo);
 
       abas.forEach(b => {
         b.setAttribute('aria-pressed', b.dataset.tipo === tipo);
-        b.querySelector('.n').textContent = laudos.filter(l => l.fii === (b.dataset.tipo === 'fiis')).length;
+        b.querySelector('.n').textContent = laudos.filter(l => secao(l) === b.dataset.tipo).length;
       });
 
       filtros.innerHTML = Object.entries(ROTULOS[tipo]).map(([chave, nome]) => {
@@ -496,7 +503,7 @@
       filtros.querySelector(`[data-filtro="${filtro}"]`).focus();
     });
     window.addEventListener('hashchange', () => {
-      tipo = location.hash === '#fiis' ? 'fiis' : 'acoes';
+      tipo = abaDoEndereco();
       filtro = 'todos';
       render();
     });
