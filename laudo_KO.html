@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coca-Cola KO — Valuation</title>
+<meta name="card:pl" content="27,0x">
+<meta name="card:pl-base" content="2026E">
+<meta name="card:setor-rotulo" content="EV/EBITDA">
+<meta name="card:setor-valor" content="24,6x">
+<meta name="card:dy" content="2,3%">
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.al-tbl th,table.al-tbl td{text-align:right;} table.al-tbl th:first-child,table.al-tbl td:first-child{text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+<style>
+/* Na tela, tabela larga rola dentro do quadro (a regra de impressão acima é só para o PDF) */
+@media screen{ .tablewrap{overflow-x:auto;} }
+</style>
+<style>details summary{cursor:pointer;color:var(--accent);}
+table.fin.pr-tbl{min-width:0;}
+table.fin.pp-tbl td:nth-child(6){white-space:normal;min-width:220px;}
+table.fin.pr-tbl tr.porque td{border-top:none;padding-top:0;white-space:normal;text-align:left;min-width:0;font-size:0.9em;}
+.pr-tbl .so-pdf{display:none;}
+@media print{
+  details summary{display:block;font-weight:600;list-style:none;}
+  details::details-content{content-visibility:visible;display:block;}
+  .pr-tbl .so-pdf{display:inline;font-weight:600;}
+  .tablewrap:has(.pr-tbl),table.fin.pr-tbl{break-inside:auto;page-break-inside:auto;}
+  tbody.par{break-inside:avoid;page-break-inside:avoid;}
+  .stat-row{grid-template-columns:repeat(5,1fr);}
+  .stat{padding:12px 10px;}
+  .stat .v{font-size:17px;white-space:nowrap;}
+  .stat .k{font-size:10px;}
+  .junto{break-inside:avoid;page-break-inside:avoid;}
+  .foot{font-size:10px;line-height:1.35;padding-top:8px;} .foot li{margin:0;}
+  table.fin.tri{font-size:10.5px;}
+  table.fin.tri th,table.fin.tri td{padding:5px 4px;}
+  table.fin.tri td:first-child{min-width:0;}
+}</style>
+</head>
+<body>
+<a hidden class="voltar-indice" href="index.html#stocks">← Página principal</a>
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow"><span>Equity Research</span><span class="dot"></span><span>Bebidas não alcoólicas · NYSE</span><span class="dot"></span><span>Data-base: 25/12/2026</span></div>
+    <h1>The Coca-Cola Company<span class="ticker">KO</span></h1>
+    <p class="sub">Fluxo de caixa descontado em três cenários, com histórico de 2022 a 2025 e projeção de 2026 a 2030, comparado a pares e a transações.</p>
+    <div class="reco-chip"><span class="arrow">●</span> Neutro — Cenário Base</div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Preço atual</div><div class="v">US$ 94,07</div><div class="d">fechamento de 24/12/2026</div></div>
+      <div class="stat"><div class="k">Preço-alvo (Base)</div><div class="v pos">US$ 107,14</div><div class="d">12 meses</div></div>
+      <div class="stat"><div class="k">Upside (Base)</div><div class="v pos">+13,9%</div><div class="d">sobre o preço atual</div></div>
+      <div class="stat"><div class="k">WACC / Ke (Base)</div><div class="v">6,9% / 7,2%</div><div class="d">g = 4,0%</div></div>
+      <div class="stat"><div class="k">Preço-teto</div><div class="v">US$ 91,07</div><div class="d">15% de margem de segurança</div></div>
+    </div>
+  </div>
+</div>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="toc-title">Sumário</div><a href="#s1"><span class="num">01</span>Resumo</a><a href="#s3"><span class="num">02</span>Setor</a><a href="#s5"><span class="num">03</span>Companhia</a><a href="#s9"><span class="num">04</span>Gráficos</a><a href="#s10"><span class="num">05</span>Riscos</a><a href="#s11"><span class="num">06</span>Financeiro</a><a href="#s14"><span class="num">07</span>Mercado</a><a href="#s15"><span class="num">08</span>Peers</a><a href="#s16"><span class="num">09</span>Sensibilidade</a><a href="#s17"><span class="num">10</span>Fluxo de caixa</a><a href="#s18"><span class="num">11</span>Conclusão</a><a href="#s20"><span class="num">12</span>Disclaimer</a></nav>
+<main>
+<section class="block" id="s1"><div class="block-head"><span class="block-num">01</span><h2>Resumo</h2></div>
+
+<p class="lede">Recomendação <b>Neutro</b>: o negócio é muito bom, mas o preço já reflete boa parte disso. Nosso preço-alvo é US$ 107,14, 13,9% acima de hoje. Compraríamos com folga abaixo de US$ 91,07.</p>
+<div class="grid-2" style="margin-top:20px;">
+<div class="card"><h4 style="margin-top:0;">Destaques da tese</h4><ul class="clean">
+<li>De janeiro a setembro de 2026, a receita subiu 8,6% contra o mesmo período de 2025.</li>
+<li>A companhia espera ao menos US$ 13 bilhões de caixa livre em 2026.</li>
+<li>A margem operacional vai de 31,2% em 2025 para 35,8% em 2030.</li>
+<li>A dívida líquida é baixa: 1,45 vez o lucro operacional antes de depreciação (EBITDA).</li>
+</ul></div>
+<div class="card"><h4 style="margin-top:0;">O que pode dar errado</h4><ul class="clean">
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Um ponto a mais no custo de capital leva o preço a US$ 80,16.</li>
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Disputa fiscal com a Receita dos Estados Unidos (IRS).</li>
+<li><span class="sev medio" style="margin-right:8px;">Médio</span>Dólar forte reduz a receita medida em dólares.</li>
+<li><span class="sev medio" style="margin-right:8px;">Médio</span>Saúde, remédios para emagrecer e impostos sobre açúcar.</li>
+</ul></div></div>
+<div class="pillrow"><span class="pill">Data da análise: 25/12/2026</span><span class="pill">Preço atual: US$ 94,07</span><span class="pill">Preço-alvo Base: US$ 107,14 (+13,9%)</span><span class="pill">Faixa dos cenários: US$ 87,08 a US$ 126,52</span></div>
+<h3>Como chegamos ao preço-alvo</h3>
+<figure class="pp-fig">
+<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Ponte do preço-alvo KO</title><desc id="pp-d">Σ VP dos FCFF explícitos (anos projetados): 47.498; VP do valor terminal (Gordon): 404.574; Enterprise value: 452.072; (−) Dívida líquida na data-base: 25.024; (−) Minoritários e outros ajustes: −35.168; Equity value: 462.216</desc>
+<line x1="24" y1="250.0" x2="756" y2="250.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.5"/>
+<rect x="47.2" y="230.0" width="75.6" height="20.0" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<text x="85.0" y="223.0" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">47.498</text>
+<text x="85.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">10,5% do EV</text>
+<text x="85.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Σ VP dos FCFF</text>
+<text x="85.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">explícitos (anos</text>
+<text x="85.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">projetados)</text>
+<text x="85.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(1)</text>
+<rect x="169.2" y="59.8" width="75.6" height="170.2" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<line x1="122.8" y1="230.0" x2="169.2" y2="230.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="207.0" y="52.8" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">404.574</text>
+<text x="207.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">89,5% do EV</text>
+<text x="207.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">VP do valor</text>
+<text x="207.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">terminal</text>
+<text x="207.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(Gordon)</text>
+<text x="207.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(2)</text>
+<rect x="291.2" y="59.8" width="75.6" height="190.2" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="244.8" y1="59.8" x2="291.2" y2="59.8" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="329.0" y="52.8" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">452.072</text>
+<text x="329.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% do EV</text>
+<text x="329.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Enterprise value</text>
+<text x="329.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(3)</text>
+<rect x="413.2" y="59.8" width="75.6" height="10.5" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="366.8" y1="59.8" x2="413.2" y2="59.8" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="451.0" y="52.8" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−25.024</text>
+<text x="451.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">5,5% do EV</text>
+<text x="451.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Dívida líquida</text>
+<text x="451.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">na data-base</text>
+<text x="451.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(4)</text>
+<rect x="535.2" y="55.6" width="75.6" height="14.8" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
+<line x1="488.8" y1="70.4" x2="535.2" y2="70.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="573.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−35.168</text>
+<text x="573.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">−7,8% do EV</text>
+<text x="573.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Minoritários e</text>
+<text x="573.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">outros ajustes</text>
+<text x="573.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(5)</text>
+<rect x="657.2" y="55.6" width="75.6" height="194.4" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="610.8" y1="55.6" x2="657.2" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="695.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">462.216</text>
+<text x="695.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">102,2% do EV</text>
+<text x="695.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Equity value</text>
+<text x="695.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(6)</text>
+</svg>
+<figcaption>Ponte do preço-alvo KO (Cenário Base, US$ MM): barras verdes somam valor, barras marrons deduzem, barras cinzas são totais. Preço-alvo é o patrimônio dividido pelas ações, US$ 107,14.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin pp-tbl">
+<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do EV (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
+<tr><td style="text-align:left;">(1) Σ VP dos FCFF explícitos (anos projetados)</td><td>43.014</td><td class="pos">47.498</td><td>50.754</td><td>10,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(Valor presente do FCFF [L245, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L247</td></tr>
+<tr><td style="text-align:left;">(2) VP do valor terminal (Gordon)</td><td>322.495</td><td class="pos">404.574</td><td>484.904</td><td>89,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor terminal (perpetuidade) [L248] × Fator de desconto (col. N) [L244]</td><td style="text-align:left;color:var(--ink-faint);">Base!L249</td></tr>
+<tr class="total"><td style="text-align:left;">(3) Enterprise value = (1) + (2)</td><td>365.509</td><td class="pos">452.072</td><td>535.657</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Soma do valor presente dos FCFF [L247] + Valor presente do valor terminal [L249]</td><td style="text-align:left;color:var(--ink-faint);">Base!L250</td></tr>
+<tr><td style="text-align:left;">(4) (−) Dívida líquida na data-base</td><td>25.024</td><td class="pos">25.024</td><td>25.024</td><td>5,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Dívida líquida na data-base [Premissas L41]</td><td style="text-align:left;color:var(--ink-faint);">Base!L251</td></tr>
+<tr><td style="text-align:left;">(5) (−) Minoritários e outros ajustes</td><td>−35.168</td><td class="pos">−35.168</td><td>−35.168</td><td>−7,8%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Não controladores [Base L252] + Outros ajustes líquidos (negativo =… [Base L257]</td><td style="text-align:left;color:var(--ink-faint);">Base!L252</td></tr>
+<tr class="total"><td style="text-align:left;">(6) Equity value = (3) − (4) − (5)</td><td>375.653</td><td class="pos">462.216</td><td>545.802</td><td>102,2%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor da firma (operações) [L250] − Dívida líquida em 02/10/2026 [L251] − Não controladores [L252] − Outros ajustes líquidos (negativo = soma… [L257]</td><td style="text-align:left;color:var(--ink-faint);">Base!L258</td></tr>
+<tr><td style="text-align:left;">(7) (÷) Ações (MM)</td><td>4.314,0</td><td class="pos">4.314,0</td><td>4.314,0</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Ações diluídas (média do 3T26) [Premissas L19]</td><td style="text-align:left;color:var(--ink-faint);">Base!L259</td></tr>
+<tr class="total"><td style="text-align:left;">(8) PREÇO-ALVO (US$/ação) = (6) ÷ (7)</td><td>87,08</td><td class="pos">107,14</td><td>126,52</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor do patrimônio (equity) [L258] ÷ Ações diluídas (MM) [L259]</td><td style="text-align:left;color:var(--ink-faint);">Base!L260</td></tr>
+<tr><td style="text-align:left;">Upside / (downside) vs preço atual</td><td>−7,4%</td><td class="pos">13,9%</td><td>34,5%</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"></td><td style="text-align:left;color:var(--ink-faint);"></td></tr>
+</table></div>
+
+<div class="tablewrap"><table class="fin"><tr><th>Dentro do passo (5), em US$ milhões</th><th>Valor</th><th>Efeito no preço</th></tr><tr><td>Não controladores</td><td>2.161</td><td>reduz</td></tr><tr><td>Dividendo pago em 15/12/2026</td><td>2.280</td><td>reduz</td></tr><tr><td>Caso fiscal com o IRS, valor esperado</td><td>4.406</td><td>reduz</td></tr><tr><td>Participações em outras empresas, após imposto</td><td>41.753</td><td>aumenta</td></tr><tr><td>Venda da engarrafadora africana (CCBA)</td><td>2.262</td><td>aumenta</td></tr></table></div>
+<p class="methodnote">O valor de longo prazo responde por 89,5% do valor das operações. Os três cenários diferem só nas operações; dívida e ajustes são iguais.</p>
+</section>
+<section class="block" id="s3"><div class="block-head"><span class="block-num">02</span><h2>Análise do Setor</h2></div>
+
+<p>Bebidas são compras baratas e frequentes, por isso o consumo oscila pouco com a economia. O que muda mais é o preço que o fabricante consegue repassar.</p>
+<div class="two-col-text">
+<p>Preço e mix de produtos cresceram 11% em 2022, 10% em 2023 e 11% em 2024. Em 2025 foram 4%. Para 2026 esperamos 2%: o ciclo de reajustes fortes acabou.</p>
+<p>A receita depende de volume, preço, câmbio e compra ou venda de negócios. A meta de longo prazo da companhia é de 2 a 3 pontos de volume e 2 a 3 de preço e mix.</p>
+<p>A companhia afirma que embalagens acessíveis estão funcionando. No 3º trimestre de 2026, ela ganhou participação de mercado em valor.</p>
+<p>A concorrência é grande. A PepsiCo é a principal rival em muitos países. Nestlé, Keurig Dr Pepper, Danone, Suntory e Red Bull também disputam o consumidor.</p>
+</div>
+<h3>Cadeia de valor</h3>
+<p>A Coca-Cola é dona das marcas e vende concentrado e xarope. Engarrafadoras parceiras envasam, distribuem e vendem a lojas e restaurantes. A companhia fica com a parte de maior margem.</p>
+<p>Bebidas com suas marcas somam 2,2 bilhões de porções por dia. O mundo consome cerca de 65 bilhões de porções de todas as bebidas.</p>
+<p class="src">Fontes: F02 (relatório anual 10-K de 2025), F05 (resultado do 3º trimestre de 2026), F06 (teleconferência).</p>
+</section>
+<section class="block" id="s5"><div class="block-head"><span class="block-num">03</span><h2>Companhia</h2></div>
+
+<h3>Estrutura societária</h3>
+<p>Não há acionista controlador e há uma só classe de ação, muito líquida. São 4.301,9 milhões de papéis negociados em Nova York.</p>
+<p>A Berkshire Hathaway é a maior acionista conhecida, com 400 milhões de ações (9,3%). O percentual em circulação não é divulgado.</p>
+<p class="src">Fontes: F02, F03 (10-Q do 3º trimestre), F16 (página institucional).</p>
+<h3>Gestão</h3>
+<p>Henrique Braun é o presidente executivo. David Elkins, vindo da Bristol Myers Squibb, assume a diretoria financeira em 02/04/2027. John Murphy segue como presidente até se aposentar.</p>
+<p class="src">Fontes: F05, F17 (comunicado de 23/11/2026).</p>
+<h3>Modelo de negócios (janeiro a setembro de 2026)</h3>
+<div class="grid-3">
+<div class="card"><h4 style="margin-top:0;">América do Norte</h4><p style="font-size:13.5px;margin-bottom:6px;">Maior mercado em receita, com marcas como fairlife e Powerade.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita US$ 15.687 mi · lucro operacional US$ 5.067 mi</p></div>
+<div class="card"><h4 style="margin-top:0;">Europa, Oriente Médio e África</h4><p style="font-size:13.5px;margin-bottom:6px;">Venda de concentrado para engarrafadoras de três continentes.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita US$ 9.356 mi · lucro operacional US$ 3.739 mi</p></div>
+<div class="card"><h4 style="margin-top:0;">América Latina</h4><p style="font-size:13.5px;margin-bottom:6px;">Alta margem, com o México e o Brasil entre os principais mercados.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita US$ 5.475 mi · lucro operacional US$ 3.367 mi</p></div>
+<div class="card"><h4 style="margin-top:0;">Ásia-Pacífico</h4><p style="font-size:13.5px;margin-bottom:6px;">Índia e China puxam o volume.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita US$ 4.652 mi · lucro operacional US$ 1.755 mi</p></div>
+<div class="card"><h4 style="margin-top:0;">Engarrafadoras próprias</h4><p style="font-size:13.5px;margin-bottom:6px;">Operações de fábrica que a companhia ainda consolida, de margem baixa.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita US$ 4.690 mi · lucro operacional US$ 487 mi</p></div>
+<div class="card"><h4 style="margin-top:0;">Corporativo</h4><p style="font-size:13.5px;margin-bottom:6px;">Despesas centrais da companhia.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita US$ 107 mi · lucro operacional US$ −919 mi</p></div>
+</div>
+<p class="src">Fonte: F03, nota de segmentos. As vendas entre segmentos, de US$ 735 milhões, são eliminadas no total.</p>
+<h3>Diferenciais competitivos</h3><ul class="clean">
+<li>Marcas globais: Coca-Cola, Sprite, Fanta, Diet Coke e Coca-Cola Zero Sugar.</li>
+<li>Distribuição em mais de 200 países e territórios.</li>
+<li>Poder de preço: reajustes de dois dígitos de 2022 a 2024, com volume ainda positivo.</li>
+<li>Retorno sobre o capital investido (ROIC) de 23% em 2025, contra custo de capital de 6,9%.</li>
+</ul>
+</section>
+<section class="block" id="s9"><div class="block-head"><span class="block-num">04</span><h2>Gráficos — Receita, EBITDA e dívida</h2></div>
+
+<div class="junto"><p>Receita líquida, em US$ bilhões:</p><div class="bars"><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:71%;"></div></div><div class="val">43,0</div><div class="lbl">2022A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:76%;"></div></div><div class="val">45,8</div><div class="lbl">2023A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:78%;"></div></div><div class="val">47,1</div><div class="lbl">2024A</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:79%;"></div></div><div class="val">47,9</div><div class="lbl">2025A</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:83%;opacity:.45;"></div></div><div class="val">50,3</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:81%;opacity:.45;"></div></div><div class="val">48,8</div><div class="lbl">2027E</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:84%;opacity:.45;"></div></div><div class="val">51,0</div><div class="lbl">2028E</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:88%;opacity:.45;"></div></div><div class="val">53,3</div><div class="lbl">2029E</div></div><div class="bar-col"><div class="bar proj" style="height:100%;"><div class="fill" style="height:92%;opacity:.45;"></div></div><div class="val">55,7</div><div class="lbl">2030E</div></div></div></div>
+<p class="methodnote">Barras claras são projeção do cenário Base. A receita cai em 2027 porque a engarrafadora africana (CCBA) sai das contas.</p>
+<h3>EBITDA e margem</h3>
+<div class="tablewrap"><table class="fin"><tr><th></th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th><th class=colhead-proj>2026E</th><th class=colhead-proj>2027E</th></tr><tr><td>EBITDA comparável (US$ milhões)</td><td>13.605</td><td>14.464</td><td>15.160</td><td>16.063</td><td class=proj>17.518</td><td class=proj>18.017</td></tr><tr><td>Margem EBITDA</td><td>31,6%</td><td>31,6%</td><td>32,2%</td><td>33,5%</td><td class=proj>34,8%</td><td class=proj>36,9%</td></tr></table></div>
+<h3>EBITDA (verde) e dívida líquida (ocre), em US$ bilhões</h3><div class="bars"><div class="bar-col"><div style="display:flex;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center;"><div title="EBITDA" style="width:22px;height:42%;background:var(--accent);border-radius:4px 4px 0 0;"></div><div title="Dívida líquida" style="width:22px;height:85%;background:var(--kraft);border-radius:4px 4px 0 0;"></div></div><div class="val">13,6 · 27,5</div><div class="lbl">2022A</div></div><div class="bar-col"><div style="display:flex;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center;"><div title="EBITDA" style="width:22px;height:44%;background:var(--accent);border-radius:4px 4px 0 0;"></div><div title="Dívida líquida" style="width:22px;height:87%;background:var(--kraft);border-radius:4px 4px 0 0;"></div></div><div class="val">14,5 · 28,4</div><div class="lbl">2023A</div></div><div class="bar-col"><div style="display:flex;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center;"><div title="EBITDA" style="width:22px;height:47%;background:var(--accent);border-radius:4px 4px 0 0;"></div><div title="Dívida líquida" style="width:22px;height:92%;background:var(--kraft);border-radius:4px 4px 0 0;"></div></div><div class="val">15,2 · 30,0</div><div class="lbl">2024A</div></div><div class="bar-col"><div style="display:flex;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center;"><div title="EBITDA" style="width:22px;height:49%;background:var(--accent);border-radius:4px 4px 0 0;"></div><div title="Dívida líquida" style="width:22px;height:91%;background:var(--kraft);border-radius:4px 4px 0 0;"></div></div><div class="val">16,1 · 29,7</div><div class="lbl">2025A</div></div><div class="bar-col"><div style="display:flex;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center;"><div title="EBITDA" style="width:22px;height:54%;background:var(--accent);border-radius:4px 4px 0 0;"></div><div title="Dívida líquida" style="width:22px;height:78%;background:var(--kraft);border-radius:4px 4px 0 0;"></div></div><div class="val">17,5 · 25,5</div><div class="lbl">2026E</div></div><div class="bar-col"><div style="display:flex;align-items:flex-end;gap:4px;height:100%;width:100%;justify-content:center;"><div title="EBITDA" style="width:22px;height:55%;background:var(--accent);border-radius:4px 4px 0 0;"></div><div title="Dívida líquida" style="width:22px;height:72%;background:var(--kraft);border-radius:4px 4px 0 0;"></div></div><div class="val">18,0 · 23,5</div><div class="lbl">2027E</div></div></div>
+</section>
+<section class="block" id="s10"><div class="block-head"><span class="block-num">05</span><h2>Pontos de Risco</h2></div>
+<div class="tablewrap"><table class="risk-table"><tr><th style="width:26%;">Risco</th><th style="width:12%;">Severidade</th><th>Efeito e mitigante</th></tr><tr><td><b>Custo de capital e crescimento de longo prazo</b></td><td><span class="sev alto">Alto</span></td><td>Um ponto a mais tira US$ 26,98 por ação. Mitigante: margem de segurança no preço-teto e notas de crédito A+ e A1.</td></tr><tr><td><b>Caso fiscal com o IRS</b></td><td><span class="sev alto">Alto</span></td><td>Se perder, a alíquota sobe 3,8 pontos. O modelo já desconta metade do risco. Vencer soma US$ 5,23 por ação.</td></tr><tr><td><b>Dólar forte</b></td><td><span class="sev medio">Médio</span></td><td>Repetir o câmbio médio de 2022 a 2025 tira US$ 14,83. Mitigante: proteção cambial e reajuste local de preços.</td></tr><tr><td><b>Saúde, remédios para emagrecer e impostos sobre açúcar</b></td><td><span class="sev medio">Médio</span></td><td>Podem reduzir o volume. Mitigante: versões sem açúcar, águas, isotônicos e lácteos.</td></tr><tr><td><b>Custos de logística e marketing</b></td><td><span class="sev medio">Médio</span></td><td>A companhia cita pressão de custos. Mitigante: programa de produtividade e poder de preço.</td></tr><tr><td><b>Venda de engarrafadoras e abertura de capital na Índia</b></td><td><span class="sev baixo">Baixo</span></td><td>Reduzem a receita contábil, mas melhoram a margem. O efeito de 2027 já está no modelo.</td></tr><tr><td><b>Troca na diretoria financeira em 2027</b></td><td><span class="sev baixo">Baixo</span></td><td>Transição anunciada com antecedência, com o atual diretor ainda na companhia.</td></tr></table></div>
+</section>
+<section class="block" id="s11"><div class="block-head"><span class="block-num">06</span><h2>Análise Financeira</h2></div>
+
+<p>A margem sobe e a dívida cai. A receita contábil cresce pouco porque a companhia vende engarrafadoras; o crescimento orgânico esperado em 2026 é de 6%.</p>
+<h3>Resultado resumido — três anos realizados e dois projetados (Base)</h3><div class="tablewrap"><table class="fin"><tr><th></th><th>2023A</th><th>2024A</th><th>2025A</th><th class=colhead-proj>2026E</th><th class=colhead-proj>2027E</th></tr><tr><td>Receita líquida (US$ milhões)</td><td>45.754</td><td>47.061</td><td>47.941</td><td class=proj>50.338</td><td class=proj>48.828</td></tr><tr><td>EBITDA comparável</td><td>14.464</td><td>15.160</td><td>16.063</td><td class=proj>17.518</td><td class=proj>18.017</td></tr><tr><td>Margem EBITDA</td><td>31,6%</td><td>32,2%</td><td>33,5%</td><td class=proj>34,8%</td><td class=proj>36,9%</td></tr><tr><td>EBIT comparável (lucro operacional)</td><td>13.336</td><td>14.085</td><td>15.013</td><td class=proj>16.461</td><td class=proj>16.992</td></tr><tr><td>Margem operacional</td><td>29,1%</td><td>30,0%</td><td>31,2%</td><td class=proj>32,7%</td><td class=proj>34,8%</td></tr><tr><td>Receita de juros</td><td>907</td><td>988</td><td>786</td><td class=proj>854</td><td class=proj>852</td></tr><tr><td>Despesa de juros</td><td>−1.527</td><td>−1.656</td><td>−1.654</td><td class=proj>−1.456</td><td class=proj>−1.487</td></tr><tr><td>Ganho com participações</td><td>1.691</td><td>1.770</td><td>2.031</td><td class=proj>2.153</td><td class=proj>2.282</td></tr><tr><td>Lucro antes do imposto</td><td>12.952</td><td>13.086</td><td>15.998</td><td class=proj>18.255</td><td class=proj>18.492</td></tr><tr><td>Margem antes do imposto</td><td>28,3%</td><td>27,8%</td><td>33,4%</td><td class=proj>36,3%</td><td class=proj>37,9%</td></tr><tr class=total><td>Lucro líquido</td><td>10.714</td><td>10.631</td><td>13.107</td><td class=proj>15.009</td><td class=proj>14.383</td></tr><tr><td>Margem líquida</td><td>23,4%</td><td>22,6%</td><td>27,3%</td><td class=proj>29,8%</td><td class=proj>29,5%</td></tr><tr><td>Lucro por ação (US$)</td><td>2,47</td><td>2,46</td><td>3,04</td><td class=proj>3,48</td><td class=proj>3,33</td></tr></table></div>
+<h3>Ano em curso — 2026 por trimestre</h3>
+<div class="tablewrap"><table class="fin tri">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (US$ MM) · 1/2</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Receita líquida</td><td>12.472</td><td>13.380</td><td>13.380</td><td class="proj">11.106</td><td>39.232</td><td class="proj">50.338</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>11.129</td><td>12.535</td><td>12.455</td><td>11.822</td><td>36.119</td><td>47.941</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+12,1%</td><td style="white-space:nowrap;">+6,7%</td><td style="white-space:nowrap;">+7,4%</td><td style="white-space:nowrap;">−6,1%</td><td style="white-space:nowrap;">+8,6%</td><td style="white-space:nowrap;">+5,0%</td></tr>
+<tr><td style="text-align:left;">Crescimento orgânico</td><td>10,0%</td><td>6,0%</td><td>7,0%</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>6,0%</td><td>5,0%</td><td>6,0%</td><td>5,0%</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+4,00 p.p.</td><td style="white-space:nowrap;">+1,00 p.p.</td><td style="white-space:nowrap;">+1,00 p.p.</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+<tr><td style="text-align:left;">Volume em caixas unitárias</td><td>3,0%</td><td>5,0%</td><td>5,0%</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>2,0%</td><td>(1,0%)</td><td>1,0%</td><td>1,0%</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+1,00 p.p.</td><td style="white-space:nowrap;">+6,00 p.p.</td><td style="white-space:nowrap;">+4,00 p.p.</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+<tr><td style="text-align:left;">EBIT comparável</td><td>4.300</td><td>4.758</td><td>4.397</td><td class="proj">3.006</td><td>13.455</td><td class="proj">16.461</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>3.787</td><td>4.381</td><td>3.957</td><td>2.888</td><td>12.125</td><td>15.013</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+13,5%</td><td style="white-space:nowrap;">+8,6%</td><td style="white-space:nowrap;">+11,1%</td><td style="white-space:nowrap;">+4,1%</td><td style="white-space:nowrap;">+11,0%</td><td style="white-space:nowrap;">+9,6%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;">Margem operacional comparável (sobre a receita GAAP)</td><td>34,5%</td><td>35,6%</td><td>32,9%</td><td class="proj">27,1%</td><td>34,3%</td><td class="proj">32,7%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>34,0%</td><td>35,0%</td><td>31,8%</td><td>24,4%</td><td>33,6%</td><td>31,3%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+0,45 p.p.</td><td style="white-space:nowrap;">+0,61 p.p.</td><td style="white-space:nowrap;">+1,09 p.p.</td><td style="white-space:nowrap;">+2,63 p.p.</td><td style="white-space:nowrap;">+0,73 p.p.</td><td style="white-space:nowrap;">+1,38 p.p.</td></tr>
+</table></div>
+<div class="tablewrap"><table class="fin tri">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (US$ MM) · 2/2</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Depreciação e amortização</td><td>264</td><td>266</td><td>253</td><td class="proj">274</td><td>783</td><td class="proj">1.057</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>267</td><td>279</td><td>268</td><td>236</td><td>814</td><td>1.050</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">−1,1%</td><td style="white-space:nowrap;">−4,7%</td><td style="white-space:nowrap;">−5,6%</td><td style="white-space:nowrap;">+16,1%</td><td style="white-space:nowrap;">−3,8%</td><td style="white-space:nowrap;">+0,7%</td></tr>
+<tr class="total"><td style="text-align:left;">EBITDA comparável</td><td>4.564</td><td>5.024</td><td>4.650</td><td class="proj">3.280</td><td>14.238</td><td class="proj">17.518</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>4.054</td><td>4.660</td><td>4.225</td><td>3.124</td><td>12.939</td><td>16.063</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+12,6%</td><td style="white-space:nowrap;">+7,8%</td><td style="white-space:nowrap;">+10,1%</td><td style="white-space:nowrap;">+5,0%</td><td style="white-space:nowrap;">+10,0%</td><td style="white-space:nowrap;">+9,1%</td></tr>
+<tr class="total"><td style="text-align:left;">Lucro líquido (acionistas)</td><td>3.924</td><td>4.425</td><td>4.009</td><td class="proj">2.651</td><td>12.358</td><td class="proj">15.009</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>3.330</td><td>3.810</td><td>3.696</td><td>2.271</td><td>10.836</td><td>13.107</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+17,8%</td><td style="white-space:nowrap;">+16,1%</td><td style="white-space:nowrap;">+8,5%</td><td style="white-space:nowrap;">+16,7%</td><td style="white-space:nowrap;">+14,0%</td><td style="white-space:nowrap;">+14,5%</td></tr>
+<tr><td style="text-align:left;">LPA comparável reportado</td><td>0,86</td><td>0,97</td><td>0,91</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>0,73</td><td>0,87</td><td>0,82</td><td>0,58</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">+17,8%</td><td style="white-space:nowrap;">+11,5%</td><td style="white-space:nowrap;">+11,0%</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+<tr><td style="text-align:left;">Dívida líquida (fim do trimestre)</td><td>30.070</td><td>27.172</td><td>25.024</td><td class="proj">25.453</td><td>25.024</td><td class="proj">25.453</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>35.324</td><td>35.149</td><td>31.635</td><td>29.686</td><td>31.635</td><td>29.686</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">contra 2025</td><td style="white-space:nowrap;">−14,9%</td><td style="white-space:nowrap;">−22,7%</td><td style="white-space:nowrap;">−20,9%</td><td style="white-space:nowrap;">−14,3%</td><td style="white-space:nowrap;">−20,9%</td><td style="white-space:nowrap;">−14,3%</td></tr>
+</table></div>
+
+<p class="methodnote">Os três primeiros trimestres são os divulgados (F03, F05). O 4º é a projeção: o ano projetado menos o realizado. Ele tem seis dias a menos que o de 2025.</p>
+<div class="callout warn"><div class="lbl">Leitura</div><p>A comparação do 4º trimestre é distorcida: em 2025 ele teve uma baixa contábil relevante, ligada à marca BodyArmor.</p></div>
+<h3>Quadro setorial (Base)</h3>
+<div class="tablewrap"><table class="fin qs-tbl">
+<tr><th style="text-align:left;">Quadro setorial — Não financeira — perfil genérico</th><th>2023A</th><th>2024A</th><th>2025A</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th style="text-align:left;">Excel (Cenário Base)</th></tr>
+<tr><td style="text-align:left;">Receita líquida (US$ MM)</td><td>45.754</td><td>47.061</td><td>47.941</td><td class="pos">50.338</td><td class="pos">48.828</td><td style="text-align:left;color:var(--ink-faint);">linha 86</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (contra o ano anterior)</td><td>6,4%</td><td>2,9%</td><td>1,9%</td><td class="pos">5,0%</td><td class="neg">−3,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 87</td></tr>
+<tr><td style="text-align:left;">EBITDA (US$ MM)</td><td>14.464</td><td>15.160</td><td>16.063</td><td class="pos">17.518</td><td class="pos">18.017</td><td style="text-align:left;color:var(--ink-faint);">linha 104</td></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>31,6%</td><td>32,2%</td><td>33,5%</td><td class="pos">34,8%</td><td class="pos">36,9%</td><td style="text-align:left;color:var(--ink-faint);">linha 105</td></tr>
+<tr><td style="text-align:left;">EBIT (US$ MM)</td><td>13.336</td><td>14.085</td><td>15.013</td><td class="pos">16.461</td><td class="pos">16.992</td><td style="text-align:left;color:var(--ink-faint);">linha 95</td></tr>
+<tr><td style="text-align:left;">Lucro líquido (US$ MM)</td><td>10.714</td><td>10.631</td><td>13.107</td><td class="pos">15.009</td><td class="pos">14.383</td><td style="text-align:left;color:var(--ink-faint);">linha 120</td></tr>
+<tr><td style="text-align:left;">Margem líquida</td><td>23,4%</td><td>22,6%</td><td>27,3%</td><td class="pos">29,8%</td><td class="pos">29,5%</td><td style="text-align:left;color:var(--ink-faint);">linha 123</td></tr>
+<tr><td style="text-align:left;">Dívida líquida / EBITDA</td><td>2,0x</td><td>2,0x</td><td>1,8x</td><td class="pos">1,5x</td><td class="pos">1,3x</td><td style="text-align:left;color:var(--ink-faint);">linha 304</td></tr>
+<tr><td style="text-align:left;">Cobertura de juros (EBIT / desp. financeira)</td><td>8,7x</td><td>8,5x</td><td>9,1x</td><td class="pos">11,3x</td><td class="pos">11,4x</td><td style="text-align:left;color:var(--ink-faint);">linha 310</td></tr>
+<tr><td style="text-align:left;">ROIC</td><td>22,9%</td><td>23,6%</td><td>23,2%</td><td class="pos">24,0%</td><td class="pos">24,3%</td><td style="text-align:left;color:var(--ink-faint);">linha 307</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>41,3%</td><td>42,8%</td><td>40,7%</td><td class="pos">41,1%</td><td class="pos">35,4%</td><td style="text-align:left;color:var(--ink-faint);">linha 306</td></tr>
+<tr><td style="text-align:left;">Payout</td><td>74,2%</td><td>78,6%</td><td>67,0%</td><td class="pos">60,8%</td><td class="pos">65,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 311</td></tr>
+</table></div>
+<p class="methodnote">Usamos o quadro genérico, pois não há um específico para bebidas. Nenhum indicador ficou sem dado.</p>
+<h3>Endividamento, retorno e cobertura</h3><div class="tablewrap"><table class="fin"><tr><th></th><th>2023A</th><th>2024A</th><th>2025A</th><th class=colhead-proj>2026E</th><th class=colhead-proj>2027E</th></tr><tr><td>Dívida líquida (US$ milhões)</td><td>28.401</td><td>29.951</td><td>29.686</td><td class=proj>25.453</td><td class=proj>23.500</td></tr><tr><td>Dívida líquida / EBITDA</td><td>2,0x</td><td>2,0x</td><td>1,8x</td><td class=proj>1,5x</td><td class=proj>1,3x</td></tr><tr><td>Retorno sobre o patrimônio (ROE)</td><td>41,3%</td><td>42,8%</td><td>40,7%</td><td class=proj>41,1%</td><td class=proj>35,4%</td></tr><tr><td>Retorno sobre o capital investido (ROIC)</td><td>22,9%</td><td>23,6%</td><td>23,2%</td><td class=proj>24,0%</td><td class=proj>24,3%</td></tr><tr><td>EBIT / despesa de juros</td><td>8,7x</td><td>8,5x</td><td>9,1x</td><td class=proj>11,3x</td><td class=proj>11,4x</td></tr><tr><td>Dividendo por ação (US$)</td><td>1,84</td><td>1,94</td><td>2,04</td><td class=proj>2,11</td><td class=proj>2,17</td></tr><tr><td>Payout (parte do lucro distribuída)</td><td>74,2%</td><td>78,6%</td><td>67,0%</td><td class=proj>60,8%</td><td class=proj>65,0%</td></tr></table></div>
+<h3>Vencimentos da dívida e refinanciamento</h3><div class="tablewrap"><table class="fin"><tr><th></th><th class=colhead-proj>2026E</th><th class=colhead-proj>2027E</th><th class=colhead-proj>2028E</th><th class=colhead-proj>2029E</th><th class=colhead-proj>2030E</th></tr><tr><td>Vencimentos contratados</td><td class=proj>1.822</td><td class=proj>4.817</td><td class=proj>2.923</td><td class=proj>2.955</td><td class=proj>3.411</td></tr><tr><td>Emissões novas (negativo = quitou antes)</td><td class=proj>−1.178</td><td class=proj>4.817</td><td class=proj>2.923</td><td class=proj>2.955</td><td class=proj>3.411</td></tr><tr><td>Caixa livre ÷ vencimentos</td><td class=proj>7,1x</td><td class=proj>2,6x</td><td class=proj>4,6x</td><td class=proj>4,8x</td><td class=proj>4,4x</td></tr></table></div>
+<p>A companhia refinancia o que vence. O caixa livre de um único ano cobre ao menos 2,6 vezes os vencimentos daquele ano.</p>
+<p>A taxa média da dívida longa era de 3,3% no fim de 2025, em dólar, euro e franco suíço. Um ponto a mais de juro custaria US$ 120 milhões por ano.</p>
+<p class="methodnote">Notas de crédito: A+ (S&amp;P) e A1 (Moody's). Segundo o 10-K, os títulos não têm restrições relevantes (covenants).</p>
+<h3>Múltiplos</h3><div class="tablewrap"><table class="fin"><tr><th></th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th><th class=colhead-proj>2026E</th><th class=colhead-proj>2027E</th></tr><tr><td>Valor da firma / receita</td><td>7,1x</td><td>6,2x</td><td>6,4x</td><td>6,9x</td><td class=proj>8,6x</td><td class=proj>8,8x</td></tr><tr><td>Valor da firma / EBIT</td><td>24,6x</td><td>21,3x</td><td>21,2x</td><td>22,1x</td><td class=proj>26,2x</td><td class=proj>25,3x</td></tr><tr><td>Valor da firma / EBITDA</td><td>22,4x</td><td>19,6x</td><td>19,7x</td><td>20,6x</td><td class=proj>24,6x</td><td class=proj>23,8x</td></tr><tr><td>Preço / lucro (P/L)</td><td>29,0x</td><td>23,9x</td><td>25,3x</td><td>23,0x</td><td class=proj>27,0x</td><td class=proj>28,2x</td></tr><tr><td>Preço / valor patrimonial</td><td>11,5x</td><td>9,9x</td><td>10,8x</td><td>9,4x</td><td class=proj>11,1x</td><td class=proj>10,0x</td></tr></table></div>
+<p class="methodnote">Preço do fim de cada ano; de 2026 em diante, o preço atual. O valor da firma a mercado não desconta as participações em engarrafadoras, o que eleva esses múltiplos.</p>
+</section>
+<section class="block" id="s14"><div class="block-head"><span class="block-num">07</span><h2>Valor de mercado e consenso</h2></div>
+
+<p>Na bolsa, as ações valem US$ 405,8 bilhões. Pelo modelo, o patrimônio vale US$ 462,2 bilhões: operações de US$ 452,1 bilhões, participações de US$ 41,8 bilhões, menos dívida e ajustes.</p>
+<p>O preço atual embute crescimento de longo prazo de 3,55% ao ano; usamos 4,0%. Com o nosso crescimento, o custo de capital embutido no preço fica entre 6,9% e 7,4%.</p>
+<h3>Nosso Base contra o mercado</h3><div class="tablewrap"><table class="fin"><tr><th>Indicador</th><th>Mercado ou guidance</th><th>Nosso Base</th><th>Diferença</th></tr><tr><td>Receita 2026 (US$ milhões)</td><td>50.440</td><td>50.338</td><td>−0,2%</td></tr><tr><td>Receita 2027 (US$ milhões)</td><td>48.750</td><td>48.828</td><td>+0,2%</td></tr><tr><td>Lucro por ação recorrente 2026 (US$)</td><td>3,35</td><td>3,36</td><td>+0,3%</td></tr><tr><td>Lucro por ação recorrente 2027 (US$)</td><td>3,53</td><td>3,36</td><td>−4,8%</td></tr><tr><td>Caixa livre 2026 (US$ milhões)</td><td>13.000</td><td>12.943</td><td>−0,4%</td></tr><tr><td>Investimento 2026 (US$ milhões)</td><td>2.200</td><td>2.215</td><td>+0,7%</td></tr><tr><td>Preço-alvo, média do mercado (US$)</td><td>101,04</td><td>107,14</td><td>+6,0%</td></tr></table></div>
+<p>Ficamos perto do mercado em receita e caixa. O lucro por ação de 2027 fica abaixo porque o modelo já cobra metade do risco fiscal.</p>
+<p class="methodnote">Consenso e guidance: F05 e F12, consultados em 25/12/2026. A companhia projeta ao menos 5% de crescimento orgânico em 2026; usamos 6%. Não achamos consenso de EBITDA com data.</p>
+<h3>Preços-alvo de bancos</h3>
+<div class="tablewrap"><table class="fin"><tr><th>Casa</th><th>Data</th><th>Recomendação</th><th>Preço-alvo</th></tr><tr><td>UBS</td><td>22/12/2026</td><td>Compra</td><td>US$ 105,00</td></tr><tr><td>TD Cowen</td><td>18/12/2026</td><td>Compra</td><td>US$ 112,00</td></tr><tr><td>BofA</td><td>18/12/2026</td><td>Compra</td><td>US$ 107,00</td></tr><tr><td>Wells Fargo</td><td>16/12/2026</td><td>Compra</td><td>US$ 100,00</td></tr><tr><td>Citi</td><td>16/12/2026</td><td>Compra</td><td>US$ 107,00</td></tr><tr><td>Deutsche Bank</td><td>10/12/2026</td><td>Neutro</td><td>US$ 99,00</td></tr><tr><td>Goldman Sachs</td><td>10/12/2026</td><td>Neutro</td><td>US$ 88,00</td></tr></table></div>
+<p class="methodnote">A mediana é US$ 105,00. Fonte: F12.</p>
+</section>
+<section class="block" id="s15"><div class="block-head"><span class="block-num">08</span><h2>Peers — comparáveis</h2></div>
+
+<p>A Coca-Cola é negociada com prêmio sobre os pares: 24,6 vezes o EBITDA, contra 14,4 na mediana. Pela mediana deles, a ação valeria de US$ 60,94 a US$ 72,98.</p>
+<div class="tablewrap"><table class="fin"><tr><th>Empresa</th><th style=text-align:left>Foco</th><th>Preço</th><th>Valor de mercado (US$ bi)</th><th>EV/EBITDA</th><th>P/L</th><th>Margem EBITDA</th><th>Dív. líq./EBITDA</th></tr><tr class=total><td>Coca-Cola (KO), ano de 2026</td><td style=text-align:left>marcas e concentrado</td><td>US$ 94,07</td><td>405,8</td><td>24,6x</td><td>27,0x</td><td>34,8%</td><td>1,5x</td></tr><tr><td>PepsiCo (PEP)</td><td style=text-align:left>bebidas e salgados</td><td>US$ 141,93</td><td>195,9</td><td>12,3x</td><td>18,0x</td><td>19,5%</td><td>2,1x</td></tr><tr><td>Keurig Dr Pepper (KDP)</td><td style=text-align:left>bebidas</td><td>US$ 33,41</td><td>47,8</td><td>14,7x</td><td>31,6x</td><td>23,2%</td><td>5,8x</td></tr><tr><td>Monster Beverage (MNST)</td><td style=text-align:left>energéticos</td><td>US$ 44,52</td><td>87,3</td><td>28,1x</td><td>40,2x</td><td>31,1%</td><td>−1,2x</td></tr><tr><td>Coca-Cola Europacific Partners (CCEP)</td><td style=text-align:left>engarrafadora</td><td>US$ 116,32</td><td>51,6</td><td>15,6x</td><td>22,6x</td><td>16,5%</td><td>2,9x</td></tr><tr><td>Coca-Cola FEMSA (KOF)</td><td style=text-align:left>engarrafadora</td><td>US$ 112,31</td><td>23,6</td><td>8,7x</td><td>17,5x</td><td>17,8%</td><td>0,9x</td></tr><tr><td>Coca-Cola HBC (CCH)</td><td style=text-align:left>engarrafadora</td><td>US$ 58,82</td><td>22,7</td><td>14,2x</td><td>20,8x</td><td>14,7%</td><td>2,6x</td></tr><tr><td>Mondelez (MDLZ)</td><td style=text-align:left>alimentos de marca</td><td>US$ 63,89</td><td>81,1</td><td>14,1x</td><td>19,9x</td><td>18,0%</td><td>2,9x</td></tr><tr><td>Nestlé (NSRGY)</td><td style=text-align:left>alimentos e bebidas</td><td>US$ 101,30</td><td>257,7</td><td>16,1x</td><td>28,0x</td><td>18,5%</td><td>3,4x</td></tr><tr class=total><td>Mediana dos pares</td><td style=text-align:left></td><td></td><td></td><td>14,4x</td><td>21,7x</td><td>18,3%</td><td>2,8x</td></tr></table></div>
+<p class="methodnote">Pares com os últimos 12 meses (stockanalysis.com, 24/12/2026, F12); a Coca-Cola com o ano de 2026 projetado. EV/EBITDA é o valor da firma sobre o lucro operacional antes de depreciação.</p>
+<h3>Transações do setor</h3>
+<div class="tablewrap"><table class="fin"><tr><th>Alvo</th><th>Data</th><th style=text-align:left>Comprador</th><th>Valor da firma (US$ milhões)</th><th>EV/EBITDA pago</th></tr><tr><td>Britvic (refrigerantes, Reino Unido)</td><td>08/07/2024</td><td style=text-align:left>Carlsberg</td><td>5.260</td><td>13,5x</td></tr><tr><td>Coca-Cola Beverages Africa (engarrafadora)</td><td>21/10/2025</td><td style=text-align:left>Coca-Cola HBC</td><td>4.646</td><td>10,0x</td></tr><tr><td>Alani Nu (energéticos, EUA)</td><td>20/02/2025</td><td style=text-align:left>Celsius</td><td>1.650</td><td>19,0x</td></tr></table></div>
+<p class="methodnote">Fontes: F09, F10 e F11. A compra da JDE Peet's pela Keurig Dr Pepper ficou de fora por falta do múltiplo divulgado.</p>
+<h3>Coca-Cola contra a média do setor</h3>
+<figure class="radar-fig">
+<svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="rd-t">Benchmarking Coca-Cola vs Média Setor</title><desc id="rd-d">Margem EBITDA: Coca-Cola 67% × Média Setor 40%; ROE: Coca-Cola 68% × Média Setor 37%; Inverso Dív. líq./EBITDA: Coca-Cola 54% × Média Setor 39%; CAPEX/Receita (menor = mais leve): Coca-Cola 82% × Média Setor 85%; Crescimento da receita (12m): Coca-Cola 30% × Média Setor 52%</desc>
+<polygon points="380.0,205.0 418.0,232.6 403.5,277.4 356.5,277.4 342.0,232.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,165.0 456.1,220.3 427.0,309.7 333.0,309.7 303.9,220.3" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,125.0 494.1,207.9 450.5,342.1 309.5,342.1 265.9,207.9" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,85.0 532.2,195.6 474.0,374.4 286.0,374.4 227.8,195.6" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<line x1="380.0" y1="245" x2="380.0" y2="85.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="532.2" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="474.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="286.0" y2="374.4" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="227.8" y2="195.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<polygon points="380.0,181.2 436.1,226.8 417.0,296.0 300.5,354.4 300.6,219.2" style="fill:var(--ink-muted,#4A5550);stroke:var(--ink-muted,#4A5550)" fill-opacity="0.1" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="380.0" cy="181.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="436.1" cy="226.8" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="417.0" cy="296.0" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="300.5" cy="354.4" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="300.6" cy="219.2" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<polygon points="380.0,137.8 483.3,211.4 430.6,314.6 302.5,351.6 334.8,230.3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.2" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="380.0" cy="137.8" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="483.3" cy="211.4" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="430.6" cy="314.6" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="302.5" cy="351.6" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="334.8" cy="230.3" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<text x="380.0" y="70.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">Margem EBITDA</tspan></text>
+<text x="551.2" y="189.4" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="551.2" dy="0">ROE</tspan></text>
+<text x="485.8" y="404.6" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="485.8" dy="0">Inverso Dív.</tspan><tspan x="485.8" dy="17">líq./EBITDA</tspan></text>
+<text x="274.2" y="404.6" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="274.2" dy="0">CAPEX/Receita (menor</tspan><tspan x="274.2" dy="17">= mais leve)</tspan></text>
+<text x="208.8" y="181.4" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="208.8" dy="0">Crescimento da</tspan><tspan x="208.8" dy="17">receita (12m)</tspan></text>
+<line x1="195.0" y1="476" x2="230.0" y2="476" style="stroke:var(--accent,#2F5D50)" stroke-width="5" stroke-linecap="round"/><text x="238.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Coca-Cola</text>
+<line x1="400.0" y1="476" x2="435.0" y2="476" style="stroke:var(--ink-muted,#4A5550)" stroke-width="5" stroke-linecap="round"/><text x="443.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Média Setor</text>
+</svg>
+<figcaption>Benchmarking Coca-Cola vs Média Setor — score 0–100% por banda fixa (100% é o melhor extremo; eixos "menor é melhor" invertidos). Valores no quadro abaixo.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin radar-tbl">
+<tr><th style="text-align:left;">Indicador (eixo do radar)</th><th>Coca-Cola</th><th>Média Setor</th><th>Score Coca-Cola</th><th>Score setor</th></tr>
+<tr><td style="text-align:left;">Margem EBITDA</td><td>33,5%</td><td>19,9%</td><td>67%</td><td>40%</td></tr>
+<tr><td style="text-align:left;">ROE</td><td>40,7%</td><td>22,1%</td><td>68%</td><td>37%</td></tr>
+<tr><td style="text-align:left;">Inverso Dív. líq./EBITDA</td><td>1,8x</td><td>2,4x</td><td>54%</td><td>39%</td></tr>
+<tr><td style="text-align:left;">CAPEX/Receita (menor = mais leve)</td><td>4,4%</td><td>3,9%</td><td>82%</td><td>85%</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (12m)</td><td>1,9%</td><td>10,9%</td><td>30%</td><td>52%</td></tr>
+</table></div>
+
+<p class="methodnote">Nota de 0 a 100% por faixa fixa; quanto mais longe do centro, melhor. A companhia ganha em margem, retorno e dívida, e perde em crescimento recente.</p>
+<div class="callout"><div class="lbl">Leitura da tese</div><p>O prêmio se apoia em margem maior, retorno alto e marcas que sustentam preço. Ele também limita a alta: se o mercado passar a pagar o múltiplo dos pares, a queda é grande.</p></div>
+</section>
+<section class="block" id="s16"><div class="block-head"><span class="block-num">09</span><h2>Sensibilidade e alavancas</h2></div>
+
+<p>O preço depende muito das duas premissas de longo prazo. Um ponto a mais no custo de capital tira US$ 26,98 por ação.</p>
+<h3>Custo de capital e crescimento na perpetuidade</h3>
+<div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ g</th><th>3,5%</th><th>3,8%</th><th>4,0%</th><th>4,2%</th><th>4,5%</th></tr><tr><th>5,9%</th><td>US$ 130,91</td><td>US$ 145,00</td><td>US$ 162,85</td><td>US$ 186,17</td><td>US$ 217,95</td></tr><tr><th>6,4%</th><td>US$ 108,59</td><td>US$ 117,89</td><td>US$ 129,14</td><td>US$ 143,03</td><td>US$ 160,62</td></tr><tr><th>6,9%</th><td>US$ 92,88</td><td>US$ 99,44</td><td class=hl>US$ 107,14</td><td>US$ 116,31</td><td>US$ 127,40</td></tr><tr><th>7,4%</th><td>US$ 81,22</td><td>US$ 86,08</td><td>US$ 91,66</td><td>US$ 98,13</td><td>US$ 105,72</td></tr><tr><th>7,9%</th><td>US$ 72,22</td><td>US$ 75,95</td><td>US$ 80,16</td><td>US$ 84,96</td><td>US$ 90,46</td></tr></table></div>
+<h3>Custo de capital e múltiplo de saída (EV/EBITDA)</h3>
+<div class="tablewrap"><table class="sensitivity"><tr><th>WACC \ múltiplo</th><th>18x</th><th>19x</th><th>20x</th><th>21x</th><th>22x</th></tr><tr><th>5,9%</th><td>US$ 83,65</td><td>US$ 87,54</td><td>US$ 91,43</td><td>US$ 95,33</td><td>US$ 99,22</td></tr><tr><th>6,4%</th><td>US$ 82,21</td><td>US$ 86,03</td><td>US$ 89,85</td><td>US$ 93,67</td><td>US$ 97,48</td></tr><tr><th>6,9%</th><td>US$ 80,80</td><td>US$ 84,55</td><td class=hl>US$ 88,30</td><td>US$ 92,04</td><td>US$ 95,79</td></tr><tr><th>7,4%</th><td>US$ 79,43</td><td>US$ 83,10</td><td>US$ 86,78</td><td>US$ 90,46</td><td>US$ 94,14</td></tr><tr><th>7,9%</th><td>US$ 78,08</td><td>US$ 81,69</td><td>US$ 85,30</td><td>US$ 88,91</td><td>US$ 92,52</td></tr></table></div>
+<p class="methodnote">Célula destacada: combinação próxima do cenário Base. A segunda tabela troca o crescimento eterno por um preço de saída em 2030.</p>
+<h3>O que reduz e o que aumenta o preço-alvo</h3>
+<p>Preço-alvo Base <b>US$ 107,14</b> contra o consenso (mediana) de <b>US$ 105,00</b>: US$ 2,14 acima do consenso.</p>
+<h4>O que reduz o preço-alvo</h4>
+<div class="tablewrap"><table class="fin al-tbl"><tr><th style="text-align:left;">Teste (uma premissa por vez)</th><th>Premissa no Base</th><th>Testado</th><th>Preço-alvo</th><th>Efeito</th><th>vs consenso</th><th>Excel</th></tr>
+<tr><td style="text-align:left;">WACC 1 ponto maior</td><td>6,88%</td><td>7,88%</td><td>US$ 80,16</td><td class="neg">−US$ 26,98</td><td>−23,7%</td><td style="color:var(--ink-faint);">linha 110</td></tr>
+<tr><td style="text-align:left;">WACC +0,5 p.p.</td><td>6,88%</td><td>7,38%</td><td>US$ 91,66</td><td class="neg">−US$ 15,49</td><td>−12,7%</td><td style="color:var(--ink-faint);">linha 164</td></tr>
+<tr><td style="text-align:left;">Câmbio como a média de 2022-2025 (−4,5% a.a.)</td><td>1,0% → −1,0%</td><td>1,0% → −4,5%</td><td>US$ 92,31</td><td class="neg">−US$ 14,83</td><td>−12,1%</td><td style="color:var(--ink-faint);">linha 106</td></tr>
+<tr><td style="text-align:left;">Perpetuidade 0,5 ponto menor</td><td>4,00%</td><td>3,50%</td><td>US$ 92,88</td><td class="neg">−US$ 14,26</td><td>−11,5%</td><td style="color:var(--ink-faint);">linha 109</td></tr>
+<tr><td style="text-align:left;">Margem operacional comparável: repetir 2025 (último ano realizado)</td><td>32,7% → 35,8%</td><td>31,2%</td><td>US$ 93,08</td><td class="neg">−US$ 14,07</td><td>−11,4%</td><td style="color:var(--ink-faint);">linha 121</td></tr>
+<tr><td style="text-align:left;">Margem parada no nível de 2026 depois da venda</td><td>32,7% → 35,8%</td><td>32,7%</td><td>US$ 97,66</td><td class="neg">−US$ 9,48</td><td>−7,0%</td><td style="color:var(--ink-faint);">linha 107</td></tr>
+<tr><td style="text-align:left;">Volume de concentrado vendido: repetir 2025 (último ano realizado)</td><td>4,0% → 2,5%</td><td>1,0%</td><td>US$ 98,46</td><td class="neg">−US$ 8,68</td><td>−6,2%</td><td style="color:var(--ink-faint);">linha 111</td></tr>
+<tr><td style="text-align:left;">Efeito do câmbio na receita: repetir 2025 (último ano realizado)</td><td>1,0% → −1,0%</td><td>−2,0%</td><td>US$ 99,47</td><td class="neg">−US$ 7,68</td><td>−5,3%</td><td style="color:var(--ink-faint);">linha 115</td></tr>
+<tr><td style="text-align:left;">IRS: a Coca-Cola perde o caso (100%)</td><td>50,0%</td><td>100,0%</td><td>US$ 101,91</td><td class="neg">−US$ 5,23</td><td>−2,9%</td><td style="color:var(--ink-faint);">linha 104</td></tr>
+<tr><td style="text-align:left;">Preço e mix no piso da meta (2%)</td><td>2,0% → 3,0%</td><td>2,0%</td><td>US$ 102,35</td><td class="neg">−US$ 4,79</td><td>−2,5%</td><td style="color:var(--ink-faint);">linha 108</td></tr>
+</table></div>
+<h4>O que aumenta o preço-alvo</h4>
+<div class="tablewrap"><table class="fin al-tbl"><tr><th style="text-align:left;">Teste (uma premissa por vez)</th><th>Premissa no Base</th><th>Testado</th><th>Preço-alvo</th><th>Efeito</th><th>vs consenso</th><th>Excel</th></tr>
+<tr><td style="text-align:left;">Crescimento na perpetuidade (g) +0,25 p.p.</td><td>4,00%</td><td>4,25%</td><td>US$ 116,31</td><td class="pos">+US$ 9,17</td><td>+10,8%</td><td style="color:var(--ink-faint);">linha 165</td></tr>
+<tr><td style="text-align:left;">Preço e mix: repetir 2025 (último ano realizado)</td><td>2,0% → 3,0%</td><td>4,0%</td><td>US$ 113,07</td><td class="pos">+US$ 5,93</td><td>+7,7%</td><td style="color:var(--ink-faint);">linha 113</td></tr>
+<tr><td style="text-align:left;">Volume de concentrado vendido +1 p.p. (todos os anos)</td><td>4,0% → 2,5%</td><td>5,0% → 3,5%</td><td>US$ 112,59</td><td class="pos">+US$ 5,45</td><td>+7,2%</td><td style="color:var(--ink-faint);">linha 112</td></tr>
+<tr><td style="text-align:left;">Preço e mix +1 p.p. (todos os anos)</td><td>2,0% → 3,0%</td><td>3,0% → 4,0%</td><td>US$ 112,59</td><td class="pos">+US$ 5,45</td><td>+7,2%</td><td style="color:var(--ink-faint);">linha 114</td></tr>
+<tr><td style="text-align:left;">Efeito do câmbio na receita +1 p.p. (todos os anos)</td><td>1,0% → −1,0%</td><td>2,0% → 0,0%</td><td>US$ 112,59</td><td class="pos">+US$ 5,45</td><td>+7,2%</td><td style="color:var(--ink-faint);">linha 116</td></tr>
+<tr><td style="text-align:left;">Aquisições, desinvestimentos e estrutura +1 p.p. (todos os anos)</td><td>−2,0% → 0,0%</td><td>−1,0% → 1,0%</td><td>US$ 112,59</td><td class="pos">+US$ 5,45</td><td>+7,2%</td><td style="color:var(--ink-faint);">linha 118</td></tr>
+<tr><td style="text-align:left;">IRS: a Coca-Cola vence o caso (0%)</td><td>50,0%</td><td>0,0%</td><td>US$ 112,37</td><td class="pos">+US$ 5,23</td><td>+7,0%</td><td style="color:var(--ink-faint);">linha 105</td></tr>
+<tr><td style="text-align:left;">Aquisições, desinvestimentos e estrutura: repetir 2025 (último ano realizado)</td><td>−2,0% → 0,0%</td><td>−1,0%</td><td>US$ 112,37</td><td class="pos">+US$ 5,22</td><td>+7,0%</td><td style="color:var(--ink-faint);">linha 117</td></tr>
+</table></div>
+<p class="methodnote">Calculado ao vivo pelo Excel, na aba Cenários. Cada teste altera uma premissa por vez no modelo do Cenário Base. Os efeitos não se somam. "vs consenso" mostra onde o preço-alvo ficaria, com aquela mudança, em relação à mediana do consenso. Premissa, fonte e motivo de cada teste estão no Excel.</p>
+<p class="methodnote">A premissa mais discutível para cima é o preço: repetir 2025 somaria alta relevante, mas os trimestres de 2026 mostram reajuste menor. Para baixo, o câmbio: ele tirou receita em quatro anos seguidos.</p>
+</section>
+<section class="block" id="s17"><div class="block-head"><span class="block-num">10</span><h2>Fluxo de caixa descontado</h2></div>
+
+<p>Descontamos o caixa que as operações geram depois do investimento, ao custo médio de capital de 6,9%. As participações em engarrafadoras entram à parte, a valor de mercado.</p>
+<h3>Premissas que sustentam o preço</h3>
+<style>.pr-tbl details summary{cursor:pointer;color:var(--accent);white-space:nowrap;}.pr-tbl details[open] summary{margin-bottom:4px;}@media print{.pr-tbl details summary{display:none;}.pr-tbl details::details-content{content-visibility:visible;display:block;}}</style>
+<div class="tablewrap"><table class="fin pr-tbl">
+<tr><th style="text-align:left;">Premissa que move o preço</th><th>Histórico (último ano)</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th></tr>
+<tbody class="par"><tr><td style="text-align:left;">Volume de concentrado vendido<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>1,0%</td><td>3,5% → 1,5%</td><td class="pos">4,0% → 2,5%</td><td>4,5% → 3,0%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>2026 em 4%, acima de 2023-2025 (1% a 2%): 9 meses em 6%, mas o 4º tri tem seis dias a menos. Depois 2% a 2,5%, piso da meta de 2 a 3 pontos. Cairia se o volume de caixas parasse.<br><em>Fonte: F06</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Preço e mix<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>4,0%</td><td>2,0% → 2,5%</td><td class="pos">2,0% → 3,0%</td><td>2,0% → 3,5%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>Abaixo de 2023-2025 (4% a 11%), que tinha economias de inflação muito alta. 2% em 2026 (1% a 2% nos trimestres já divulgados); depois 3% a 3,5%, no teto da meta de 2 a 3 pontos.<br><em>Fonte: F06</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Efeito do câmbio na receita<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>−2,0%</td><td>1,0% → −1,5%</td><td class="pos">1,0% → −1,0%</td><td>1,0% → −0,5%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>Melhor que 2023-2025 (-5% a -2%): vento a favor de cerca de 1% em 2026 (guidance), leve perda em 2027 e -1% a.a. depois. Repetir o passado está nas alavancas.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Aquisições, desinvestimentos e estrutura<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>−1,0%</td><td>−2,0% → 0,0%</td><td class="pos">−2,0% → 0,0%</td><td>−2,0% → 0,0%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>Guidance de -2% em 2026 e -8% em 2027 com a saída da CCBA (fora da faixa de -4% a -1% de 2023-2025); zero depois, sem operação anunciada. Igual nos três.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Margem bruta comparável<span style="color:var(--ink-faint);"> (% receita)</span></td><td>61,4%</td><td>62,0% → 62,8%</td><td class="pos">62,3% → 64,0%</td><td>62,5% → 64,6%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>Sai de 61,4% (2025) para 64%, acima de 2023-2025, com a saída da engarrafadora africana, de margem baixa. Muda custo e despesa, não a margem operacional.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Margem operacional comparável<span style="color:var(--ink-faint);"> (% receita)</span></td><td>31,2%</td><td>32,4% → 34,3%</td><td class="pos">32,7% → 35,8%</td><td>32,9% → 36,4%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>Acima de 2023-2025 (29% a 31%): 2026 em 32,7% (9 meses em 34,3%; 4º tri é o mais fraco). Sem a CCBA sobe cerca de 2 pontos em 2027 e depois ganha pouco.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Itens fora do resultado comparável (caixa)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>−2,6%</td><td>−0,3%</td><td class="pos">−0,3%</td><td>−0,3%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>Bem menor que 2023-2025 (-9% a -3%), que tinha baixas sem caixa. Fica só o programa de produtividade, que é caixa: US$ 97 a 164 milhões por ano. Igual nos três.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Itens fora do comparável nos 9 meses de 2026<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>41</td><td class="pos">41</td><td>41</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Lucro operacional GAAP menos o comparável, somando os três trimestres.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Receita líquida dos 9 meses de 2026<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>39.232</td><td class="pos">39.232</td><td>39.232</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Soma do 1º, 2º e 3º trimestres de 2026 divulgados.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Alíquota efetiva subjacente de IR<span style="color:var(--ink-faint);"> (%)</span></td><td>20,6%</td><td>19,7% → 20,0%</td><td class="pos">19,7% → 20,0%</td><td>19,7% → 20,0%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>Guidance de 19,7% para 2026; 20% depois (histórico comparável de 18,6% a 20,6%). Igual nos três.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Chance de a Coca-Cola perder o caso do IRS<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>50,0%</td><td class="pos">50,0%</td><td>50,0%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Julgamento do analista)</summary><span class="so-pdf">Julgamento do analista. </span>A companhia julga mais provável vencer, mas perdeu na Corte Fiscal; o modelo usa 50%. Muda com a decisão da apelação, ouvida em 25/06/2026.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Aumento da alíquota se o IRS vencer<span style="color:var(--ink-faint);"> (p.p.)</span></td><td>—</td><td>0,0% → 3,8%</td><td class="pos">0,0% → 3,8%</td><td>0,0% → 3,8%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>A empresa estima 3,8 pontos a mais se a metodologia do IRS valer. Em 2026 não entra: o que vale para o ano está na ponte.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Depreciação e amortização<span style="color:var(--ink-faint);"> (% receita)</span></td><td>2,2%</td><td>2,1%</td><td class="pos">2,1%</td><td>2,1%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>2,1%, abaixo de 2023-2025 (2,2% a 2,5%): 2,0% nos 9 meses de 2026, e a saída da engarrafadora reduz o imobilizado. Igual nos três.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Fim do 1º exercício projetado<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>31/12/2026</td><td class="pos">31/12/2026</td><td>31/12/2026</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Exercício social igual ao ano civil.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Data-base do balanço (última dívida líquida reportada)<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>02/10/2026</td><td class="pos">02/10/2026</td><td>02/10/2026</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Fim do 3º trimestre fiscal de 2026; só entram fluxos posteriores a esta data.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Capex de manutenção (igual à depreciação)<span style="color:var(--ink-faint);"> (% receita)</span></td><td>2,2%</td><td>2,1%</td><td class="pos">2,1%</td><td>2,1%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Julgamento do analista)</summary><span class="so-pdf">Julgamento do analista. </span>A empresa não separa: a manutenção é tomada igual à depreciação (2,1%), abaixo de 2023-2025 pela saída da engarrafadora.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Capex de expansão<span style="color:var(--ink-faint);"> (% receita)</span></td><td>2,2%</td><td>2,3% → 1,9%</td><td class="pos">2,3% → 2,0%</td><td>2,3% → 2,1%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Guidance da companhia)</summary><span class="so-pdf">Guidance da companhia. </span>2026 soma 4,4% da receita (guidance de cerca de US$ 2,2 bilhões), acima de 2023-2025 (até 2,2% de expansão); depois 4,1%, sem a engarrafadora africana.<br><em>Fonte: F05</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Capex já realizado em 2026 (9 meses)<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>1.063</td><td class="pos">1.063</td><td>1.063</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Fluxo de caixa do 10-Q; sai do capex do período parcial.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Prazo de recebimento<span style="color:var(--ink-faint);"> (dias)</span></td><td>23,13</td><td>26</td><td class="pos">26</td><td>26</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>Entre 23 e 30 dias em 2022-2025. Igual nos três.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Prazo de estoques (sobre o custo)<span style="color:var(--ink-faint);"> (dias)</span></td><td>87,17</td><td>88</td><td class="pos">88</td><td>88</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>Entre 86 e 94 dias em 2022-2025. Igual nos três.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Despesas antecipadas e outros<span style="color:var(--ink-faint);"> (% receita)</span></td><td>5,1%</td><td>5,0%</td><td class="pos">5,0%</td><td>5,0%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>5% da receita, abaixo de 2023-2025 (5,1% a 11,4%): os anos altos tinham instrumentos de hedge maiores; 5,1% em 2025. Igual nos três.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Contas a pagar e provisões<span style="color:var(--ink-faint);"> (% receita)</span></td><td>30,9%</td><td>31,0%</td><td class="pos">31,0%</td><td>31,0%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>30,9% em 2025. 2024 (46%) tinha o passivo de US$ 6 bilhões da fairlife, pago em 2025. Igual nos três.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Imposto de renda a pagar<span style="color:var(--ink-faint);"> (% receita)</span></td><td>—</td><td>577</td><td class="pos">577</td><td>577</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Histórico (média/tendência))</summary><span class="so-pdf">Histórico (média/tendência). </span>1,1% em 2025, já sem as parcelas do imposto de transição de 2017. Igual nos três.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Capital de giro na data-base<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>−5.754</td><td class="pos">−5.754</td><td>−5.754</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Negativo: a companhia recebe antes de pagar; ponto de partida do período parcial.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">WACC<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>6,88%</td><td class="pos">6,88%</td><td>6,88%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Consenso de mercado)</summary><span class="so-pdf">Consenso de mercado. </span>Mesmo WACC nos três cenários: a diferença entre eles vem da operação.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Data do valuation<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>25/12/2026</td><td class="pos">25/12/2026</td><td>25/12/2026</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Julgamento do analista)</summary><span class="so-pdf">Julgamento do analista. </span>Data da análise: referência do preço de mercado e dos prazos de desconto.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Crescimento na perpetuidade (g)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>3,75%</td><td class="pos">4,00%</td><td>4,25%</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Macro (mercado))</summary><span class="so-pdf">Macro (mercado). </span>Inflação implícita dos EUA de 2,17% mais cerca de 1,8% de crescimento real, abaixo do algoritmo orgânico da empresa (4% a 6%) por causa do câmbio. Se o crescimento orgânico cair de forma duradoura, o g deixa de valer.<br><em>Fonte: F13</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Dívida líquida na data-base<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>25.024</td><td class="pos">25.024</td><td>25.024</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Dívida bruta de US$ 41,6 bilhões menos caixa e aplicações. Dívida da CCBA está em passivos mantidos para venda e não entra.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Participação de não controladores (contábil)<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>2.161</td><td class="pos">2.161</td><td>2.161</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Valor contábil em 02/10/2026; mantido inteiro, embora inclua parte da CCBA vendida depois (conservador).<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Dividendo pago após a data-base<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>2.280</td><td class="pos">2.280</td><td>2.280</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Dividendo por ação vezes ações em circulação.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Exposição adicional estimada (2010-2025)<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>14.000</td><td class="pos">14.000</td><td>14.000</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Estimativa da companhia se a metodologia do IRS prevalecer, em dez/2025.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Exposição adicional acumulada em 2026 (9 meses)<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>1.400</td><td class="pos">1.400</td><td>1.400</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Acréscimo divulgado no 10-Q de 2026.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Depósito pago ao IRS em 2024 (anos 2007-2009), com juros<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>6.000</td><td class="pos">6.000</td><td>6.000</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Volta ao caixa se a companhia vencer a apelação.<br><em>Fonte: F02</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Juros a receber sobre o depósito<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>589</td><td class="pos">589</td><td>589</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Saldo em 02/10/2026; também volta se vencer.<br><em>Fonte: F03</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Participações líquidas de imposto<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>41.753</td><td class="pos">41.753</td><td>41.753</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Julgamento do analista)</summary><span class="so-pdf">Julgamento do analista. </span>Somadas ao valor da companhia; o resultado delas fica fora do fluxo operacional para não contar duas vezes.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">CCBA: caixa recebido<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>1.412</td><td class="pos">1.412</td><td>1.412</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>Entrou depois da data-base; a dívida líquida ainda não o contém.<br><em>Fonte: F08</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">CCBA: valor da fatia mantida<span style="color:var(--ink-faint);"> (US$ MM)</span></td><td>—</td><td>850</td><td class="pos">850</td><td>850</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Julgamento do analista)</summary><span class="so-pdf">Julgamento do analista. </span>A fatia de 25% mantida é avaliada ao mesmo preço pago na transação, o dado de mercado mais recente.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="par"><tr><td style="text-align:left;">Ações diluídas (média do 3T26)<span style="color:var(--ink-faint);"> (MM)</span></td><td>—</td><td>4.314,0</td><td class="pos">4.314,0</td><td>4.314,0</td></tr><tr class="porque"><td colspan="5"><details><summary>Por que (Regulatório/contratual)</summary><span class="so-pdf">Regulatório/contratual. </span>4,31 bilhões diluídas no 3T26; em circulação eram 4,30 bilhões em 26/10/2026. Classe única, capital pulverizado.<br><em>Fonte: F03</em></details></td></tr></tbody>
+</table></div>
+<h3>Custo de capital</h3><div class="tablewrap"><table class="fin"><tr><th>Componente</th><th>Valor</th><th>Fonte e data</th></tr><tr><td>Taxa livre de risco (EUA)</td><td>4,1%</td><td>Fernandez, via wacc.less.style, 25/12/2026</td></tr><tr><td>Prêmio de risco de mercado</td><td>5,5%</td><td>Fernandez, via wacc.less.style</td></tr><tr><td>Beta sem dívida (bebidas não alcoólicas)</td><td>0,52</td><td>Damodaran</td></tr><tr><td>Beta com a dívida da companhia</td><td>0,56</td><td>Cálculo do site</td></tr><tr><td>Prêmio de tamanho</td><td>−0,01%</td><td>Kroll</td></tr><tr class=total><td>Custo do capital próprio (Ke)</td><td>7,16%</td><td>Cálculo do site</td></tr><tr><td>Juro do título americano de 10 anos</td><td>5,02%</td><td>Federal Reserve, 22/12/2026</td></tr><tr><td>Prêmio da dívida (nota AAA pela cobertura de juros)</td><td>0,40%</td><td>Tabela Damodaran</td></tr><tr><td>Custo da dívida depois do imposto</td><td>4,03%</td><td>Imposto de 25,63%</td></tr><tr><td>Peso do capital próprio</td><td>91%</td><td>Valor de mercado</td></tr><tr class=total><td>Custo médio de capital (WACC)</td><td>6,88%</td><td>Conferência no site: 6,89%</td></tr></table></div>
+<p class="methodnote">A mediana do beta dos pares é 0,37; usamos o do setor, mais conservador. A companhia não divulga o próprio custo de capital.</p>
+<ul class="clean">
+<li><b>Receita:</b> cresce 5% em 2026, cai 3% em 2027 com a venda da CCBA e volta a 4,5% ao ano.</li>
+<li><b>Margem:</b> sobe de 31,2% para 35,8%, quase toda pela saída da engarrafadora de margem baixa.</li>
+<li><b>Investimento:</b> perto de 4% da receita, em linha com a orientação de cerca de US$ 2,2 bilhões em 2026.</li>
+</ul>
+<h3>Do valor das operações ao preço-alvo</h3><div class="tablewrap"><table class="fin"><tr><th>Do valor das operações ao preço (Base, US$ milhões)</th><th>Valor</th></tr><tr><td>Caixas de 2026 a 2030 a valor presente</td><td>47.498</td></tr><tr><td>Valor de longo prazo a valor presente</td><td>404.574</td></tr><tr class=total><td>Valor das operações</td><td>452.072</td></tr><tr><td>Dívida líquida em 02/10/2026</td><td>−25.024</td></tr><tr><td>Não controladores, dividendo pago e IRS</td><td>−8.847</td></tr><tr><td>Participações e venda da CCBA</td><td>44.015</td></tr><tr class=total><td>Valor do patrimônio</td><td>462.216</td></tr><tr class=total><td>PREÇO-ALVO KO (US$)</td><td>107,14</td></tr></table></div>
+<h3>Duas formas de medir o valor de longo prazo</h3>
+<div class="grid-2">
+<div class="card"><h4 style="margin-top:0;">Crescimento eterno (principal)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">US$ 107,14</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Valor de US$ 528.587 milhões em 2030.</p></div>
+<div class="card"><h4 style="margin-top:0;">Múltiplo de saída (conferência)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">US$ 88,30</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">20 vezes o EBITDA: US$ 422.363 milhões.</p></div>
+</div>
+<div class="callout warn"><div class="lbl">O ponto mais frágil</div><p>O crescimento eterno equivale a 25,0 vezes o EBITDA de 2030. De 2022 a 2025, a ação foi negociada entre 19,6 e 22,4 vezes. Com 20 vezes, o preço fica abaixo do atual.</p></div>
+<h3>Cenários</h3>
+<div class="scenario-cards"><div class="scenario"><div class="tt">Conservador</div><div class="px">US$ 87,08</div><div class="up neg">−7,4%</div><div class="assump">WACC <b>6,9%</b> · g <b>3,75%</b><br>Volume em 2030: <b>1,5%</b><br>Preço e mix em 2030: <b>2,5%</b><br>Câmbio em 2030: <b>−1,5%</b><br>Margem operacional em 2030: <b>34,3%</b></div></div><div class="scenario base"><div class="tt">Base</div><div class="px">US$ 107,14</div><div class="up pos">+13,9%</div><div class="assump">WACC <b>6,9%</b> · g <b>4,00%</b><br>Volume em 2030: <b>2,5%</b><br>Preço e mix em 2030: <b>3,0%</b><br>Câmbio em 2030: <b>−1,0%</b><br>Margem operacional em 2030: <b>35,8%</b></div></div><div class="scenario"><div class="tt">Otimista</div><div class="px">US$ 126,52</div><div class="up pos">+34,5%</div><div class="assump">WACC <b>6,9%</b> · g <b>4,25%</b><br>Volume em 2030: <b>3,0%</b><br>Preço e mix em 2030: <b>3,5%</b><br>Câmbio em 2030: <b>−0,5%</b><br>Margem operacional em 2030: <b>36,4%</b></div></div></div>
+<p class="methodnote">Ponderando 25%, 50% e 25%, o preço é US$ 106,97. O custo de capital é o mesmo nos três.</p>
+<h3>Faixa de preço por método</h3>
+<figure class="ff-fig">
+<svg class="ff" viewBox="0 0 760 426" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="ff-t">Football field KO</title><desc id="ff-d">DFC: US$ 87,08 a US$ 126,52 (central US$ 107,14); DDM: US$ 64,37 a US$ 104,17 (central US$ 83,44); Múltiplos de peers — EV/EBITDA: US$ 37,65 a US$ 116,33 (central US$ 60,94); Múltiplos de peers — P/L: US$ 58,73 a US$ 135,14 (central US$ 72,98); Transações passadas — EV/EBITDA: US$ 42,92 a US$ 79,36 (central US$ 57,30); preço atual US$ 94,07</desc>
+<line x1="300.0" y1="42" x2="300.0" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="300.0" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">30</text>
+<line x1="335.3" y1="42" x2="335.3" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="335.3" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">40</text>
+<line x1="370.7" y1="42" x2="370.7" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="370.7" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">50</text>
+<line x1="406.0" y1="42" x2="406.0" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="406.0" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">60</text>
+<line x1="441.3" y1="42" x2="441.3" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="441.3" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">70</text>
+<line x1="476.7" y1="42" x2="476.7" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="476.7" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">80</text>
+<line x1="512.0" y1="42" x2="512.0" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="512.0" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">90</text>
+<line x1="547.3" y1="42" x2="547.3" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="547.3" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">100</text>
+<line x1="582.7" y1="42" x2="582.7" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="582.7" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">110</text>
+<line x1="618.0" y1="42" x2="618.0" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="618.0" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">120</text>
+<line x1="653.3" y1="42" x2="653.3" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="653.3" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">130</text>
+<line x1="688.7" y1="42" x2="688.7" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="688.7" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">140</text>
+<line x1="724.0" y1="42" x2="724.0" y2="386" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="724.0" y="404" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">150</text>
+<text x="512.0" y="422" text-anchor="middle" font-size="12.5" style="fill:var(--ink-muted,#3F4B44)">US$ por ação</text>
+<line x1="526.4" y1="36" x2="526.4" y2="386" style="stroke:var(--kraft,#9C6B3E)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="532.4" y="30" text-anchor="start" font-size="14" font-weight="700" style="fill:var(--kraft,#9C6B3E)">Preço atual US$ 94,07</text>
+<rect x="501.7" y="54" width="139.4" height="22" rx="3" style="fill:var(--accent,#2F5D50)"/>
+<line x1="572.6" y1="51" x2="572.6" y2="79" style="stroke:#FFFFFF" stroke-width="3"/>
+<text x="494.7" y="69.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">87,08</text>
+<text x="648.0" y="69.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">126,52</text>
+<text x="572.6" y="93" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">107,14</text>
+<text x="12" y="68"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DFC</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Principal — define o preço-alvo</tspan></text>
+<rect x="421.4" y="116.0" width="140.6" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="488.8" y1="113.0" x2="488.8" y2="141.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="414.4" y="131.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">64,37</text>
+<text x="569.1" y="131.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">104,17</text>
+<text x="488.8" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">83,44</text>
+<text x="12" y="130.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DDM</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="327.0" y="178.0" width="278.0" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="409.3" y1="175.0" x2="409.3" y2="203.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="320.0" y="193.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">37,65</text>
+<text x="612.0" y="193.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">116,33</text>
+<text x="409.3" y="217.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">60,94</text>
+<text x="12" y="192.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+<rect x="401.5" y="240.0" width="270.0" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.18" stroke-width="1.5"/>
+<line x1="451.9" y1="237.0" x2="451.9" y2="265.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="394.5" y="255.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">58,73</text>
+<text x="678.5" y="255.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">135,14</text>
+<text x="451.9" y="279.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">72,98</text>
+<text x="12" y="254.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — P/L</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check de peso baixo — múltiplo LTM de</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">poucos pares</tspan></text>
+<rect x="345.7" y="316.5" width="128.8" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="396.5" y1="313.5" x2="396.5" y2="341.5" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="338.7" y="332.0" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">42,92</text>
+<text x="481.4" y="332.0" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">79,36</text>
+<text x="396.5" y="355.5" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">57,30</text>
+<text x="12" y="330.5"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Transações passadas — EV/EBITDA</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx pagos</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check</tspan></text>
+</svg>
+<figcaption>Football field KO — faixa de preço por método (US$/ação): a barra vai do mínimo ao máximo e o traço marca o central. Barra cheia é o método principal, que define o preço-alvo. Barra clara é conferência; a mais clara tem peso baixo. A linha tracejada é o preço atual.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin ff-tbl">
+<tr><th style="text-align:left;">Método (US$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
+<tr><td style="text-align:left;">DFC <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>US$ 87,08</td><td>US$ 107,14</td><td>US$ 126,52</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
+<tr><td style="text-align:left;">DDM <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>US$ 64,37</td><td>US$ 83,44</td><td>US$ 104,17</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 37,65</td><td>US$ 60,94</td><td>US$ 116,33</td><td style="text-align:left;">Cross-check</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — P/L <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 58,73</td><td>US$ 72,98</td><td>US$ 135,14</td><td style="text-align:left;">Cross-check de peso baixo — múltiplo LTM de poucos pares</td></tr>
+<tr><td style="text-align:left;">Transações passadas — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx pagos)</span></td><td>US$ 42,92</td><td>US$ 57,30</td><td>US$ 79,36</td><td style="text-align:left;">Cross-check</td></tr>
+<tr class="total"><td style="text-align:left;">Preço atual KO</td><td colspan="3" style="text-align:center;">US$ 94,07</td><td style="text-align:left;">Cotação de referência</td></tr>
+</table></div>
+
+<p class="methodnote">O preço atual cabe na faixa do fluxo de caixa e na do modelo de dividendos (US$ 64,37 a US$ 104,17). Fica acima de todas as transações (US$ 42,92 a US$ 79,36), pagas por empresas de margem menor.</p>
+</section>
+<section class="block" id="s18"><div class="block-head"><span class="block-num">11</span><h2>Conclusão</h2></div>
+
+<p><b>Recomendação: Neutro.</b> O preço de US$ 94,07 fica entre o cenário conservador e o otimista, e acima do preço-teto de US$ 91,07.</p>
+<p>O negócio tem marcas fortes, margem em alta e caixa previsível. O que segura a recomendação é a dependência do valor de longo prazo e dos juros.</p>
+<h3>O que mudaria a recomendação</h3><ul class="clean">
+<li>Preço abaixo de US$ 91,07: compra, com margem de segurança.</li>
+<li>Preço acima de US$ 126,52: venda.</li>
+<li>Vitória no caso do IRS: cerca de US$ 5,23 a mais por ação.</li>
+<li>Próxima checagem: resultado do 4º trimestre e metas de 2027, no início de 2027.</li>
+</ul>
+<p>O preço-alvo vale para 12 meses. A tese pede horizonte de 3 a 5 anos.</p>
+<h3>Ressalvas de auditoria</h3><ul class="clean"><li>Sem ressalvas. Ernst & Young LLP (auditora desde 1921) emitiu opinião não modificada sobre as demonstrações de 31/12/2025 e sobre os controles internos (20/02/2026). Matérias críticas de auditoria: posições fiscais incertas (US$ 857 milhões não reconhecidos) e marcas de vida indefinida. As marcas somam US$ 12,5 bilhões. A BodyArmor teve baixa de US$ 960 milhões em 2025.</li><li>Pareceres de 2023 e 2024 também sem ressalvas. As informações trimestrais de 2026 não são auditadas.</li></ul>
+<h3>Lacunas e limitações</h3><ul class="clean"><li>A Coca-Cola não divulga o próprio WACC; o custo de capital vem só do wacc.less.style.</li><li>A companhia não detalha como calcula a alavancagem de 1,3x (3º tri de 2026) nem o ROIC de 23% (2025). O modelo mostra o número reportado ao lado do seu cálculo.</li><li>A companhia não separa capex de manutenção e de expansão: o modelo usa a depreciação como proxy da manutenção.</li><li>Participações não listadas entram pelo valor contábil; as listadas, pelo valor de mercado, com imposto de 21% sobre o ganho (premissa).</li><li>A chance de perder o caso do IRS é julgamento do analista (50%); a corte de apelação não havia decidido até a data do modelo.</li><li>Os 25% restantes da CCBA entram pelo preço da transação.</li><li>A transação Keurig Dr Pepper/JDE Peet's ficou de fora por não haver EV/EBITDA divulgado.</li><li>Volume em caixas unitárias só é divulgado como variação percentual.</li><li>O histórico começa em 2022 (ano pedido); a coluna de 2021 fica vazia.</li><li>Arrendamentos operacionais (US$ 1,7 bilhão) já estão no resultado como aluguel (US GAAP) e não entram na dívida.</li><li>Consenso de EBITDA não disponível em fonte datada.</li><li>Não há perfil setorial para bebidas: usado o perfil genérico, com o roteiro do setor montado para este caso.</li><li>O percentual de ações em circulação não é divulgado; o 10-K informa só o valor de mercado em mãos de não afiliados.</li><li>O DDM de conferência inclui o dividendo pago em 15/12/2026, antes do valuation: fica um pouco acima do correto (cerca de US$ 0,50).</li><li>A dedução dos não controladores mantém o saldo de 02/10/2026, que ainda incluía parte da CCBA (conservador).</li><li>O fluxo do 4º trimestre é a fração do ano em dias; o 4º trimestre costuma ser o mais fraco (leve otimismo).</li><li>Os pares misturam donos de marca e engarrafadoras; o rendimento de dividendos dos pares não foi coletado.</li></ul>
+<details><summary>Como calculamos</summary><p>O modelo parte do balanço de 02/10/2026. Só entram os caixas depois dessa data, ou seja, a parte final de 2026 e os anos de 2027 a 2030.</p><p>Aluguéis já estão no resultado como despesa, pela regra contábil americana, e não entram na dívida. A alíquota usada depois de 2026 inclui metade do risco fiscal.</p></details>
+</section>
+<section class="block" id="s20"><div class="block-head"><span class="block-num">12</span><h2>Disclaimer</h2></div>
+<div class="disclaimer">Esta análise não constitui recomendação de investimento. Material de estudo e apoio à decisão, com premissas e fontes declaradas no documento e no arquivo Excel do modelo (KO_Valuation_Model.xlsx). Antes de investir, consulte um profissional habilitado.</div>
+</section>
+</main></div></div>
+<div class="wrap"><div class="foot"><details><summary>Fontes usadas (17)</summary><ul><li>F01 — Form 10-K 2023 (demonstrações de 2022 e 2023) (The Coca-Cola Company / SEC, 20/02/2024)</li><li>F02 — Form 10-K 2025 (demonstrações de 2024 e 2025) (The Coca-Cola Company / SEC, 20/02/2026)</li><li>F03 — Form 10-Q do 3º trimestre de 2026 (02/10/2026) (The Coca-Cola Company / SEC, 28/10/2026)</li><li>F04 — Releases de resultados do 4º tri de 2022 a 2025 (reconciliações comparáveis) (The Coca-Cola Company, 10/02/2026)</li><li>F05 — Release do 3º trimestre de 2026 (e de 1T26, 2T26): resultados e Outlook 2026/2027 (The Coca-Cola Company, 27/10/2026)</li><li>F06 — Teleconferência do 3T26 (algoritmo de longo prazo: 2-3 pontos de volume e 2-3 de preço/mix) (The Coca-Cola Company, 27/10/2026)</li><li>F07 — Página 'Financial Ambition' do site de RI (meta de alavancagem, ROIC, caixa livre) (The Coca-Cola Company, 25/12/2026)</li><li>F08 — Comunicado: conclusão da venda de 75% da Coca-Cola Beverages Africa (27/11/2026) e anúncio (21/10/2025) (The Coca-Cola Company, 27/11/2026)</li><li>F09 — Comunicado da Coca-Cola HBC sobre a compra da CCBA (vendas, EBITDA, EBIT, dívida líquida, valor) (Coca-Cola HBC AG, 21/10/2025)</li><li>F10 — Carlsberg: recommended offer for Britvic (anúncio 33/2024) (Carlsberg Group, 08/07/2024)</li><li>F11 — Celsius: aquisição da Alani Nu (8-K, EX-99.1) (Celsius Holdings / SEC, 20/02/2025)</li><li>F12 — Cotações, balanços, múltiplos dos comparáveis e consenso S&P Global (preço-alvo, receita, LPA, FCF) (stockanalysis.com, 24/12/2026)</li><li>F13 — Treasury 10 anos (DGS10), inflação implícita (T10YIE) e câmbio (DEXUSUK, DEXJPUS; H.10 do Fed) (Federal Reserve / FRED, 24/12/2026)</li><li>F14 — Calculadora de WACC (Rf e prêmio Fernandez, beta Damodaran, tamanho Kroll, spread por cobertura de juros) (wacc.less.style, 25/12/2026)</li><li>F15 — Forms 10-Q de 2025 (1T-3T) e 1T-2T26 (The Coca-Cola Company / SEC, 29/07/2026)</li><li>F16 — Página institucional: participação da Berkshire Hathaway (400 milhões de ações, 9,3%) (The Coca-Cola Company, 25/12/2026)</li><li>F17 — Comunicado: David Elkins será o novo diretor financeiro em 02/04/2027 (The Coca-Cola Company, 23/11/2026)</li></ul></details>Modelo completo, com fórmulas, três cenários e histórico, em KO_Valuation_Model.xlsx.</div></div>
+</body></html>
