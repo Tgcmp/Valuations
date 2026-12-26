@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tellus Rio Bravo Renda Logística TRBL11 — Análise de FII</title>
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.al-tbl th,table.al-tbl td{text-align:right;} table.al-tbl th:first-child,table.al-tbl td:first-child{text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+<style>
+/* AJUSTES SÓ DE FII — o <style> acima é o do valuation-credito, byte a byte. */
+table.fin td.wrap{white-space:normal;text-align:left;}
+/* Tabela de 2 colunas é texto (Painel de Risco etc.): quebra linha em vez de estourar a margem */
+table.fin td:nth-child(2):last-child{white-space:normal;text-align:left;}
+/* Na tela, tabela larga rola dentro do quadro */
+@media screen{ .tablewrap{overflow-x:auto;} }
+table.fin tr.total td.pos{color:var(--positive);}
+table.fin tr.total td.neg{color:var(--negative);}
+@media print{
+  .stat-row{grid-template-columns:repeat(5,1fr);}
+  .stat{padding:12px 10px;}
+  .stat .v{font-size:18px;}
+  /* Tabela com 8 colunas ou mais (carteira): compacta, para o Edge não encolher a página toda */
+  table.fin:has(tr>:nth-child(8)){font-size:8.4px;}
+  table.fin:has(tr>:nth-child(8)) th{font-size:7.4px;padding:3px;letter-spacing:0;}
+  table.fin:has(tr>:nth-child(8)) td{padding:3px;}
+  table.fin:has(tr>:nth-child(8)) td:first-child{min-width:0;}
+  table.fin:has(tr>:nth-child(8)),.tablewrap:has(tr>:nth-child(8)){break-inside:auto;page-break-inside:auto;}
+  .foot{margin-top:12px;padding:8px 0 0;font-size:10px;line-height:1.5;}
+  .scenario.base{box-shadow:none;border-width:2px;}
+  /* Tabela pequena dentro de caixa ou lista: letra normal, mesmo dentro do bloco do Mapa */
+  #s3 .callout table.fin,#mapa .callout table.fin{font-size:11px;}
+  #s3 .callout table.fin th,#s3 .callout table.fin td,#mapa .callout table.fin th,#mapa .callout table.fin td{font-size:11px;padding:4px 6px;}
+  .callout table.fin td:first-child,li table.fin td:first-child{min-width:0!important;}
+  /* Gráficos de barras lado a lado: encolher em vez de sair da página */
+  .grid-2>*,.grid-3>*,.bar-col{min-width:0;}
+  .bars{gap:3px;}
+  .bar-col .lbl,.bar-col .val{font-size:7px;text-align:center;line-height:1.3;}
+  /* O Mapa começa em página nova, para o título não ficar separado da tabela */
+  #s3{break-before:page;}
+  /* Mapa longo (fundo de papel) pode continuar na página seguinte; o cabeçalho se repete */
+  #s3 .tablewrap,#s3 table.fin{break-inside:auto;page-break-inside:auto;}
+  /* Mapa Comparativo de 12 meses: compacta para caber no A4 retrato */
+  #s3 table.fin{font-size:7.6px;}
+  #s3 table.fin th{font-size:7px;padding:3px 2px;letter-spacing:0;}
+  #s3 table.fin td{padding:2px;line-height:1.35;}
+  #s3 table.fin td:first-child,#s3 table.fin th:first-child{min-width:105px;padding-left:5px;}
+}
+</style>
+
+
+<a hidden class="voltar-indice" href="index.html#fiis">← Página principal</a>
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow">
+      <span>Análise de FIIs — Viabilidade &amp; Renda</span><span class="dot"></span>
+      <span>Tijolo · Galpões logísticos</span><span class="dot"></span>
+      <span>Data-base: novembro/2026</span>
+    </div>
+    <h1>Tellus Rio Bravo Renda Logística<span class="ticker">TRBL11</span></h1>
+    <p class="sub">Fundo de tijolo com gestão ativa, lido em 12 meses de relatórios. O preço-alvo soma a renda de longo prazo, o aluguel extra da Amazon e o balanço.</p>
+    <div class="reco-chip"><span class="arrow">●</span> Não investir por ora</div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Preço atual</div><div class="v">R$ 42,61</div><div class="d">fechamento de 23/12/2026</div></div>
+      <div class="stat"><div class="k">Preço-alvo</div><div class="v pos">R$ 46,15</div><div class="d">soma das partes, taxa real 8%</div></div>
+      <div class="stat"><div class="k">Margem de segurança</div><div class="v pos">7,7%</div><div class="d">vs. preço atual</div></div>
+      <div class="stat"><div class="k">DY 12m</div><div class="v">22,0%</div><div class="d">payout 90%</div></div>
+      <div class="stat"><div class="k">P/VP</div><div class="v">0,57x</div><div class="d">VP/cota R$ 74,89</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="layout">
+<nav class="toc">
+  <div class="toc-title">Sumário</div>
+  <a href="#s1"><span class="num">01</span>Painel de Risco</a>
+  <a href="#s2"><span class="num">02</span>O Fundo</a>
+  <a href="#s3"><span class="num">03</span>Mapa 12 meses</a>
+  <a href="#s4"><span class="num">04</span>Carteira</a>
+  <a href="#s5"><span class="num">05</span>Vacância e contratos</a>
+  <a href="#s6"><span class="num">06</span>Alavancagem</a>
+  <a href="#s7"><span class="num">07</span>Parâmetros</a>
+  <a href="#s8"><span class="num">08</span>Checklist</a>
+  <a href="#s9"><span class="num">09</span>Projeção e preço-alvo</a>
+  <a href="#s10"><span class="num">10</span>Parecer</a>
+  <a href="#s11"><span class="num">11</span>Disclaimer</a>
+</nav>
+<main>
+
+<section class="block" id="s1">
+  <div class="block-head"><span class="block-num">01</span><h2>Painel de Risco</h2></div>
+  <p class="lede">O preço-alvo fica pouco acima da cotação e os riscos são grandes. A carteira mudou quase toda em dezembro.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="width:26%;">Dimensão</th><th style="text-align:left;">Situação</th></tr>
+    <tr><td>Tipo e segmento</td><td style="text-align:left;">Tijolo, gestão ativa; galpões logísticos em SP, PE e BA</td></tr>
+    <tr><td>Gestão</td><td style="text-align:left;">Rio Bravo e Tellus, desde 2012; taxa de 1,10% ao ano</td></tr>
+    <tr><td>Prazo</td><td style="text-align:left;">5,6 anos em média; contrato da Amazon até maio de 2032</td></tr>
+    <tr><td>Vacância</td><td style="text-align:left;">Física 0% (31% um ano antes); Régis com 32% vago</td></tr>
+    <tr><td>Alavancagem</td><td style="text-align:left;">Dívidas de 46% do patrimônio, pagas de 2028 a 2032</td></tr>
+    <tr><td>Indexação</td><td style="text-align:left;">Aluguéis e dívidas novas corrigidos pelo IPCA</td></tr>
+    <tr><td>Concentração</td><td style="text-align:left;">Amazon com cerca de 67% da receita; 4 ativos</td></tr>
+    <tr><td>Renda</td><td style="text-align:left;">DY 12m de 22,0% (9,5% recorrente); payout de 90%</td></tr>
+    <tr><td>Caixa e liquidez</td><td style="text-align:left;">Caixa de 11% do patrimônio; R$ 677 mil negociados por dia</td></tr>
+    <tr class="total"><td>Score do checklist</td><td style="text-align:left;">78%: vale a análise</td></tr>
+    <tr class="total"><td>Valuation</td><td style="text-align:left;">P/VP 0,57 · Preço-alvo R$ 46,15 · Margem de segurança 7,7%</td></tr>
+  </table></div>
+  <h3>Principais riscos correntes</h3>
+  <div class="tablewrap"><table class="risk-table">
+    <tr><th style="width:46%;">Risco</th><th style="width:12%;">Severidade</th><th>Mitigante</th></tr>
+    <tr><td><b>Um só contrato, o da Amazon, responde por cerca de dois terços da receita e o aluguel está bem acima do pedido na região (cerca de R$ 48 contra R$ 29 por m²). Em 2032 o aluguel pode cair forte.</b></td><td><span class="sev alto">Alto</span></td><td>Contrato atípico até maio de 2032, com garantia da Amazon.com e reajuste pelo IPCA. Acompanhar a renegociação e o mercado de Pernambuco.</td></tr><tr><td><b>Caixa apertado a partir de 2028: R$ 164 milhões mais IPCA vencem em dezembro de 2028 e o CRI de R$ 100 milhões começa a ser amortizado em maio de 2028.</b></td><td><span class="sev alto">Alto</span></td><td>Há R$ 105 milhões a receber no mesmo mês, mas na projeção não basta. O fundo terá de refinanciar, emitir cotas, vender ativos ou distribuir menos.</td></tr><tr><td><b>A distribuição cai quando o ganho de venda acabar: o resultado projetado pela gestora é R$ 0,57 por cota, mas só R$ 0,39 é recorrente.</b></td><td><span class="sev alto">Alto</span></td><td>Comparar a distribuição com o resultado recorrente, não com o total de 2027.</td></tr><tr><td><b>Contrato da AMBEV em Feira de Santana vence em agosto de 2027 (cerca de 10% da receita).</b></td><td><span class="sev medio">Médio</span></td><td>Acompanhar a renovação no primeiro semestre de 2027.</td></tr><tr><td><b>Ação dos Correios contra o fundo, de cerca de R$ 51,6 milhões, ainda sem decisão.</b></td><td><span class="sev medio">Médio</span></td><td>O fundo contesta. Não há valor provisionado divulgado.</td></tr><tr><td><b>Régis tem 32% da área vaga; a garantia de renda do vendedor dura no máximo 24 meses.</b></td><td><span class="sev medio">Médio</span></td><td>Aluguel de mercado na região é maior que o atual; acompanhar a locação da área vaga.</td></tr><tr><td><b>Taxa de administração e gestão subiu para 1,10% ao ano sobre o valor de mercado.</b></td><td><span class="sev medio">Médio</span></td><td>Aprovada em assembleia em outubro de 2026; incluída nas contas.</td></tr><tr><td><b>Saldo a prazo da venda depende de o comprador pagar; parte dele pode levar até 15 anos.</b></td><td><span class="sev medio">Médio</span></td><td>Há alienação fiduciária de Contagem e de 30,79% do One Park.</td></tr><tr><td><b>Liquidez modesta: cerca de R$ 680 mil negociados por dia.</b></td><td><span class="sev baixo">Baixo</span></td><td>Adequada para posições pequenas.</td></tr>
+  </table></div>
+  <div class="pillrow">
+    <span class="pill">Data-base: nov/2026</span><span class="pill">Preço atual: R$ 42,61</span>
+    <span class="pill">Preço-alvo: R$ 46,15 (7,7%)</span><span class="pill">DY 12m: 22,0%</span>
+  </div>
+</section>
+
+<section class="block" id="s2">
+  <div class="block-head"><span class="block-num">02</span><h2>O Fundo</h2></div>
+  <p>O TRBL11, antigo SDIL11, investe em galpões logísticos e existe desde 2012. A Rio Bravo administra e divide a gestão com a Tellus. A gestão é ativa: compra, vende e recicla imóveis.</p>
+  <p>Em outubro os cotistas aprovaram renovar a carteira e subir a taxa. As vendas e compras foram concluídas entre o fim de novembro e o começo de dezembro.</p>
+  <div class="grid-3" style="margin-top:12px;">
+    <div class="card"><h4 style="margin-top:0;">Patrimônio</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">R$ 579,6 mi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">7,74 milhões de cotas · 38,5 mil cotistas</p></div>
+    <div class="card"><h4 style="margin-top:0;">Taxa de adm. e gestão</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">1,10% a.a.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Antes, cerca de 0,84%. Sem taxa de performance.</p></div>
+    <div class="card"><h4 style="margin-top:0;">Gestão</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">Ativa</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Rio Bravo e Tellus</p></div>
+  </div>
+  <h3>O que mudou em dezembro</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Operação</th><th>Valor</th><th style="text-align:left;">Como se paga</th></tr>
+    <tr><td>Venda de One Park, Contagem e Guarulhos II</td><td>R$ 526,7 mi</td><td class="wrap">R$ 325,7 mi à vista; R$ 201,0 mi a prazo, parte em até 15 anos</td></tr>
+    <tr><td>Cessão das ações contra os Correios</td><td>R$ 20 mi</td><td class="wrap">6 parcelas semestrais, mais 40% do ganho acima de um valor mínimo</td></tr>
+    <tr><td>Compra do Amazon Recife (81,5%)</td><td>R$ 400,4 mi</td><td class="wrap">64% do total das compras à vista</td></tr>
+    <tr><td>Compra do Régis (49%)</td><td>R$ 56,1 mi</td><td class="wrap">36% do total das compras em até 24 meses, com IPCA</td></tr>
+    <tr><td>Novo CRI</td><td>R$ 100 mi</td><td class="wrap">IPCA mais 9% ao ano, até maio de 2032</td></tr>
+    <tr><td>Quitação do CRI antigo</td><td>R$ 86,9 mi</td><td class="wrap">Pago em 30/11/2026</td></tr>
+  </table></div>
+  <p class="src">Fonte: informes mensais, consulta formal encerrada em 09/10/26 e fatos relevantes de 01/12, 04/12 e 07/12/26.</p>
+</section>
+
+<section class="block" id="s3">
+  <div class="block-head"><span class="block-num">03</span><h2>Mapa Comparativo — 12 Meses</h2></div>
+  <p class="lede">Verde marca melhora e vermelho marca piora para o cotista. Dívida menor conta como melhora.</p>
+  <div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Métrica</th><th>dez/25</th><th>jan/26</th><th>fev/26</th><th>mar/26</th><th>abr/26</th><th>mai/26</th><th>jun/26</th><th>jul/26</th><th>ago/26</th><th>set/26</th><th>out/26</th><th>nov/26</th><th>Δ 12m</th></tr><tr class="total"><td>Receita de locação (R$ mi)</td><td>4,1</td><td>3,2</td><td>3,2</td><td>3,1</td><td>3,2</td><td>3,2</td><td>6,1</td><td>4,6</td><td>5,4</td><td>6,0</td><td>5,0</td><td>4,8</td><td class="pos">↑ 0,7</td></tr><tr><td>Venda de imóveis, não recorrente</td><td>0,0</td><td>47,7</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>10,6</td><td>↑ 10,6</td></tr><tr><td>Resultado financeiro</td><td>0,1</td><td>−1,5</td><td>0,4</td><td>0,9</td><td>0,7</td><td>0,3</td><td>0,4</td><td>0,3</td><td>0,2</td><td>0,1</td><td>0,1</td><td>0,0</td><td class="neg">↓ 0,1</td></tr><tr><td>Despesas totais</td><td>1,4</td><td>1,6</td><td>1,7</td><td>2,6</td><td>1,6</td><td>2,0</td><td>7,5</td><td>0,9</td><td>1,2</td><td>2,2</td><td>1,4</td><td>8,0</td><td class="neg">↑ 6,6</td></tr><tr class="total"><td>Resultado do mês</td><td>2,9</td><td>47,7</td><td>2,0</td><td>1,4</td><td>2,3</td><td>1,5</td><td>−1,1</td><td>4,0</td><td>4,3</td><td>4,0</td><td>3,7</td><td>7,4</td><td class="pos">↑ 4,5</td></tr><tr class="total"><td>Resultado recorrente por cota (R$)</td><td>0,37</td><td>0,01</td><td>0,25</td><td>0,18</td><td>0,30</td><td>0,20</td><td>0,45</td><td>0,51</td><td>0,55</td><td>0,38</td><td>0,48</td><td>0,37</td><td>→ 0,00</td></tr><tr><td>Distribuição por cota (R$)</td><td>0,53</td><td>0,70</td><td>0,70</td><td>0,85</td><td>0,85</td><td>0,85</td><td>2,68</td><td>0,44</td><td>0,44</td><td>0,44</td><td>0,44</td><td>0,44</td><td class="neg">↓ 0,09</td></tr><tr><td>Payout (%)</td><td>142</td><td>11</td><td>276</td><td>465</td><td>285</td><td>429</td><td>—</td><td>86</td><td>79</td><td>85</td><td>92</td><td>46</td><td>↓ 97</td></tr><tr class="total"><td>Vacância física (%)</td><td>31</td><td>31</td><td>3</td><td>3</td><td>3</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="pos">↓ 31</td></tr><tr><td>Vacância financeira (%)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Número de imóveis</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>→ 0</td></tr><tr><td>Área locável (mil m²)</td><td>188</td><td>188</td><td>192</td><td>192</td><td>192</td><td>192</td><td>192</td><td>192</td><td>192</td><td>192</td><td>192</td><td>192</td><td>↑ 4</td></tr><tr><td>Número de inquilinos</td><td>10</td><td>10</td><td>11</td><td>11</td><td>11</td><td>11</td><td>12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>↑ 2</td></tr><tr class="total"><td>Obrigações sobre patrimônio (%)</td><td>20,4</td><td>17,9</td><td>15,9</td><td>15,9</td><td>15,8</td><td>15,8</td><td>16,2</td><td>16,0</td><td>15,7</td><td>15,4</td><td>15,1</td><td>0,2</td><td class="pos">↓ 20,2</td></tr><tr><td>Saldo do CRI (R$ mi)</td><td>126</td><td>113</td><td>100</td><td>98</td><td>97</td><td>96</td><td>95</td><td>94</td><td>92</td><td>90</td><td>88</td><td>0</td><td class="pos">↓ 126</td></tr><tr><td>Caixa em renda fixa (R$ mi)</td><td>12</td><td>43</td><td>77</td><td>71</td><td>64</td><td>55</td><td>42</td><td>20</td><td>19</td><td>16</td><td>14</td><td>255</td><td>↑ 243</td></tr><tr><td>Valor patrimonial da cota (R$)</td><td>82,8</td><td>82,3</td><td>81,5</td><td>80,8</td><td>80,2</td><td>79,5</td><td>76,7</td><td>76,7</td><td>76,7</td><td>76,7</td><td>76,5</td><td>74,9</td><td class="neg">↓ 7,9</td></tr><tr class="total"><td>Prazo médio dos contratos (anos)</td><td>6,1</td><td>5,0</td><td>4,9</td><td>4,8</td><td>4,8</td><td>4,7</td><td>4,8</td><td>4,6</td><td>4,5</td><td>4,3</td><td>4,3</td><td>4,2</td><td class="neg">↓ 1,9</td></tr><tr><td>Contratos atípicos (%)</td><td>26</td><td>26</td><td>17</td><td>17</td><td>17</td><td>17</td><td>16</td><td>16</td><td>16</td><td>17</td><td>17</td><td>17</td><td class="neg">↓ 9</td></tr><tr><td>Reajuste pelo IPCA (%)</td><td>73</td><td>73</td><td>82</td><td>82</td><td>82</td><td>82</td><td>83</td><td>83</td><td>83</td><td>82</td><td>82</td><td>82</td><td>↑ 9</td></tr><tr><td>Reajuste pelo IGP-M (%)</td><td>27</td><td>27</td><td>18</td><td>18</td><td>18</td><td>18</td><td>17</td><td>17</td><td>17</td><td>18</td><td>18</td><td>18</td><td>↓ 9</td></tr><tr><td>Cotação no fim do mês (R$)</td><td>69,1</td><td>70,5</td><td>78,7</td><td>77,9</td><td>74,9</td><td>66,3</td><td>62,6</td><td>57,5</td><td>49,9</td><td>51,0</td><td>45,5</td><td>45,7</td><td class="neg">↓ 23,4</td></tr></table></div>
+  <p class="methodnote">Carteira, vacância e contratos de nov/26 ainda incluem os três imóveis vendidos em 30/11. O payout de jun/26 não se calcula porque o mês teve prejuízo. Onde um relatório posterior corrigiu um mês, vale o número novo.</p>
+  <h3>Distribuição por cota — 12 meses (R$)</h3>
+  <div class="bars"><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:17%;"></div></div><div class="val">0,53</div><div class="lbl">dez/25</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:22%;"></div></div><div class="val">0,70</div><div class="lbl">jan/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:22%;"></div></div><div class="val">0,70</div><div class="lbl">fev/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:27%;"></div></div><div class="val">0,85</div><div class="lbl">mar/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:27%;"></div></div><div class="val">0,85</div><div class="lbl">abr/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:27%;"></div></div><div class="val">0,85</div><div class="lbl">mai/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:85%;"></div></div><div class="val">2,68</div><div class="lbl">jun/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:14%;"></div></div><div class="val">0,44</div><div class="lbl">jul/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:14%;"></div></div><div class="val">0,44</div><div class="lbl">ago/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:14%;"></div></div><div class="val">0,44</div><div class="lbl">set/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:14%;"></div></div><div class="val">0,44</div><div class="lbl">out/26</div></div><div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:14%;"></div></div><div class="val">0,44</div><div class="lbl">nov/26</div></div></div>
+  <div class="callout warn"><div class="lbl">Recorrente e não recorrente</div>
+    <p>A renda de 12 meses foi inflada pela venda de imóveis. Tirando vendas e custos únicos, sobra cerca de 40% do resultado.</p>
+    <p><b>Melhorou:</b> a vacância zerou, a dívida antiga foi quitada e o aluguel do segundo semestre subiu.</p>
+    <p><b>Piorou:</b> o prazo dos contratos encurtou, o valor patrimonial caiu e a cotação atual está 38% abaixo da de dezembro de 2025.</p>
+  </div>
+  <p class="methodnote">Não recorrentes: vendas de janeiro e novembro; comissão e ajuste contábil do CRI em junho; indenização em setembro; custo de quitar o CRI em novembro. Os valores do ajuste e da quitação são estimativas pelo excesso sobre um mês normal. A soma mensal das despesas do 1º semestre fica cerca de R$ 0,37 mi abaixo do total depois reapresentado.</p>
+  <p class="src">Fonte: relatórios gerenciais e informes mensais de dez/25 a nov/26.</p>
+</section>
+
+<section class="block" id="s4">
+  <div class="block-head"><span class="block-num">04</span><h2>Carteira nova</h2></div>
+  <p>A carteira agora tem contratos mais longos e um galpão de alto padrão. Em troca, ficou dependente de um só inquilino.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Ativo</th><th>Área do fundo (m²)</th><th>Ocupação</th><th>Aluguel/m²</th><th>Contrato</th><th>Vence</th><th>Índice</th><th>% receita</th></tr>
+    <tr><td style="text-align:left;">Amazon Recife, PE (81,5%)</td><td>60.216</td><td>100%</td><td>47,61</td><td>Atípico</td><td>mai/32</td><td>IPCA</td><td>67%</td></tr>
+    <tr><td style="text-align:left;">Guarulhos I, SP</td><td>19.681</td><td>100%</td><td>30,06</td><td>Misto</td><td>jun/36 e set/42</td><td>IPCA</td><td>14%</td></tr>
+    <tr><td style="text-align:left;">Régis, SP (49%)</td><td>14.990</td><td>68%</td><td>39,94</td><td>Típico</td><td>1T27 a 3T29</td><td>IPCA</td><td>10%</td></tr>
+    <tr><td style="text-align:left;">Feira de Santana, BA</td><td>11.295</td><td>100%</td><td>37,63</td><td>Atípico</td><td>ago/27</td><td>IPCA</td><td>10%</td></tr>
+    <tr class="total"><td style="text-align:left;">Total</td><td>106.182</td><td>96%</td><td>42,32</td><td></td><td></td><td></td><td>100%</td></tr>
+  </table></div>
+  <p class="methodnote">Aluguel em reais por imóvel é estimativa: participação na receita informada pelo fundo aplicada à receita dos ativos novos. Contrato atípico é o que cobra multa pesada na saída antecipada.</p>
+  <p>O galpão de Recife foi feito sob medida para a Amazon e entregue em 2022. A Amazon.com garante o contrato. Se houver rescisão nos primeiros 24 meses, o vendedor garante a renda até um teto de R$ 40 milhões.</p>
+  <div class="callout warn"><div class="lbl">O aluguel está acima do mercado</div>
+    <p>A Amazon paga cerca de 60% mais por metro que o preço pedido em Pernambuco. Numa renovação a preço de mercado em 2032, a receita do fundo cairia bastante.</p>
+    <div class="tablewrap"><table class="fin">
+      <tr><th style="text-align:left;">Por m² ao mês</th><th>Valor</th></tr>
+      <tr><td>Aluguel atual da Amazon (estimado)</td><td>R$ 47,61</td></tr>
+      <tr><td>Preço pedido em Pernambuco</td><td>R$ 29,19</td></tr>
+      <tr><td>Premissa do cenário base depois de 2032</td><td>R$ 35,00</td></tr>
+    </table></div>
+  </div>
+  <p class="src">Fonte: fato relevante e material complementar de 07/12/26; demonstrações financeiras de 2025.</p>
+</section>
+
+<section class="block" id="s5">
+  <div class="block-head"><span class="block-num">05</span><h2>Vacância e contratos</h2></div>
+  <p>A carteira antiga zerou a vacância em junho, com novas locações em Contagem e Guarulhos. A carteira nova já começa com área vaga no Régis.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Quando</th><th style="text-align:left;">O que acontece</th></tr>
+    <tr><td>1º tri de 2027</td><td class="wrap">Vence um dos três contratos do Régis</td></tr>
+    <tr><td>mai/2027</td><td class="wrap">A Lab System começa a pagar aluguel em Guarulhos I</td></tr>
+    <tr><td>ago/2027</td><td class="wrap">Vence o contrato da AMBEV em Feira de Santana (10% da receita)</td></tr>
+    <tr><td>fim de 2028</td><td class="wrap">Termina a garantia de renda da área vaga do Régis</td></tr>
+    <tr><td>3º tri de 2029</td><td class="wrap">Vencem os outros dois contratos do Régis</td></tr>
+    <tr><td>mai/2032</td><td class="wrap">Vence o contrato da Amazon (67% da receita)</td></tr>
+  </table></div>
+  <div class="callout"><div class="lbl">O que acompanhar</div><p>A renovação da AMBEV no primeiro semestre de 2027 e a locação da área vaga do Régis antes do fim da garantia.</p></div>
+  <p class="methodnote">O material do fundo diz que 83% da receita vence a partir de 2032. A conta não fecha bem com o vencimento da AMBEV em 2027, e isso fica como lacuna. A vacância financeira não é divulgada.</p>
+</section>
+
+<section class="block" id="s6">
+  <div class="block-head"><span class="block-num">06</span><h2>Alavancagem e Obrigações</h2></div>
+  <p><b>O fundo saiu das operações mais endividado.</b> Deve o novo CRI e parte do preço das compras, as duas contas corrigidas pela inflação. Juntas, chegam a 46% do patrimônio.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Obrigação</th><th>Valor</th><th>Custo</th><th>Quando se paga</th></tr>
+    <tr><td>Novo CRI (B.Sec)</td><td>R$ 100,0 mi</td><td>IPCA + 9%</td><td>mai/28 a mai/32</td></tr>
+    <tr><td>36% do preço das compras</td><td>R$ 164,3 mi</td><td>IPCA</td><td>até dez/28</td></tr>
+    <tr><td>Obrigações ligadas à venda</td><td>cerca de R$ 12,7 mi</td><td>—</td><td>2027 (estimativa)</td></tr>
+    <tr><td>Pagamento extra ao vendedor do Régis</td><td>só se o aluguel subir</td><td>—</td><td>em até 24 meses; R$ 2,9 mi mais metade do excedente</td></tr>
+    <tr><td>Ação dos Correios (contingência)</td><td>R$ 51,6 mi</td><td>—</td><td>sem data</td></tr>
+  </table></div>
+  <h3>O que há a receber (sem correção)</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Origem</th><th>2027</th><th>2028</th><th>2029</th><th>Sem data</th></tr>
+    <tr><td>Venda dos imóveis</td><td>21,1</td><td>116,0</td><td>15,4</td><td>48,6</td></tr>
+    <tr><td>Cessão dos Correios</td><td>6,7</td><td>6,7</td><td>3,3</td><td>—</td></tr>
+    <tr class="total"><td>Total (R$ mi)</td><td>27,7</td><td>122,6</td><td>18,8</td><td>48,6</td></tr>
+  </table></div>
+  <h3>O caixa na projeção do cenário base</h3>
+  <p>O caixa aguenta até novembro de 2028. No mês seguinte vence a parcela das compras, e a projeção mostra falta de dinheiro.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Fim de</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>2031</th><th>2032</th></tr>
+    <tr><td>Caixa sem refinanciar (R$ mi)</td><td>66,7</td><td class="neg">−12,9</td><td class="neg">−26,5</td><td class="neg">−53,6</td><td class="neg">−81,8</td><td class="neg">−92,9</td></tr>
+  </table></div>
+  <div class="callout warn"><div class="lbl">O que isso quer dizer</div><p>O fundo terá de refinanciar, vender ativos, emitir cotas ou distribuir menos. Emitir cotas abaixo do valor patrimonial reduz a fatia de quem já é cotista.</p></div>
+  <p class="methodnote">O CRI não teve o cronograma divulgado; a projeção supõe amortização em parcelas iguais. A conta não inclui o saldo de R$ 48,6 mi sem data, vendas de imóveis nem nova emissão.</p>
+</section>
+
+<section class="block" id="s7">
+  <div class="block-head"><span class="block-num">07</span><h2>Parâmetros Quantitativos</h2></div>
+  <p>A cota parece barata frente ao patrimônio e aos pares. A renda de 12 meses, porém, não serve de referência.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Métrica</th><th>TRBL11</th><th>Pares (mediana)</th><th style="text-align:left;">Leitura</th></tr>
+    <tr><td>DY do último mês</td><td>1,03%</td><td>—</td><td class="wrap">R$ 0,44 por cota em novembro</td></tr>
+    <tr><td>DY em 12 meses</td><td>22,0%</td><td>10,5%</td><td class="wrap">Inflado por ganhos de venda</td></tr>
+    <tr><td>DY em 12 meses, só o recorrente</td><td>9,5%</td><td>—</td><td class="wrap">Vacância alta no começo do ano</td></tr>
+    <tr><td>Preço sobre valor patrimonial</td><td>0,57</td><td>0,85</td><td class="wrap">Desconto grande</td></tr>
+    <tr><td>Valor patrimonial da cota</td><td>R$ 74,89</td><td>—</td><td class="wrap">Antes das compras</td></tr>
+    <tr><td>Payout em 12 meses</td><td>90%</td><td>—</td><td class="wrap">Não consumiu caixa; sobraram R$ 7,7 mi</td></tr>
+    <tr><td>Preço do m² pela cotação</td><td>R$ 4.974</td><td>—</td><td class="wrap">Valor de mercado mais dívidas, menos caixa</td></tr>
+    <tr><td>Preço do m², contando o que há a receber</td><td>R$ 3.378</td><td>—</td><td class="wrap">Parcelas e dívidas a valor presente</td></tr>
+    <tr><td>Preço de compra ou avaliação por m²</td><td>R$ 5.435</td><td>—</td><td class="wrap">Referência de custo</td></tr>
+    <tr><td>Aluguel por m² ocupado</td><td>R$ 42,32</td><td>—</td><td class="wrap">Puxado pela Amazon</td></tr>
+  </table></div>
+  <h3>Pares do segmento</h3>
+  <div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Fundo</th><th>Preço sobre patrimônio</th><th>DY em 12 meses</th></tr><tr><td>BTLG11</td><td>0,92</td><td>9,7%</td></tr><tr><td>HGLG11</td><td>0,90</td><td>9,0%</td></tr><tr><td>XPLG11</td><td>0,83</td><td>11,3%</td></tr><tr><td>BRCO11</td><td>0,92</td><td>10,4%</td></tr><tr><td>LVBI11</td><td>0,85</td><td>9,1%</td></tr><tr><td>VILG11</td><td>0,85</td><td>10,5%</td></tr><tr><td>GGRC11</td><td>0,73</td><td>14,3%</td></tr><tr><td>HSLG11</td><td>0,73</td><td>10,7%</td></tr></table></div>
+  <p class="src">Fonte: TRBL11_Analise.xlsx; pares em fundamentus.com.br, 23/12/26 (LVBI11 em 14/12).</p>
+</section>
+
+<section class="block" id="s8">
+  <div class="block-head"><span class="block-num">08</span><h2>Checklist de Qualidade</h2></div>
+  <p>A qualidade passa no filtro, por pouco. O ponto mais fraco é a dependência de um só inquilino.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Critério</th><th>Nota (1–4)</th><th>Peso</th><th style="text-align:left;">Evidência</th></tr>
+    <tr><td style="text-align:left;">Localização dos imóveis</td><td>2</td><td>10%</td><td class="wrap">Pernambuco (maior ativo), Grande São Paulo e Bahia. Só Guarulhos e Itapecerica estão no eixo logístico mais disputado; critério de área nobre é pouco aplicável a galpões.</td></tr><tr><td style="text-align:left;">Qualidade da gestão</td><td>3</td><td>10%</td><td class="wrap">Rio Bravo e Tellus, com histórico desde 2012 e 6 emissões; a reciclagem de 2026 foi aprovada em assembleia e executada, mas com dívida nova e taxa maior.</td></tr><tr><td style="text-align:left;">Histórico de vacância</td><td>3</td><td>10%</td><td class="wrap">Média de 6% em 12 meses (31% em dez/25 e jan/26, zero desde jun/26). Na carteira nova, Régis tem 32% vago, coberto por garantia temporária.</td></tr><tr><td style="text-align:left;">Diversificação dos inquilinos</td><td>3</td><td>10%</td><td class="wrap">Amazon domina a receita; há poucos inquilinos fora dela, de setores variados (e-commerce, bebidas, tintas, laboratório).</td></tr><tr><td style="text-align:left;">Vencimento dos contratos</td><td>4</td><td>20%</td><td class="wrap">Prazo médio de 5,6 anos na carteira nova; 83% da receita vence a partir de 2032 (material do fundo). AMBEV vence em ago/27.</td></tr><tr><td style="text-align:left;">Histórico de proventos</td><td>4</td><td>10%</td><td class="wrap">Distribuição de 12 meses de R$ 9,36 por cota (22% sobre a cotação), inflada por ganhos de venda; só a parte recorrente já passa de 8,5%.</td></tr><tr><td style="text-align:left;">Diversificação de ativos</td><td>3</td><td>10%</td><td class="wrap">4 imóveis em SP, PE e BA; mas um deles concentra cerca de 2/3 da receita.</td></tr><tr><td style="text-align:left;">Padrão construtivo</td><td>3</td><td>10%</td><td class="wrap">Material do fundo: cerca de 90% padrão A ou superior, cerca de 70% AAA.</td></tr><tr><td style="text-align:left;">Concentração de receita</td><td>2</td><td>10%</td><td class="wrap">Amazon sozinha responde por cerca de 66% da receita.</td></tr>
+    <tr class="total"><td style="text-align:left;">Score final</td><td>78%</td><td></td><td class="wrap">Vale a análise (75% ou mais)</td></tr>
+  </table></div>
+  <p class="src">Fonte: TRBL11_Analise.xlsx, aba Checklist.</p>
+</section>
+
+<section class="block" id="s9">
+  <div class="block-head"><span class="block-num">09</span><h2>Projeção, Preço-alvo e Margem</h2></div>
+  <h3>Projeção de 24 meses: 2027 e 2028</h3>
+  <p>A distribuição de 2027 inclui ganho de venda que não se repete. O número para guardar é o resultado recorrente.</p>
+  <div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">R$ milhões</th><th>2027 cons.</th><th>2027 base</th><th>2027 otim.</th><th>2028 cons.</th><th>2028 base</th><th>2028 otim.</th></tr><tr><td>Receita de aluguéis</td><td>49,1</td><td>51,2</td><td>52,2</td><td>49,9</td><td>54,1</td><td>56,3</td></tr><tr><td>Rendimento do caixa e ganho de venda</td><td>22,7</td><td>23,4</td><td>23,9</td><td>11,8</td><td>12,6</td><td>12,9</td></tr><tr><td>Despesas e juros do CRI</td><td>−22,0</td><td>−19,7</td><td>−17,9</td><td>−22,4</td><td>−20,1</td><td>−18,3</td></tr><tr class="total"><td>Resultado</td><td>49,8</td><td>55,0</td><td>58,2</td><td>39,4</td><td>46,7</td><td>50,9</td></tr><tr><td>Recorrente por cota ao mês (R$)</td><td>0,35</td><td>0,41</td><td>0,44</td><td>0,35</td><td>0,43</td><td>0,48</td></tr><tr><td>Distribuição por cota no ano (R$)</td><td>6,11</td><td>6,75</td><td>7,29</td><td>4,84</td><td>5,73</td><td>6,38</td></tr><tr class="total"><td>DY sobre a cotação</td><td>14,3%</td><td>15,8%</td><td>17,1%</td><td>11,4%</td><td>13,4%</td><td>15,0%</td></tr></table></div>
+  <h3>Trimestre a trimestre, cenário base</h3>
+  <div class="tablewrap"><table class="fin"><tr><th style="text-align:left;">Base, R$ milhões</th><th>Aluguéis</th><th>Caixa e ganho</th><th>Despesas e juros</th><th>Resultado</th><th>Por cota (R$)</th></tr><tr><td>1º tri de 2027</td><td>12,0</td><td>5,9</td><td>−4,9</td><td>13,1</td><td>1,61</td></tr><tr><td>2º tri de 2027</td><td>12,7</td><td>5,8</td><td>−4,9</td><td>13,6</td><td>1,67</td></tr><tr><td>3º tri de 2027</td><td>13,2</td><td>5,9</td><td>−4,9</td><td>14,2</td><td>1,74</td></tr><tr><td>4º tri de 2027</td><td>13,2</td><td>5,8</td><td>−5,0</td><td>14,1</td><td>1,73</td></tr><tr><td>1º tri de 2028</td><td>13,3</td><td>3,3</td><td>−5,1</td><td>11,5</td><td>1,41</td></tr><tr><td>2º tri de 2028</td><td>13,4</td><td>3,3</td><td>−5,1</td><td>11,6</td><td>1,42</td></tr><tr><td>3º tri de 2028</td><td>13,7</td><td>3,1</td><td>−5,0</td><td>11,8</td><td>1,45</td></tr><tr><td>4º tri de 2028</td><td>13,8</td><td>2,9</td><td>−4,9</td><td>11,8</td><td>1,45</td></tr></table></div>
+  <p class="methodnote">A distribuição supõe 95% do resultado (97% no otimista). O detalhe mês a mês está na aba Projeção.</p>
+  <p>A gestora fala em resultado recorrente perto de R$ 0,39 por cota ao mês. Para o 1º semestre de 2027, projeta distribuir de R$ 0,49 a R$ 0,53.</p>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Mediana Focus de 18/12/26</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th></tr>
+    <tr><td>Selic no fim do ano</td><td>13,75%</td><td>12,75%</td><td>11,00%</td><td>10,50%</td></tr>
+    <tr><td>IPCA</td><td>5,20%</td><td>5,38%</td><td>4,07%</td><td>4,00%</td></tr>
+    <tr><td>IGP-M</td><td>6,77%</td><td>4,73%</td><td>4,00%</td><td>4,00%</td></tr>
+  </table></div>
+  <h3>Modelo e premissas</h3>
+  <p>O preço-alvo soma três partes, porque o aluguel alto da Amazon tem prazo e há contas grandes a pagar.</p>
+  <ul class="clean">
+    <li><b>Carteira no longo prazo:</b> aluguéis de mercado, menos vacância e custos, como renda sem fim.</li>
+    <li><b>Aluguel extra da Amazon:</b> a diferença para o mercado, contada só até maio de 2032.</li>
+    <li><b>Balanço:</b> caixa e parcelas a receber, menos dívidas e a perda esperada nos processos.</li>
+    <li><b>Taxa de desconto:</b> 8% ao ano acima da inflação; o Tesouro paga perto de 7,4%.</li>
+  </ul>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">R$ por cota</th><th>Conservador</th><th>Base</th><th>Otimista</th></tr>
+    <tr><td>Carteira no longo prazo</td><td>22,98</td><td>44,82</td><td>67,52</td></tr>
+    <tr><td>Aluguel extra da Amazon até 2032</td><td>7,21</td><td>5,07</td><td>3,15</td></tr>
+    <tr><td>Balanço</td><td class="neg">−8,79</td><td class="neg">−3,74</td><td class="neg">−0,32</td></tr>
+    <tr class="total"><td>Preço-alvo</td><td>21,40</td><td>46,15</td><td>70,35</td></tr>
+    <tr><td>Preço atual</td><td>42,61</td><td>42,61</td><td>42,61</td></tr>
+    <tr class="total"><td>Margem de segurança</td><td class="neg">−99%</td><td class="pos">7,7%</td><td class="pos">39%</td></tr>
+  </table></div>
+  <div class="scenario-cards">
+    <div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 21,40</div><div class="up neg">50% abaixo da cotação</div><div class="assump">Taxa <b>9%</b> · Amazon <b>R$ 29,19</b> por m²<br>Vacância 8% · metade da ação dos Correios perdida</div></div>
+    <div class="scenario base"><div class="tt">Base</div><div class="px">R$ 46,15</div><div class="up pos">8% acima da cotação</div><div class="assump">Taxa <b>8%</b> · Amazon <b>R$ 35,00</b> por m²<br>Vacância 4% · 10% da ação dos Correios</div></div>
+    <div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 70,35</div><div class="up pos">65% acima da cotação</div><div class="assump">Taxa <b>7%</b> · Amazon <b>R$ 40,00</b> por m²<br>Vacância 2% · ação dos Correios sem perda</div></div>
+  </div>
+  <h3>Sensibilidade: taxa de desconto e aluguel de toda a carteira (R$ por cota)</h3>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>Cenário base ↓ · taxa real →</th><th>7%</th><th>8%</th><th>9%</th><th>10%</th><th>11%</th></tr><tr><th>Aluguéis −20%</th><td>37,79</td><td>32,68</td><td>28,65</td><td>25,40</td><td>22,72</td></tr><tr><th>Aluguéis −10%</th><td>45,43</td><td>39,41</td><td>34,68</td><td>30,86</td><td>27,72</td></tr><tr><th>Aluguéis da base</th><td>53,08</td><td class="hl">46,15</td><td>40,72</td><td>36,33</td><td>32,71</td></tr><tr><th>Aluguéis +10%</th><td>60,72</td><td>52,89</td><td>46,75</td><td>41,79</td><td>37,71</td></tr></table></div>
+  <h3>Sensibilidade: taxa de desconto e aluguel da Amazon depois de 2032 (R$ por m²)</h3>
+  <div class="tablewrap"><table class="sensitivity"><tr><th>Cenário base ↓ · taxa real →</th><th>7%</th><th>8%</th><th>9%</th><th>10%</th><th>11%</th></tr><tr><th>R$ 25,00</th><td>45,08</td><td>39,56</td><td>35,19</td><td>31,64</td><td>28,69</td></tr><tr><th>R$ 29,19</th><td>48,43</td><td>42,32</td><td>37,50</td><td>33,60</td><td>30,38</td></tr><tr><th>R$ 35,00</th><td>53,08</td><td class="hl">46,15</td><td>40,72</td><td>36,33</td><td>32,71</td></tr><tr><th>R$ 40,00</th><td>57,07</td><td>49,45</td><td>43,48</td><td>38,67</td><td>34,72</td></tr><tr><th>R$ 47,60</th><td>63,15</td><td>54,46</td><td>47,68</td><td>42,24</td><td>37,78</td></tr></table></div>
+  <p>Na base, a cotação atual equivale a exigir uma taxa real entre 8% e 9% ao ano. Um ponto a mais na taxa já apaga a margem.</p>
+  <p class="methodnote">As taxas são reais, acima da inflação. A margem de segurança é a diferença entre preço-alvo e cotação dividida pelo preço-alvo.</p>
+</section>
+
+<section class="block" id="s10">
+  <div class="block-head"><span class="block-num">10</span><h2>Parecer de Viabilidade</h2></div>
+  <p><b>Parecer: não investir por ora.</b> A carteira melhorou em padrão e prazo, e a cota negocia bem abaixo do patrimônio. Mas a margem de 7,7% não paga os riscos.</p>
+  <p>A conta muda se o fundo mostrar como pagará a parcela de 2028. Também muda com a cota perto de R$ 39, que daria margem de 15%.</p>
+  <div class="grid-2" style="margin-top:14px;">
+    <div class="card"><h4 style="margin-top:0;">Pontos fortes</h4><ul class="clean">
+      <li>Contrato atípico da Amazon até 2032, com garantia da matriz.</li>
+      <li>Galpão de Recife de alto padrão e contratos corrigidos pelo IPCA.</li>
+      <li>Vacância zerada na carteira antiga e aluguéis recebidos em dia.</li>
+      <li>Cotação bem abaixo do valor patrimonial.</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;">O que monitorar</h4><ul class="clean">
+      <li>Plano para a parcela de dezembro de 2028 e cronograma do CRI.</li>
+      <li>Resultado recorrente dos primeiros meses, contra R$ 0,39 por cota.</li>
+      <li>Renovação da AMBEV em 2027.</li>
+      <li>Ocupação do Régis e andamento da ação dos Correios.</li>
+    </ul></div>
+  </div>
+  <p style="margin-top:16px;">Em qualquer caso, vale diversificar entre fundos e segmentos.</p>
+  <h3>O que mudou desde a última análise</h3>
+  <p>Esta é a primeira análise do fundo, então não há parecer anterior para comparar. As mudanças dos últimos 12 meses são:</p>
+  <ul class="clean">
+    <li>Três imóveis vendidos e dois comprados, com o CRI antigo trocado por outro.</li>
+    <li>Taxa maior, aprovada em outubro.</li>
+    <li>Distribuição de R$ 0,44 desde julho, depois dos pagamentos extras do primeiro semestre.</li>
+    <li>Cotação em queda forte.</li>
+  </ul>
+  <h3>O que não foi possível obter</h3>
+  <div class="tablewrap"><table class="fin">
+    <tr><th style="text-align:left;">Lacuna</th><th style="text-align:left;">Como foi tratada</th></tr>
+    <tr><td class="wrap">Cronograma de amortização do novo CRI (IPCA + 9%, carência de 17 meses)</td><td class="wrap">Premissa: amortização linear do saldo corrigido de mai/28 a mai/32. Marcada como premissa na Projeção.</td></tr><tr><td class="wrap">Vacância financeira</td><td class="wrap">n.d. em todos os meses; usada a vacância física divulgada.</td></tr><tr><td class="wrap">Aluguel em reais por imóvel</td><td class="wrap">Estimado: participação de cada imóvel na receita (material do fundo) aplicada à receita implícita de R$ 0,42 por cota dos dois ativos novos.</td></tr><tr><td class="wrap">Renovação da AMBEV (o material diz que 83% vence a partir de 2032, mas o contrato de Feira de Santana vence em ago/27)</td><td class="wrap">Perda após ago/27 como premissa por cenário.</td></tr><tr><td class="wrap">Despesas do 1º semestre de 2026 reapresentadas sem abertura mensal</td><td class="wrap">Soma mensal fica cerca de R$ 0,37 milhão abaixo do total do semestre informado no relatório de novembro.</td></tr><tr><td class="wrap">Aluguel por m² e laudo de avaliação atualizados dos ativos comprados</td><td class="wrap">Usado o preço de compra; aluguel de mercado da região tirado do material do fato relevante.</td></tr><tr><td class="wrap">Ganho de capital de 2028 em diante</td><td class="wrap">Premissa conservadora: só a cessão recebida no ano (cenário base).</td></tr><tr><td class="wrap">Destino da parcela retida de R$ 12 milhões da venda</td><td class="wrap">Não contada no cenário base; parte dela entra no otimista.</td></tr><tr><td class="wrap">Valor provisionado para a ação dos Correios</td><td class="wrap">Não divulgado; tratado como risco no preço justo conservador.</td></tr><tr><td class="wrap">Rating e LTV</td><td class="wrap">Não se aplicam a fundo de tijolo sem carteira de crédito.</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="s11">
+  <div class="block-head"><span class="block-num">11</span><h2>Disclaimer</h2></div>
+  <div class="disclaimer">Esta análise não constitui recomendação de investimento. É material de estudo/apoio à decisão, com premissas e fontes declaradas ao longo do documento e nos arquivos Excel do estudo (TRBL11_Analise.xlsx). As simulações de preço justo dependem de premissas que podem estar erradas. Antes de investir, consulte um profissional habilitado.</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div class="wrap"><div class="foot">Fontes principais: relatórios gerenciais e informes mensais de dez/25 a nov/26, fatos relevantes e demonstrações de 2025 (fnet.bmfbovespa.com.br); cotação em fundamentus.com.br e finance.yahoo.com; Focus e séries do Banco Central; Tesouro IPCA+ 2035 em taxasdotesouro.com, statusinvest.com.br, investidor10.com.br, meusdividendos.com e brradar.com.br. Série mensal, checklist, preço justo e projeção no arquivo TRBL11_Analise.xlsx.</div></div>
+
+</body></html>
