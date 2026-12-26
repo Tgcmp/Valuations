@@ -169,7 +169,7 @@ figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
 figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
 figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
 table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
-/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+/* Ponte do preço-alvo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
    scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
 figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
 figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
@@ -249,6 +249,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
   .pr-tbl tr:not(.pr-why){break-after:avoid;page-break-after:avoid;}
 }
 </style>
+<style>details.mais>summary,td details>summary{cursor:pointer;color:var(--accent);}details.mais>summary{font-size:13px;margin:8px 0;}details.mais p{font-size:13.5px;color:var(--ink-muted);}@media print{details.mais>summary,td details>summary{display:none;}details.mais::details-content,td details::details-content{content-visibility:visible;display:block;}}</style>
 </head>
 <body>
 <a hidden class="voltar-indice" href="index.html#stocks">← Página principal</a>
@@ -322,67 +323,67 @@ tr.pr-why td{border-top:0;padding-top:0;}
   </div>
   <h3>Como chegamos ao preço-alvo</h3>
   <figure class="pp-fig">
-<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Ponte do preço-alvo AMZN</title><desc id="pp-d">Σ VP dos FCFF explícitos (anos projetados): 94.195; VP do valor terminal (Gordon): 2.402.024; Enterprise value: 2.496.219; (−) Dívida líquida na data-base: 90.327; (−) Minoritários e outros ajustes: −202.090; Equity value: 2.607.982</desc>
+<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Ponte do preço-alvo AMZN</title><desc id="pp-d">Caixa até 2030 (em valor de hoje): 94.195; Depois de 2030 (em valor de hoje): 2.402.024; Valor da operação: 2.496.219; (−) Dívida líquida na data-base: 90.327; (−) Minoritários e outros ajustes: −202.090; Para o acionista: 2.607.982</desc>
 <line x1="24" y1="250.0" x2="756" y2="250.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.5"/>
 <rect x="47.2" y="243.0" width="75.6" height="7.0" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
 <text x="85.0" y="236.0" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">94.195</text>
-<text x="85.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">3,8% do EV</text>
-<text x="85.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Σ VP dos FCFF</text>
-<text x="85.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">explícitos (anos</text>
-<text x="85.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">projetados)</text>
+<text x="85.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">3,8% da operação</text>
+<text x="85.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Caixa até 2030</text>
+<text x="85.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(em valor</text>
+<text x="85.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">de hoje)</text>
 <text x="85.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(1)</text>
 <rect x="169.2" y="63.9" width="75.6" height="179.1" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
 <line x1="122.8" y1="243.0" x2="169.2" y2="243.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text x="207.0" y="56.9" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">2.402.024</text>
-<text x="207.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">96,2% do EV</text>
-<text x="207.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">VP do valor</text>
-<text x="207.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">terminal</text>
-<text x="207.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(Gordon)</text>
+<text x="207.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">96,2% da operação</text>
+<text x="207.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Depois de 2030</text>
+<text x="207.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">(em valor</text>
+<text x="207.0" y="308" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">de hoje)</text>
 <text x="207.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(2)</text>
 <rect x="291.2" y="63.9" width="75.6" height="186.1" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
 <line x1="244.8" y1="63.9" x2="291.2" y2="63.9" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text x="329.0" y="56.9" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">2.496.219</text>
-<text x="329.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% do EV</text>
-<text x="329.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Enterprise value</text>
+<text x="329.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% da operação</text>
+<text x="329.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Valor da operação</text>
 <text x="329.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(3)</text>
 <rect x="413.2" y="63.9" width="75.6" height="6.7" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
 <line x1="366.8" y1="63.9" x2="413.2" y2="63.9" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text x="451.0" y="56.9" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−90.327</text>
-<text x="451.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">3,6% do EV</text>
+<text x="451.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">3,6% da operação</text>
 <text x="451.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Dívida líquida</text>
 <text x="451.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">na data-base</text>
 <text x="451.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(4)</text>
 <rect x="535.2" y="55.6" width="75.6" height="15.1" rx="3" style="fill:var(--kraft,#9C6B3E);fill-opacity:0.92"/>
 <line x1="488.8" y1="70.6" x2="535.2" y2="70.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text x="573.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">−202.090</text>
-<text x="573.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">−8,1% do EV</text>
-<text x="573.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Minoritários e</text>
-<text x="573.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">outros ajustes</text>
+<text x="573.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">−8,1% da operação</text>
+<text x="573.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Minoritários</text>
+<text x="573.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">e outros</text>
 <text x="573.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(5)</text>
 <rect x="657.2" y="55.6" width="75.6" height="194.4" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
 <line x1="610.8" y1="55.6" x2="657.2" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text x="695.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">2.607.982</text>
-<text x="695.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">104,5% do EV</text>
-<text x="695.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Equity value</text>
+<text x="695.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">104,5% da operação</text>
+<text x="695.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Para o acionista</text>
 <text x="695.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(6)</text>
 </svg>
 <figcaption>Ponte do preço-alvo AMZN (Cenário Base, US$ MM): barras verdes somam valor, barras marrons deduzem, barras cinzas são totais. O preço-alvo é o patrimônio dividido pelas ações: US$ 236,36 contra o preço atual de US$ 274,21.</figcaption>
 </figure>
 <div class="tablewrap"><table class="fin pp-tbl">
-<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do EV (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
-<tr><td style="text-align:left;">(1) Σ VP dos FCFF explícitos (anos projetados)</td><td>47.775</td><td class="pos">94.195</td><td>132.337</td><td>3,8%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(Valor presente do fluxo [L247, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L249</td></tr>
-<tr><td style="text-align:left;">(2) VP do valor terminal (Gordon)</td><td>1.927.457</td><td class="pos">2.402.024</td><td>2.846.851</td><td>96,2%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor terminal (perpetuidade) [L250] × Fator de desconto (col. N) [L246]</td><td style="text-align:left;color:var(--ink-faint);">Base!L251</td></tr>
-<tr class="total"><td style="text-align:left;">(3) Enterprise value = (1) + (2)</td><td>1.975.232</td><td class="pos">2.496.219</td><td>2.979.188</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Soma do valor presente dos fluxos explícitos [L249] + Valor presente do valor terminal [L251]</td><td style="text-align:left;color:var(--ink-faint);">Base!L252</td></tr>
-<tr><td style="text-align:left;">(4) (−) Dívida líquida na data-base</td><td>90.327</td><td class="pos">90.327</td><td>90.327</td><td>3,6%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Dívida líquida na data-base (sem arrendamento… [Premissas L41]</td><td style="text-align:left;color:var(--ink-faint);">Base!L253</td></tr>
-<tr><td style="text-align:left;">(5) (−) Minoritários e outros ajustes</td><td>−202.090</td><td class="pos">−202.090</td><td>−202.090</td><td>−8,1%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Minoritários [Base L254] + Outros ajustes (negativo soma: inve… [Base L255]</td><td style="text-align:left;color:var(--ink-faint);">Base!L254</td></tr>
-<tr class="total"><td style="text-align:left;">(6) Equity value = (3) − (4) − (5)</td><td>2.086.995</td><td class="pos">2.607.982</td><td>3.090.951</td><td>104,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor da firma (EV) [L252] − Dívida líquida na data-base [L253] − Minoritários [L254] − Outros ajustes (negativo soma: investimen… [L255]</td><td style="text-align:left;color:var(--ink-faint);">Base!L256</td></tr>
+<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do total (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
+<tr><td style="text-align:left;">(1) Valor hoje do caixa da operação explícitos (anos projetados)</td><td>47.775</td><td class="pos">94.195</td><td>132.337</td><td>3,8%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(Valor presente do fluxo [L247, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L249</td></tr>
+<tr><td style="text-align:left;">(2) Depois de 2030 (em valor de hoje)</td><td>1.927.457</td><td class="pos">2.402.024</td><td>2.846.851</td><td>96,2%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver o porquê</summary>= Valor terminal (perpetuidade) [L250] × Fator de desconto (col. N) [L246]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L251</td></tr>
+<tr class="total"><td style="text-align:left;">(3) Enterprise value = (1) + (2)</td><td>1.975.232</td><td class="pos">2.496.219</td><td>2.979.188</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver o porquê</summary>= Soma do valor presente dos fluxos explícitos [L249] + Valor presente do valor terminal [L251]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L252</td></tr>
+<tr><td style="text-align:left;">(4) (−) Dívida líquida na data-base</td><td>90.327</td><td class="pos">90.327</td><td>90.327</td><td>3,6%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver o porquê</summary>= Dívida líquida na data-base (sem arrendamento… [Premissas L41]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L253</td></tr>
+<tr><td style="text-align:left;">(5) (−) Minoritários e outros ajustes</td><td>−202.090</td><td class="pos">−202.090</td><td>−202.090</td><td>−8,1%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver o porquê</summary>= Minoritários [Base L254] + Outros ajustes (negativo soma: inve… [Base L255]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L254</td></tr>
+<tr class="total"><td style="text-align:left;">(6) Equity value = (3) − (4) − (5)</td><td>2.086.995</td><td class="pos">2.607.982</td><td>3.090.951</td><td>104,5%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver o porquê</summary>= Valor da firma (EV) [L252] − Dívida líquida na data-base [L253] − Minoritários [L254] − Outros ajustes (negativo soma: investimen… [L255]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L256</td></tr>
 <tr><td style="text-align:left;">(7) (÷) Ações (MM)</td><td>11.034,0</td><td class="pos">11.034,0</td><td>11.034,0</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Ações totalmente diluídas [Premissas L19]</td><td style="text-align:left;color:var(--ink-faint);">Base!L257</td></tr>
-<tr class="total"><td style="text-align:left;">(8) PREÇO-ALVO (US$/ação) = (6) ÷ (7)</td><td>189,14</td><td class="pos">236,36</td><td>280,13</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Valor do patrimônio [L256] ÷ Ações (MM) [L257]</td><td style="text-align:left;color:var(--ink-faint);">Base!L258</td></tr>
+<tr class="total"><td style="text-align:left;">(8) PREÇO-ALVO (US$/ação) = (6) ÷ (7)</td><td>189,14</td><td class="pos">236,36</td><td>280,13</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver o porquê</summary>= Valor do patrimônio [L256] ÷ Ações (MM) [L257]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L258</td></tr>
 <tr><td style="text-align:left;">Upside / (downside) vs preço atual</td><td>−31,0%</td><td class="pos">−13,8%</td><td>2,2%</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"></td><td style="text-align:left;color:var(--ink-faint);"></td></tr>
 </table></div>
 
-  <p class="methodnote">Quase todo o valor vem depois de 2030: 96% do total. O fluxo de caixa usado no cálculo só volta a ser positivo em 2029, por causa do investimento. Por isso o preço é muito sensível ao custo de capital.</p>
-  <p class="methodnote">A diferença entre os cenários vem do crescimento e das margens projetadas, além de um ajuste pequeno no crescimento de longo prazo.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Quase todo o valor vem depois de 2030: 96% do total. O fluxo de caixa usado no cálculo só volta a ser positivo em 2029, por causa do investimento. Por isso o preço é muito sensível ao custo de capital.</p></details>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">A diferença entre os cenários vem do crescimento e das margens projetadas, além de um ajuste pequeno no crescimento de longo prazo.</p></details>
 </section>
 
 <section class="block" id="s3">
@@ -443,7 +444,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <div class="bar-col"><div class="bar proj" style="height:112px;"></div><div class="val" style="color:var(--accent);">828</div><div class="lbl">2026E</div></div>
 <div class="bar-col"><div class="bar proj" style="height:130px;"></div><div class="val" style="color:var(--accent);">964</div><div class="lbl">2027E</div></div>
   </div>
-  <p class="methodnote">Barras tracejadas mostram a projeção do Cenário Base. A receita cresce perto de 16% ao ano em 2026 e 2027, puxada pela nuvem.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Barras tracejadas mostram a projeção do Cenário Base. A receita cresce perto de 16% ao ano em 2026 e 2027, puxada pela nuvem.</p></details>
   <h3>EBITDA e margem</h3>
   <div class="tablewrap"><table class="fin">
 <tr><th></th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr>
@@ -501,19 +502,19 @@ tr.pr-why td{border-top:0;padding-top:0;}
 </tr>
 <tr><td style="text-align:left;">Receita líquida</td><td>181.519</td><td>200.606</td><td>201.944</td><td class="proj">244.148</td><td>584.069</td><td class="proj">828.217</td></tr>
 <tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>155.667</td><td>167.702</td><td>180.169</td><td>213.386</td><td>503.538</td><td>716.924</td></tr>
-<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+16,6%</td><td style="white-space:nowrap;">+19,6%</td><td style="white-space:nowrap;">+12,1%</td><td style="white-space:nowrap;">+14,4%</td><td style="white-space:nowrap;">+16,0%</td><td style="white-space:nowrap;">+15,5%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+16,6%</td><td style="white-space:nowrap;">+19,6%</td><td style="white-space:nowrap;">+12,1%</td><td style="white-space:nowrap;">+14,4%</td><td style="white-space:nowrap;">+16,0%</td><td style="white-space:nowrap;">+15,5%</td></tr>
 <tr><td style="text-align:left;padding-left:26px;">Receita da AWS</td><td>37.587</td><td>42.232</td><td>45.984</td><td class="proj">49.778</td><td>125.803</td><td class="proj">175.581</td></tr>
 <tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>29.267</td><td>30.873</td><td>33.006</td><td>35.579</td><td>93.146</td><td>128.725</td></tr>
-<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+28,4%</td><td style="white-space:nowrap;">+36,8%</td><td style="white-space:nowrap;">+39,3%</td><td style="white-space:nowrap;">+39,9%</td><td style="white-space:nowrap;">+35,1%</td><td style="white-space:nowrap;">+36,4%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+28,4%</td><td style="white-space:nowrap;">+36,8%</td><td style="white-space:nowrap;">+39,3%</td><td style="white-space:nowrap;">+39,9%</td><td style="white-space:nowrap;">+35,1%</td><td style="white-space:nowrap;">+36,4%</td></tr>
 <tr class="total"><td style="text-align:left;">Lucro operacional</td><td>23.852</td><td>27.461</td><td>28.076</td><td class="proj">32.718</td><td>79.389</td><td class="proj">112.107</td></tr>
 <tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>18.405</td><td>19.171</td><td>17.422</td><td>24.977</td><td>54.998</td><td>79.975</td></tr>
-<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+29,6%</td><td style="white-space:nowrap;">+43,2%</td><td style="white-space:nowrap;">+61,2%</td><td style="white-space:nowrap;">+31,0%</td><td style="white-space:nowrap;">+44,3%</td><td style="white-space:nowrap;">+40,2%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+29,6%</td><td style="white-space:nowrap;">+43,2%</td><td style="white-space:nowrap;">+61,2%</td><td style="white-space:nowrap;">+31,0%</td><td style="white-space:nowrap;">+44,3%</td><td style="white-space:nowrap;">+40,2%</td></tr>
 <tr><td style="text-align:left;padding-left:26px;">Margem operacional</td><td>13,1%</td><td>13,7%</td><td>13,9%</td><td class="proj">13,4%</td><td>13,6%</td><td class="proj">13,5%</td></tr>
 <tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>11,8%</td><td>11,4%</td><td>9,7%</td><td>11,7%</td><td>10,9%</td><td>11,2%</td></tr>
-<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+1,32 p.p.</td><td style="white-space:nowrap;">+2,26 p.p.</td><td style="white-space:nowrap;">+4,23 p.p.</td><td style="white-space:nowrap;">+1,70 p.p.</td><td style="white-space:nowrap;">+2,67 p.p.</td><td style="white-space:nowrap;">+2,38 p.p.</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+1,32 p.p.</td><td style="white-space:nowrap;">+2,26 p.p.</td><td style="white-space:nowrap;">+4,23 p.p.</td><td style="white-space:nowrap;">+1,70 p.p.</td><td style="white-space:nowrap;">+2,67 p.p.</td><td style="white-space:nowrap;">+2,38 p.p.</td></tr>
 <tr><td style="text-align:left;padding-left:26px;">Lucro operacional da AWS</td><td>14.161</td><td>16.621</td><td>17.773</td><td class="proj">18.692</td><td>48.555</td><td class="proj">67.247</td></tr>
 <tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>11.547</td><td>10.160</td><td>11.434</td><td>12.465</td><td>33.141</td><td>45.606</td></tr>
-<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+22,6%</td><td style="white-space:nowrap;">+63,6%</td><td style="white-space:nowrap;">+55,4%</td><td style="white-space:nowrap;">+50,0%</td><td style="white-space:nowrap;">+46,5%</td><td style="white-space:nowrap;">+47,5%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+22,6%</td><td style="white-space:nowrap;">+63,6%</td><td style="white-space:nowrap;">+55,4%</td><td style="white-space:nowrap;">+50,0%</td><td style="white-space:nowrap;">+46,5%</td><td style="white-space:nowrap;">+47,5%</td></tr>
 </table></div>
 <div class="tablewrap"><table class="fin">
 <tr><th style="text-align:left;">Base — ano em curso por trimestre (US$ MM) · 2/2</th>
@@ -526,13 +527,13 @@ tr.pr-why td{border-top:0;padding-top:0;}
 </tr>
 <tr><td style="text-align:left;padding-left:26px;">Depreciação do imobilizado</td><td>12.834</td><td>13.869</td><td>15.142</td><td class="proj">17.064</td><td>41.845</td><td class="proj">58.909</td></tr>
 <tr><td style="text-align:left;padding-left:40px;font-size:.92em;">2025 (fechado)</td><td>9.056</td><td>9.766</td><td>10.925</td><td>12.113</td><td>29.747</td><td>41.860</td></tr>
-<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+41,7%</td><td style="white-space:nowrap;">+42,0%</td><td style="white-space:nowrap;">+38,6%</td><td style="white-space:nowrap;">+40,9%</td><td style="white-space:nowrap;">+40,7%</td><td style="white-space:nowrap;">+40,7%</td></tr>
+<tr><td style="text-align:left;padding-left:40px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+41,7%</td><td style="white-space:nowrap;">+42,0%</td><td style="white-space:nowrap;">+38,6%</td><td style="white-space:nowrap;">+40,9%</td><td style="white-space:nowrap;">+40,7%</td><td style="white-space:nowrap;">+40,7%</td></tr>
 <tr class="total"><td style="text-align:left;">Lucro líquido</td><td>30.255</td><td>62.647</td><td>20.685</td><td class="proj">25.559</td><td>113.587</td><td class="proj">139.146</td></tr>
 <tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>17.127</td><td>18.164</td><td>21.187</td><td>21.192</td><td>56.478</td><td>77.670</td></tr>
-<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+76,7%</td><td style="white-space:nowrap;">+244,9%</td><td style="white-space:nowrap;">−2,4%</td><td style="white-space:nowrap;">+20,6%</td><td style="white-space:nowrap;">+101,1%</td><td style="white-space:nowrap;">+79,2%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+76,7%</td><td style="white-space:nowrap;">+244,9%</td><td style="white-space:nowrap;">−2,4%</td><td style="white-space:nowrap;">+20,6%</td><td style="white-space:nowrap;">+101,1%</td><td style="white-space:nowrap;">+79,2%</td></tr>
 <tr><td style="text-align:left;">Capex líquido (saída)</td><td>(43.234)</td><td>(53.076)</td><td>(75.878)</td><td class="proj">(47.290)</td><td>(172.188)</td><td class="proj">(219.478)</td></tr>
 <tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>(24.255)</td><td>(31.368)</td><td>(34.228)</td><td>(38.469)</td><td>(89.851)</td><td>(128.320)</td></tr>
-<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+78,2%</td><td style="white-space:nowrap;">+69,2%</td><td style="white-space:nowrap;">+121,7%</td><td style="white-space:nowrap;">+22,9%</td><td style="white-space:nowrap;">+91,6%</td><td style="white-space:nowrap;">+71,0%</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação em um ano</td><td style="white-space:nowrap;">+78,2%</td><td style="white-space:nowrap;">+69,2%</td><td style="white-space:nowrap;">+121,7%</td><td style="white-space:nowrap;">+22,9%</td><td style="white-space:nowrap;">+91,6%</td><td style="white-space:nowrap;">+71,0%</td></tr>
 </table></div>
 <div class="tablewrap"><table class="fin">
 <tr><th style="text-align:left;">Base — ano seguinte projetado por trimestre (US$ MM)</th>
@@ -553,14 +554,14 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td style="text-align:left;">Capex líquido (saída) (2027E)</td><td class="proj">(64.868)</td><td class="proj">(69.884)</td><td class="proj">(75.079)</td><td class="proj">(88.921)</td><td class="proj">(298.751)</td></tr>
 </table></div>
 
-  <p class="methodnote">Os três primeiros trimestres foram divulgados pela empresa. O 4º é nossa projeção: o total do ano menos o já realizado.</p>
-  <p class="methodnote">A receita do 4º trimestre, US$ 244 bilhões, cabe na faixa indicada pela empresa. O salto contra o 3º vem das festas de fim de ano.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Os três primeiros trimestres foram divulgados pela empresa. O 4º é nossa projeção: o total do ano menos o já realizado.</p></details>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">A receita do 4º trimestre, US$ 244 bilhões, cabe na faixa indicada pela empresa. O salto contra o 3º vem das festas de fim de ano.</p></details>
   <div class="callout warn"><div class="lbl">Leitura</div><p>O lucro de 2026 está inflado por ganhos com investimentos, sobretudo na Anthropic. Só no 2º trimestre foram US$ 53,4 bilhões antes de impostos. Sem esses ganhos, o preço atual equivale a 34 vezes o lucro, não 22.</p></div>
   <h3>Indicadores principais (Base)</h3>
   <div class="tablewrap"><table class="fin qs-tbl">
 <tr><th style="text-align:left;">Indicadores principais</th><th>2023A</th><th>2024A</th><th>2025A</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th style="text-align:left;">Excel (Cenário Base)</th></tr>
 <tr><td style="text-align:left;">Receita líquida (US$ MM)</td><td>574.785</td><td>637.959</td><td>716.924</td><td class="pos">828.217</td><td class="pos">963.713</td><td style="text-align:left;color:var(--ink-faint);">linha 73</td></tr>
-<tr><td style="text-align:left;">Crescimento da receita (a/a)</td><td>11,8%</td><td>11,0%</td><td>12,4%</td><td class="pos">15,5%</td><td class="pos">16,4%</td><td style="text-align:left;color:var(--ink-faint);">linha 76</td></tr>
+<tr><td style="text-align:left;">Crescimento da receita (no ano)</td><td>11,8%</td><td>11,0%</td><td>12,4%</td><td class="pos">15,5%</td><td class="pos">16,4%</td><td style="text-align:left;color:var(--ink-faint);">linha 76</td></tr>
 <tr><td style="text-align:left;">EBITDA (US$ MM)</td><td>67.077</td><td>100.660</td><td>121.835</td><td class="pos">171.016</td><td class="pos">229.774</td><td style="text-align:left;color:var(--ink-faint);">linha 85</td></tr>
 <tr><td style="text-align:left;">Margem EBITDA</td><td>11,7%</td><td>15,8%</td><td>17,0%</td><td class="pos">20,6%</td><td class="pos">23,8%</td><td style="text-align:left;color:var(--ink-faint);">linha 86</td></tr>
 <tr><td style="text-align:left;">EBIT (US$ MM)</td><td>36.852</td><td>68.593</td><td>79.975</td><td class="pos">112.107</td><td class="pos">144.372</td><td style="text-align:left;color:var(--ink-faint);">linha 88</td></tr>
@@ -572,7 +573,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td style="text-align:left;">ROE</td><td>15,1%</td><td>20,7%</td><td>18,9%</td><td class="pos">24,4%</td><td class="pos">16,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 277</td></tr>
 <tr><td style="text-align:left;">Payout</td><td>0,0%</td><td>0,0%</td><td>0,0%</td><td class="pos">0,0%</td><td class="pos">0,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 280</td></tr>
 </table></div>
-  <p class="methodnote">A margem sobe enquanto o retorno sobre o capital cai, porque o investimento chega antes da receita. A empresa não paga dividendos.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">A margem sobe enquanto o retorno sobre o capital cai, porque o investimento chega antes da receita. A empresa não paga dividendos.</p></details>
   <h3>Endividamento, retorno e cobertura</h3>
   <div class="tablewrap"><table class="fin">
 <tr><th></th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr>
@@ -582,7 +583,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td>ROIC menos o custo de capital</td><td>+3,4%</td><td>+9,4%</td><td>+5,6%</td><td>+3,1%</td><td>+2,9%</td></tr>
 <tr><td>Cobertura de juros</td><td>11,6x</td><td>28,5x</td><td>35,2x</td><td>19,9x</td><td>17,3x</td></tr>
 </table></div>
-  <p class="methodnote">Mesmo com o investimento, o retorno sobre o capital fica acima do custo de capital em todos os anos da tabela.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Mesmo com o investimento, o retorno sobre o capital fica acima do custo de capital em todos os anos da tabela.</p></details>
   <details><summary>Como calculamos a dívida líquida</summary><p>Entram empréstimos, títulos, arrendamento financeiro e obrigações de financiamento, menos caixa e títulos negociáveis. O aluguel de imóveis fica fora, porque já reduz o lucro operacional.</p></details>
 </section>
 
@@ -608,8 +609,8 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td>Costco (COST)</td><td>Varejo por assinatura</td><td>US$ 1.051,81</td><td>467</td><td>31,3x</td><td>47,9x</td><td>4,6%</td><td>−1,0x</td></tr>
 <tr class="total"><td>Mediana dos concorrentes</td><td></td><td></td><td></td><td>18,0x</td><td>24,7x</td><td>43,7%</td><td>0,3x</td></tr>
 </table></div>
-  <p class="methodnote">Números dos últimos 12 meses, da StockAnalysis, em 25/12/2026. Para a Amazon, usamos o EBITDA na mesma definição; na nossa, o múltiplo sobe para 19,7 vezes.</p>
-  <p>Ao preço atual, a ação custa 18 vezes o EBITDA projetado para 2026. A média de 2021 a 2025 foi de 25 vezes. O múltiplo caiu porque o resultado cresceu mais que o preço.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Números dos últimos 12 meses, da StockAnalysis, em 25/12/2026. Para a Amazon, usamos o EBITDA na mesma definição; na nossa, o múltiplo sobe para 19,7 vezes.</p></details>
+  <p>Ao preço atual, a ação custa 18 vezes o EBITDA projetado para 2026. A média de 2021 a 2025 foi de 25 vezes: o resultado cresceu mais que o preço.</p>
   <h3>Benchmarking — Amazon contra a média do setor</h3>
   <figure class="radar-fig">
 <svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
@@ -651,12 +652,12 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td style="text-align:left;">Margem EBITDA</td><td>17,0%</td><td>34,8%</td><td>28%</td><td>58%</td></tr>
 <tr><td style="text-align:left;">ROE</td><td>18,9%</td><td>29,1%</td><td>42%</td><td>65%</td></tr>
 <tr><td style="text-align:left;">Inverso Dív. líq./EBITDA</td><td>-0,3x</td><td>0,7x</td><td>100%</td><td>82%</td></tr>
-<tr><td style="text-align:left;">CAPEX/Receita (menor = mais leve)</td><td>17,9%</td><td>40,7%</td><td>70%</td><td>32%</td></tr>
+<tr><td style="text-align:left;">Investimento/Receita (menor = mais leve)</td><td>17,9%</td><td>40,7%</td><td>70%</td><td>32%</td></tr>
 <tr><td style="text-align:left;">Crescimento da receita (12m)</td><td>12,4%</td><td>18,7%</td><td>56%</td><td>72%</td></tr>
 </table></div>
 
-  <p class="methodnote">Cada eixo vai de 0% a 100%, e quanto mais longe do centro, melhor. A Amazon fica atrás em margem e retorno, e à frente em dívida e peso do investimento.</p>
-  <p class="methodnote">Os dados da Amazon são de 2025 e os dos concorrentes, dos últimos 12 meses. Em 2026 o investimento dela sobe para perto de 26% da receita.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Cada eixo vai de 0% a 100%, e quanto mais longe do centro, melhor. A Amazon fica atrás em margem e retorno, e à frente em dívida e peso do investimento.</p></details>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Os dados da Amazon são de 2025 e os dos concorrentes, dos últimos 12 meses. Em 2026 o investimento dela sobe para perto de 26% da receita.</p></details>
 </section>
 
 <section class="block" id="s16">
@@ -671,7 +672,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><th>10,69%</th><td>197</td><td>205</td><td>213</td><td>223</td><td>233</td></tr>
 <tr><th>11,19%</th><td>180</td><td>187</td><td>194</td><td>202</td><td>211</td></tr>
 </table></div>
-  <p class="methodnote">A célula destacada é a combinação do Cenário Base.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">A célula destacada é a combinação do Cenário Base.</p></details>
   <h3>Margem da nuvem e investimento em 2030 (US$ por ação)</h3>
   <div class="tablewrap"><table class="sensitivity">
 <tr><th>Investimento em 2030 \ margem da nuvem</th><th>31,5%</th><th>33,5%</th><th>35,5%</th><th>37,5%</th><th>39,5%</th></tr>
@@ -681,7 +682,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><th>18%</th><td>175</td><td>187</td><td>198</td><td>209</td><td>221</td></tr>
 <tr><th>20%</th><td>137</td><td>149</td><td>160</td><td>171</td><td>183</td></tr>
 </table></div>
-  <p class="methodnote">Cada 2 pontos a mais de investimento sobre a receita em 2030 tiram cerca de US$ 38 por ação.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Cada 2 pontos a mais de investimento sobre a receita em 2030 tiram cerca de US$ 38 por ação.</p></details>
   <h3>O que reduz e o que aumenta o preço-alvo</h3>
   <p>Preço-alvo Base <b>US$ 236,36</b> contra o consenso (mediana) de <b>US$ 325,00</b>: US$ 88,64 abaixo do consenso.</p>
 <h4>O que reduz o preço-alvo</h4>
@@ -691,8 +692,8 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td style="text-align:left;">Imposto em caixa igual à alíquota marginal (25,6%)</td><td>10,0% → 19,0%</td><td>25,6%</td><td>US$ 207,59</td><td class="neg">−US$ 28,77</td><td>−36,1%</td><td style="color:var(--ink-faint);">linha 107</td></tr>
 <tr><td style="text-align:left;">Margem operacional — América do Norte: repetir 2025 (último ano realizado)</td><td>8,2% → 10,5%</td><td>6,9%</td><td>US$ 208,38</td><td class="neg">−US$ 27,98</td><td>−35,9%</td><td style="color:var(--ink-faint);">linha 117</td></tr>
 <tr><td style="text-align:left;">WACC +0,5 p.p.</td><td>10,19%</td><td>10,69%</td><td>US$ 213,42</td><td class="neg">−US$ 22,94</td><td>−34,3%</td><td style="color:var(--ink-faint);">linha 158</td></tr>
-<tr><td style="text-align:left;">Capex líquido (% da receita) +1 p.p. (todos os anos)</td><td>26,5% → 16,0%</td><td>27,5% → 17,0%</td><td>US$ 215,45</td><td class="neg">−US$ 20,90</td><td>−33,7%</td><td style="color:var(--ink-faint);">linha 128</td></tr>
-<tr><td style="text-align:left;">Capex líquido (% da receita): repetir 2025 (último ano realizado)</td><td>26,5% → 16,0%</td><td>17,9%</td><td>US$ 216,19</td><td class="neg">−US$ 20,17</td><td>−33,5%</td><td style="color:var(--ink-faint);">linha 127</td></tr>
+<tr><td style="text-align:left;">Investimento líquido (% da receita) +1 ponto (todos os anos)</td><td>26,5% → 16,0%</td><td>27,5% → 17,0%</td><td>US$ 215,45</td><td class="neg">−US$ 20,90</td><td>−33,7%</td><td style="color:var(--ink-faint);">linha 128</td></tr>
+<tr><td style="text-align:left;">Investimento líquido (% da receita): repetir 2025 (último ano realizado)</td><td>26,5% → 16,0%</td><td>17,9%</td><td>US$ 216,19</td><td class="neg">−US$ 20,17</td><td>−33,5%</td><td style="color:var(--ink-faint);">linha 127</td></tr>
 <tr><td style="text-align:left;">Margem operacional — Internacional: repetir 2025 (último ano realizado)</td><td>3,4% → 6,6%</td><td>2,9%</td><td>US$ 225,47</td><td class="neg">−US$ 10,89</td><td>−30,6%</td><td style="color:var(--ink-faint);">linha 119</td></tr>
 <tr><td style="text-align:left;">Capex de 2027 de US$ 395 bi, projeção do JPMorgan (41% da receita)</td><td>26,5% → 16,0%</td><td>26,5% → 16,0%</td><td>US$ 231,52</td><td class="neg">−US$ 4,84</td><td>−28,8%</td><td style="color:var(--ink-faint);">linha 103</td></tr>
 <tr><td style="text-align:left;">Fornecedores voltam a 105 dias (nível de 2021 a 2024)</td><td>138 → 125</td><td>105</td><td>US$ 234,25</td><td class="neg">−US$ 2,11</td><td>−27,9%</td><td style="color:var(--ink-faint);">linha 108</td></tr>
@@ -706,11 +707,11 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td style="text-align:left;">AWS cresce 35% em 2029 e 30% em 2030</td><td>36,4% → 22,0%</td><td>36,4% → 30,0%</td><td>US$ 262,00</td><td class="pos">+US$ 25,64</td><td>−19,4%</td><td style="color:var(--ink-faint);">linha 106</td></tr>
 <tr><td style="text-align:left;">Margem da AWS fica em 38% de 2027 em diante</td><td>38,3% → 35,5%</td><td>38,3% → 38,0%</td><td>US$ 252,20</td><td class="pos">+US$ 15,85</td><td>−22,4%</td><td style="color:var(--ink-faint);">linha 105</td></tr>
 <tr><td style="text-align:left;">Crescimento na perpetuidade (g) +0,25 p.p.</td><td>5,00%</td><td>5,25%</td><td>US$ 247,93</td><td class="pos">+US$ 11,57</td><td>−23,7%</td><td style="color:var(--ink-faint);">linha 159</td></tr>
-<tr><td style="text-align:left;">Margem operacional — América do Norte +1 p.p. (todos os anos)</td><td>8,2% → 10,5%</td><td>9,2% → 11,5%</td><td>US$ 244,65</td><td class="pos">+US$ 8,29</td><td>−24,7%</td><td style="color:var(--ink-faint);">linha 118</td></tr>
+<tr><td style="text-align:left;">Margem operacional — América do Norte +1 ponto (todos os anos)</td><td>8,2% → 10,5%</td><td>9,2% → 11,5%</td><td>US$ 244,65</td><td class="pos">+US$ 8,29</td><td>−24,7%</td><td style="color:var(--ink-faint);">linha 118</td></tr>
 </table></div>
 <p class="src">Excel: aba Cenários, bloco de alavancas. Cada linha muda uma premissa por vez, e os efeitos não se somam. A coluna de consenso mostra a distância que sobraria.</p>
-  <p class="methodnote">Não temos os modelos das casas que formam o consenso de US$ 325, a mediana de nove. Duas escolhas nossas podem explicar a distância. Tratamos a remuneração em ações como custo e usamos um custo de capital de 10,19%.</p>
-  <p class="methodnote">Somar essa remuneração de volta ao caixa acrescentaria US$ 54,56 por ação. Um custo de capital um ponto menor acrescentaria US$ 62,51.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Não temos os modelos das casas que formam o consenso de US$ 325, a mediana de nove. Duas escolhas nossas podem explicar a distância. Tratamos a remuneração em ações como custo e usamos um custo de capital de 10,19%.</p></details>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Somar essa remuneração de volta ao caixa acrescentaria US$ 54,56 por ação. Um custo de capital um ponto menor acrescentaria US$ 62,51.</p></details>
 </section>
 
 <section class="block" id="s17">
@@ -817,11 +818,11 @@ tr.pr-why td{border-top:0;padding-top:0;}
     <div class="card"><h4 style="margin-top:0;">Crescimento constante (usada)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">US$ 236,36</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Fluxo de caixa crescendo 5% ao ano depois de 2030.</p></div>
     <div class="card"><h4 style="margin-top:0;">Múltiplo de saída (conferência)</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:4px;">US$ 351,28</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Empresa vendida por 12 vezes o EBITDA de 2030.</p></div>
   </div>
-  <p class="methodnote">A conferência dá um valor bem maior. Mantivemos o crescimento constante, que não depende dos preços de mercado de hoje.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">A conferência dá um valor bem maior. Mantivemos o crescimento constante, que não depende dos preços de mercado de hoje.</p></details>
   <h3>Cenários</h3>
-  <div class="scenario-cards"><div class="scenario"><div class="tt">Conservador</div><div class="px">US$ 189,14</div><div class="up neg">−31,0%</div><div class="assump">WACC <b>10,19%</b> · crescimento final <b>4,75%</b><br>Nuvem cresce 36% em 2027 e 34% em 2028. Margem da nuvem de 33,5% em 2028. Margem na América do Norte de 9,9% em 2030.</div></div><div class="scenario base"><div class="tt">Base</div><div class="px">US$ 236,36</div><div class="up neg">−13,8%</div><div class="assump">WACC <b>10,19%</b> · crescimento final <b>5,00%</b><br>Nuvem cresce 40% em 2027 e 40% em 2028. Margem da nuvem de 35,0% em 2028. Margem na América do Norte de 10,5% em 2030.</div></div><div class="scenario"><div class="tt">Otimista</div><div class="px">US$ 280,13</div><div class="up pos">+2,2%</div><div class="assump">WACC <b>10,19%</b> · crescimento final <b>5,25%</b><br>Nuvem cresce 43% em 2027 e 43% em 2028. Margem da nuvem de 36,2% em 2028. Margem na América do Norte de 11,2% em 2030.</div></div></div>
-  <p class="methodnote">O investimento e o custo de capital são iguais nos três. O Conservador fica 20% abaixo do Base, no limite que adotamos.</p>
-  <p class="methodnote">Com peso de metade no Base e um quarto em cada ponta, o valor médio é US$ 235,50. Para ter 15% de margem de segurança, o preço teria de ser US$ 201.</p>
+  <div class="scenario-cards"><div class="scenario"><div class="tt">Conservador</div><div class="px">US$ 189,14</div><div class="up neg">−31,0%</div><div class="assump">Custo de capital <b>10,19%</b> · crescimento final <b>4,75%</b><br>Nuvem cresce 36% em 2027 e 34% em 2028. Margem da nuvem de 33,5% em 2028 e da América do Norte de 9,9% em 2030.</div></div><div class="scenario base"><div class="tt">Base</div><div class="px">US$ 236,36</div><div class="up neg">−13,8%</div><div class="assump">Custo de capital <b>10,19%</b> · crescimento final <b>5,00%</b><br>Nuvem cresce 40% em 2027 e em 2028. Margem da nuvem de 35,0% em 2028 e da América do Norte de 10,5% em 2030.</div></div><div class="scenario"><div class="tt">Otimista</div><div class="px">US$ 280,13</div><div class="up pos">+2,2%</div><div class="assump">Custo de capital <b>10,19%</b> · crescimento final <b>5,25%</b><br>Nuvem cresce 43% em 2027 e em 2028. Margem da nuvem de 36,2% em 2028 e da América do Norte de 11,2% em 2030.</div></div></div>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">O investimento e o custo de capital são iguais nos três. O Conservador fica 20% abaixo do Base, no limite que adotamos.</p></details>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">Com peso de metade no Base e um quarto em cada ponta, o valor médio é US$ 235,50. Para ter 15% de margem de segurança, o preço teria de ser US$ 201.</p></details>
   <h3>Faixa de preço por método</h3>
   <figure class="ff-fig">
 <svg class="ff" viewBox="0 0 760 302" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
@@ -871,12 +872,12 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><th style="text-align:left;">Método (US$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
 <tr><td style="text-align:left;">DFC <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>US$ 189,14</td><td>US$ 236,36</td><td>US$ 280,13</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
 <tr><td style="text-align:left;">Múltiplos de peers — EV/EBITDA <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 217,27</td><td>US$ 288,95</td><td>US$ 496,02</td><td style="text-align:left;">Cross-check</td></tr>
-<tr><td style="text-align:left;">Múltiplos de peers — P/L <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 122,47</td><td>US$ 197,64</td><td>US$ 383,64</td><td style="text-align:left;">Cross-check de peso baixo — múltiplo dos últimos 12 meses de poucos pares</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — P/L <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>US$ 122,47</td><td>US$ 197,64</td><td>US$ 383,64</td><td style="text-align:left;">Conferência de pouco peso — múltiplo dos últimos 12 meses de poucos pares</td></tr>
 <tr class="total"><td style="text-align:left;">Preço atual AMZN</td><td colspan="3" style="text-align:center;">US$ 274,21</td><td style="text-align:left;">Cotação de referência</td></tr>
 </table></div>
 
-  <p class="methodnote">O preço atual está perto do topo da faixa do fluxo descontado. Os múltiplos dos concorrentes dão uma faixa muito larga e servem só de conferência.</p>
-  <p class="methodnote">O múltiplo de preço sobre lucro pesa pouco, porque o lucro dos últimos 12 meses inclui ganhos que não se repetem.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">O preço atual está perto do topo da faixa do fluxo descontado. Os múltiplos dos concorrentes dão uma faixa muito larga e servem só de conferência.</p></details>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">O múltiplo de preço sobre lucro pesa pouco, porque o lucro dos últimos 12 meses inclui ganhos que não se repetem.</p></details>
   <h3>Base contra a meta da empresa e o consenso</h3>
   <p>Em receita, lucro e investimento, o Base quase repete o consenso de 2026. A maior diferença está no caixa livre.</p>
   <div class="tablewrap"><table class="fin">
@@ -893,7 +894,7 @@ tr.pr-why td{border-top:0;padding-top:0;}
 <tr><td>Receita</td><td>240,0</td><td>247,0</td><td>244,1</td></tr>
 <tr><td>Lucro operacional</td><td>28,5</td><td>33,5</td><td>32,7</td></tr>
 </table></div>
-  <p class="methodnote">O consenso não detalha o cálculo do caixa livre, por isso não sabemos de onde vem a diferença. Não obtivemos consenso para margens e retornos de 2027.</p>
+  <details class="mais"><summary>ver detalhes</summary><p class="methodnote">O consenso não detalha o cálculo do caixa livre, por isso não sabemos de onde vem a diferença. Não obtivemos consenso para margens e retornos de 2027.</p></details>
   <p class="src">Consenso: StockAnalysis (F09), Alpha Vantage (F19) e TIKR, 18/12/2026 (F14). Meta da empresa: teleconferência de 29/10/2026 (F06).</p>
   <h3>O que dizem os analistas</h3>
   <p>Entre 63 analistas, 60 recomendam compra e 3, manter. A mediana dos preços-alvo é US$ 330, acima do nosso Otimista.</p>
