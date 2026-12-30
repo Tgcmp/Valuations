@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porto Seguro PSSA3 — Valuation</title>
+<meta name="card:pl" content="7,6x">
+<meta name="card:pl-base" content="2026E">
+<meta name="card:pvp" content="1,52x">
+<meta name="card:dy" content="5,9%">
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.al-tbl th,table.al-tbl td{text-align:right;} table.al-tbl th:first-child,table.al-tbl td:first-child{text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+<style>
+/* Na tela, tabela larga rola dentro do quadro (a regra de impressão acima é só para o PDF) */
+@media screen{ .tablewrap{overflow-x:auto;} }
+</style>
+
+<style>
+@media print{ details.mais summary{display:none;} details.mais::details-content{content-visibility:visible;display:block;}
+  .scenario-cards{grid-template-columns:repeat(3,1fr);} .pp-tbl details summary{display:none;}
+  .tablewrap:has(.pr-tbl){border:0;}
+  .pp-tbl details::details-content{content-visibility:visible;display:block;}
+  .block-head,h3,h3+p,.block-head+p{break-after:avoid;}
+  .fin th{white-space:normal;}
+  table.peers-tbl{font-size:11px;} table.peers-tbl th,table.peers-tbl td{padding-left:4px;padding-right:4px;letter-spacing:0;}
+  .pp-tbl td{padding-top:4px;padding-bottom:4px;} .fin td:nth-child(2){min-width:0;} }
+details.mais{margin:8px 0 14px;} details.mais summary{cursor:pointer;color:var(--accent);font-size:13px;}
+details.mais p{font-size:13.5px;color:var(--ink-muted);margin-top:8px;}
+table.fin td.hdr{text-align:left;}
+</style>
+
+</head>
+<body>
+<a hidden class="voltar-indice" href="index.html#acoes">← Página principal</a>
+<div class="masthead"><div class="masthead-inner">
+<div class="eyebrow"><span>Equity Research &amp; Análise de Crédito</span><span class="dot"></span><span>Seguros e serviços financeiros</span><span class="dot"></span><span>Data-base: 29/12/2026</span></div>
+<h1>Porto Seguro<span class="ticker">PSSA3</span></h1>
+<p class="sub">Dividendos descontados em três cenários, histórico de 2021 a 2025 e projeção de 2026 a 2030.</p>
+<div class="reco-chip"><span class="arrow">◆</span> Neutro — Cenário Base</div>
+<div class="stat-row">
+<div class="stat"><div class="k">Preço atual</div><div class="v">R$ 40,99</div><div class="d">29/12/2026</div></div>
+<div class="stat"><div class="k">Preço-alvo (Base)</div><div class="v pos">R$ 47,65</div><div class="d">12 meses</div></div>
+<div class="stat"><div class="k">Upside (Base)</div><div class="v pos">16,2%</div><div class="d">vs. preço atual</div></div>
+<div class="stat"><div class="k">Custo de capital (Ke)</div><div class="v">13,71%</div><div class="d">crescimento final 5,5%</div></div>
+<div class="stat"><div class="k">Preço-teto</div><div class="v">R$ 40,50</div><div class="d">folga de 15%</div></div>
+</div></div></div>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="toc-title">Sumário</div><a href="#s1"><span class="num">01</span>Resumo</a><a href="#s3"><span class="num">02</span>Setor</a><a href="#s5"><span class="num">03</span>Companhia</a><a href="#s9"><span class="num">04</span>Gráficos</a><a href="#s10"><span class="num">05</span>Riscos</a><a href="#s11"><span class="num">06</span>Financeiro</a><a href="#s14"><span class="num">07</span>Valor de mercado</a><a href="#s15"><span class="num">08</span>Peers</a><a href="#s16"><span class="num">09</span>Sensibilidade</a><a href="#s17"><span class="num">10</span>Cenários</a><a href="#s18"><span class="num">11</span>Conclusão</a><a href="#s20"><span class="num">12</span>Disclaimer</a></nav>
+<main>
+<section class="block" id="s1"><div class="block-head"><span class="block-num">01</span><h2>Resumo</h2></div>
+<p class="lede">Nossa recomendação é <b>Neutro</b>. O preço-alvo é R$ 47,65, ou 16,2% acima dos R$ 40,99 de hoje.</p>
+<p class="lede">Compraríamos até o preço-teto de R$ 40,50, que pede 15% de folga. O preço atual está um pouco acima.</p>
+<div class="grid-2" style="margin-top:20px;">
+<div class="card"><h4 style="margin-top:0;">Por que vale mais que hoje</h4><ul class="clean">
+<li>A unidade de seguros retorna mais de 30% ao ano há seis trimestres.</li>
+<li>O lucro vai de R$ 3,5 bilhões em 2026 a R$ 4,9 bilhões em 2030.</li>
+<li>Sobra capital: o disponível é 1,58 vez o exigido, o que permite distribuir mais.</li></ul></div>
+<div class="card"><h4 style="margin-top:0;">O que pode dar errado</h4><ul class="clean">
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Calote no cartão: os atrasos acima de 90 dias chegaram a 10,2% em setembro.</li>
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Saúde: os sinistros consumiram 82% dos prêmios no 3º trimestre.</li>
+<li><span class="sev alto" style="margin-right:8px;">Alto</span>Dividendos: se a distribuição parar no teto histórico, o preço-alvo cai para R$ 40,61.</li></ul></div>
+</div>
+<div class="pillrow" style="margin-top:14px;"><span class="pill">Data: 29/12/2026</span><span class="pill">Preço atual: R$ 40,99</span>
+<span class="pill">Preço-alvo Base: R$ 47,65</span><span class="pill">Conservador a Otimista: R$ 38,18 a R$ 56,63</span>
+<span class="pill">Preço-teto: R$ 40,50</span></div>
+<h3>Como chegamos ao preço-alvo</h3>
+<figure class="pp-fig">
+<svg class="pp" viewBox="0 0 780 342" role="img" aria-labelledby="pp-t pp-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif"><title id="pp-t">Como chegamos ao preço-alvo PSSA3</title><desc id="pp-d">Dividendos projetados (em valor de hoje): 7.698; Depois da projeção (em valor de hoje): 22.815; Valor para o acionista: 30.514</desc>
+<line x1="24" y1="250.0" x2="756" y2="250.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1.5"/>
+<rect x="70.4" y="200.9" width="151.3" height="49.1" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<text x="146.0" y="193.9" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">7.698</text>
+<text x="146.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">25,2% do total</text>
+<text x="146.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Dividendos projetados (em valor</text>
+<text x="146.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">de hoje)</text>
+<text x="146.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(1)</text>
+<rect x="314.4" y="55.6" width="151.3" height="145.4" rx="3" style="fill:var(--accent,#2F5D50);fill-opacity:0.92"/>
+<line x1="221.6" y1="200.9" x2="314.4" y2="200.9" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="390.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">22.815</text>
+<text x="390.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">74,8% do total</text>
+<text x="390.0" y="280" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">Depois da projeção (em valor de</text>
+<text x="390.0" y="294" text-anchor="middle" font-size="12.5" font-weight="500" style="fill:var(--ink,#161F19)">hoje)</text>
+<text x="390.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(2)</text>
+<rect x="558.4" y="55.6" width="151.3" height="194.4" rx="3" style="fill:var(--ink-muted,#3F4B44)"/>
+<line x1="465.6" y1="55.6" x2="558.4" y2="55.6" style="stroke:var(--border,#CFD6CB)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="634.0" y="48.6" text-anchor="middle" font-size="13.5" font-weight="700" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">30.514</text>
+<text x="634.0" y="264" text-anchor="middle" font-size="11.5" style="fill:var(--ink-muted,#3F4B44)">100,0% do total</text>
+<text x="634.0" y="280" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink,#161F19)">Valor para o acionista</text>
+<text x="634.0" y="324" text-anchor="middle" font-size="11" style="fill:var(--ink-muted,#3F4B44)">(3)</text>
+</svg>
+<figcaption>Como se chega ao preço de PSSA3 no Cenário Base, em milhões. Barras verdes somam, marrons descontam e cinzas são totais. Preço-alvo: R$ 47,65 por ação.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin pp-tbl">
+<tr><th style="text-align:left;">Passo</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th>% do total (Base)</th><th style="text-align:left;">Como se calcula</th><th style="text-align:left;">Excel</th></tr>
+<tr><td style="text-align:left;">(1) Dividendos projetados (em valor de hoje)</td><td>6.450</td><td class="pos">7.698</td><td>8.716</td><td>25,2%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= SOMA(VP dos proventos [L351, J:N])</td><td style="text-align:left;color:var(--ink-faint);">Base!L353</td></tr>
+<tr><td style="text-align:left;">(2) Depois da projeção (em valor de hoje)</td><td>17.998</td><td class="pos">22.815</td><td>27.552</td><td>74,8%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver a conta</summary>= Valor terminal (perpetuidade de dividendos) [L354] × Fator de desconto (col. N) [L350]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L355</td></tr>
+<tr class="total"><td style="text-align:left;">(3) Valor para o acionista = (1) + (2) — o VP dos proventos já é o valor do patrimônio</td><td>24.448</td><td class="pos">30.514</td><td>36.269</td><td>100,0%</td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver a conta</summary>= Soma do VP dos proventos explícitos [L353] + VP do valor terminal [L355]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L356</td></tr>
+<tr><td style="text-align:left;">(4) (÷) Ações (MM)</td><td>640,4</td><td class="pos">640,4</td><td>640,4</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);">= Ações em circulação (ex-tesouraria) [Premissas L22]</td><td style="text-align:left;color:var(--ink-faint);">Base!L357</td></tr>
+<tr class="total"><td style="text-align:left;">(5) PREÇO-ALVO (R$/ação) = (3) ÷ (4)</td><td>38,18</td><td class="pos">47,65</td><td>56,63</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"><details><summary>ver a conta</summary>= Valor do patrimônio para o acionista (VP dos… [L356] ÷ Ações (MM) [L357]</details></td><td style="text-align:left;color:var(--ink-faint);">Base!L358</td></tr>
+<tr><td style="text-align:left;">Alta ou queda contra o preço atual</td><td>−6,9%</td><td class="pos">16,2%</td><td>38,2%</td><td></td><td style="text-align:left;font-size:0.82em;color:var(--ink-muted);"></td><td style="text-align:left;color:var(--ink-faint);"></td></tr>
+</table></div>
+
+<p>Três quartos do valor vêm dos dividendos depois de 2030. Por isso o custo de capital e o crescimento de longo prazo pesam muito.</p>
+<details class="mais"><summary>como calculamos</summary><p>O preço é a soma dos dividendos projetados até 2030 e de um valor final, trazidos a hoje. Os juros sobre capital próprio de 2026 já descontados da ação (R$ 2,11 por ação) ficam fora, porque quem compra agora não os recebe. Os cenários diferem principalmente no valor final.</p></details>
+</section><section class="block" id="s3"><div class="block-head"><span class="block-num">02</span><h2>Análise do Setor</h2></div>
+<p><b>Seguros são estáveis; crédito é cíclico.</b> A Porto tem os dois, e hoje o crédito é o lado que pesa.</p>
+<ul class="clean">
+<li><b>Carro:</b> o seguro se mantém em anos fracos, mas o preço segue o valor dos veículos e das peças. A Porto tinha 26,9% do mercado até agosto de 2026.</li>
+<li><b>Cartão e crédito:</b> juros altos e famílias endividadas elevam o atraso. A companhia baixou o PIB do seu planejamento de cerca de 1,5% para zero.</li>
+<li><b>Juros:</b> a seguradora aplica o dinheiro dos prêmios, então juros altos aumentam o resultado financeiro.</li>
+<li><b>Saúde:</b> a Porto ganhou 22% mais segurados em um ano. O risco está no custo das internações e dos tratamentos de câncer.</li>
+<li><b>Canal:</b> a venda passa por corretores independentes. Eram 44 mil ativos com a Porto em 2025.</li>
+</ul>
+<p class="src">Fonte: release do 3º trimestre de 2026, teleconferência de 05/11/2026 e apresentação institucional de 2026 (RI da Porto).</p>
+<h3>Cenário econômico usado</h3>
+<p>O Base segue as medianas do boletim Focus de 24/12/2026. As outras duas pontas partem do Base.</p>
+<div class="tablewrap"><table class="fin"><tr><th>Indicador e cenário</th><th>2026E</th><th>2027E</th><th>2028E</th><th>2029E</th><th>2030E</th></tr><tr><td>Selic no fim do ano: Base</td><td>13,75%</td><td>12,75%</td><td>11,00%</td><td>10,50%</td><td>10,00%</td></tr><tr><td>Selic: Otimista</td><td>13,75%</td><td>12,13%</td><td>10,11%</td><td>9,44%</td><td>8,84%</td></tr><tr><td>Selic: Conservador</td><td>13,75%</td><td>13,37%</td><td>11,89%</td><td>11,56%</td><td>11,16%</td></tr><tr><td>IPCA: Base</td><td>5,21%</td><td>5,38%</td><td>4,10%</td><td>4,00%</td><td>3,95%</td></tr><tr><td>IPCA: Otimista</td><td>5,11%</td><td>4,87%</td><td>3,63%</td><td>3,50%</td><td>3,40%</td></tr><tr><td>IPCA: Conservador</td><td>5,32%</td><td>5,90%</td><td>4,57%</td><td>4,50%</td><td>4,50%</td></tr><tr><td>PIB: Base</td><td>1,67%</td><td>0,60%</td><td>1,60%</td><td>1,94%</td><td>2,00%</td></tr><tr><td>PIB: Otimista</td><td>1,77%</td><td>1,08%</td><td>2,10%</td><td>2,31%</td><td>2,36%</td></tr><tr><td>PIB: Conservador</td><td>1,57%</td><td>0,12%</td><td>1,10%</td><td>1,56%</td><td>1,64%</td></tr></table></div>
+<p class="src">Fonte: Banco Central do Brasil (Focus); Excel, aba Premissas, linhas 48 a 63.</p>
+</section><section class="block" id="s5"><div class="block-head"><span class="block-num">03</span><h2>Companhia</h2></div>
+<h3>Quem controla</h3>
+<p>A PSIUPAR tem 70,8% das ações. Ela pertence à família Garfinkel (57%) e ao Itaú Unibanco (43%).</p>
+<p>Circulam livremente 28,2% das ações, e 1,0% está em tesouraria. O conselho tem sete membros, três deles independentes.</p>
+<p>A Porto está no Novo Mercado da B3, que só admite ações ordinárias: PSSA3 é a única classe. São 640,4 milhões de ações fora da tesouraria.</p>
+<p class="src">Fonte: apresentação institucional de 2026 (posição de dezembro de 2025); demonstrações de 2025; Excel, aba Premissas.</p>
+<h3>Quatro unidades de negócio</h3>
+<div class="grid-2">
+<div class="card"><h4 style="margin-top:0;">Porto Seguro</h4><p style="font-size:13.5px;margin-bottom:6px;">Seguros de carro, casa, vida e empresas.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Prêmios de R$ 21,8 bilhões e resultado operacional de R$ 2,2 bilhões em 2025.</p></div>
+<div class="card"><h4 style="margin-top:0;">Porto Saúde</h4><p style="font-size:13.5px;margin-bottom:6px;">Planos de saúde e odontológicos, com foco em empresas.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Prêmios de R$ 8,2 bilhões e resultado operacional de R$ 0,9 bilhões em 2025.</p></div>
+<div class="card"><h4 style="margin-top:0;">Porto Bank</h4><p style="font-size:13.5px;margin-bottom:6px;">Cartão, financiamento, consórcio, capitalização e fiança.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita de R$ 6,6 bilhões e resultado operacional de R$ 1,5 bilhões em 2025.</p></div>
+<div class="card"><h4 style="margin-top:0;">Porto Serviço</h4><p style="font-size:13.5px;margin-bottom:6px;">Assistências para carro e casa, para clientes e parceiros.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Receita de R$ 2,6 bilhões e resultado operacional de 491 milhões em 2025.</p></div>
+</div>
+<p class="src">Fonte: planilha de dados históricos e releases da Porto; Excel, Cenário Base, seção 2.</p>
+<h3>O que protege o negócio</h3>
+<ul class="clean">
+<li><b>Marca e corretores:</b> a mesma rede vende as quatro unidades.</li>
+<li><b>Escala em automóveis:</b> 6,5 milhões de veículos segurados em setembro de 2026.</li>
+<li><b>Venda cruzada:</b> 19 milhões de clientes e um grande banco entre os controladores.</li>
+<li><b>Capital de sobra:</b> dá para atravessar o ciclo de crédito sem emitir ações.</li>
+</ul>
+</section><section class="block" id="s9"><div class="block-head"><span class="block-num">04</span><h2>Gráficos — Receita e Lucro</h2></div>
+<p>De 2021 a 2025, a receita quase dobrou e o lucro mais que dobrou. Daqui para frente, projetamos um ritmo menor.</p>
+<h3>Receita total (R$ bilhões)</h3><div class="bars"><div class="bar-col"><div class="bar" style="height:57px;background:var(--accent);"></div><div class="val">21,1</div><div class="lbl">2021</div></div><div class="bar-col"><div class="bar" style="height:74px;background:var(--accent);"></div><div class="val">27,3</div><div class="lbl">2022</div></div><div class="bar-col"><div class="bar" style="height:88px;background:var(--accent);"></div><div class="val">32,3</div><div class="lbl">2023</div></div><div class="bar-col"><div class="bar" style="height:100px;background:var(--accent);"></div><div class="val">36,5</div><div class="lbl">2024</div></div><div class="bar-col"><div class="bar" style="height:110px;background:var(--accent);"></div><div class="val">40,4</div><div class="lbl">2025</div></div><div class="bar-col"><div class="bar proj" style="height:120px;"></div><div class="val" style="color:var(--accent);">43,9</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:130px;"></div><div class="val" style="color:var(--accent);">47,5</div><div class="lbl">2027E</div></div></div>
+<h3>Lucro líquido (R$ bilhões)</h3><div class="bars"><div class="bar-col"><div class="bar" style="height:55px;background:var(--accent);"></div><div class="val">1,5</div><div class="lbl">2021</div></div><div class="bar-col"><div class="bar" style="height:40px;background:var(--accent);"></div><div class="val">1,1</div><div class="lbl">2022</div></div><div class="bar-col"><div class="bar" style="height:79px;background:var(--accent);"></div><div class="val">2,3</div><div class="lbl">2023</div></div><div class="bar-col"><div class="bar" style="height:94px;background:var(--accent);"></div><div class="val">2,6</div><div class="lbl">2024</div></div><div class="bar-col"><div class="bar" style="height:120px;background:var(--accent);"></div><div class="val">3,4</div><div class="lbl">2025</div></div><div class="bar-col"><div class="bar proj" style="height:122px;"></div><div class="val" style="color:var(--accent);">3,5</div><div class="lbl">2026E</div></div><div class="bar-col"><div class="bar proj" style="height:130px;"></div><div class="val" style="color:var(--accent);">3,7</div><div class="lbl">2027E</div></div></div>
+<p class="methodnote">Barras tracejadas são projeção do Cenário Base.</p>
+<div class="tablewrap"><table class="fin"><tr><th>Indicador</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Retorno sobre o patrimônio</td><td>16,8%</td><td>11,4%</td><td>19,6%</td><td>20,0%</td><td>22,7%</td><td class="proj">21,0%</td><td class="proj">20,4%</td></tr><tr><td>Margem líquida</td><td>7,3%</td><td>4,2%</td><td>7,0%</td><td>7,3%</td><td>8,4%</td><td class="proj">7,9%</td><td class="proj">7,8%</td></tr></table></div>
+<p class="src">Fonte: Excel, Cenário Base, linhas 223, 248, 252 e 374.</p>
+</section><section class="block" id="s10"><div class="block-head"><span class="block-num">05</span><h2>Pontos de Risco</h2></div>
+<div class="tablewrap"><table class="risk-table">
+<tr><th style="width:30%;">Risco</th><th style="width:12%;">Severidade</th><th>O que reduz o risco</th></tr>
+<tr><td><b>Dividendos abaixo do projetado.</b> Levamos a distribuição a 65% do lucro; o máximo de 2021 a 2025 foi 54,5%. Parada nesse teto, o preço-alvo cai para R$ 40,61.</td><td><span class="sev alto">Alto</span></td><td>O capital disponível é 1,58 vez o exigido. Para crescer 5,5% distribuindo 65%, basta retorno de 15,7%; projetamos 21,1%.</td></tr>
+<tr><td><b>Calote no cartão.</b> Atraso de 10,2% em setembro, contra 7,2% um ano antes. A provisão cobre 77% dele.</td><td><span class="sev alto">Alto</span></td><td>A carteira do cartão que paga juros encolheu 6% em um ano, e o perfil mais arriscado deixou de ser aceito.</td></tr>
+<tr><td><b>Sinistros na saúde.</b> Subiram para 82% dos prêmios no 3º trimestre.</td><td><span class="sev alto">Alto</span></td><td>A companhia manteve a meta de 72% a 77% em 2026 e está renegociando as tabelas de oncologia.</td></tr>
+<tr><td><b>Custo de capital.</b> A Porto diz usar perto de 15% e que a tendência é subir.</td><td><span class="sev medio">Médio</span></td><td>Juros altos também elevam o ganho das aplicações da seguradora.</td></tr>
+<tr><td><b>Preço no seguro de carro.</b> Peças e mão de obra encarecem e há pouco espaço para desconto.</td><td><span class="sev medio">Médio</span></td><td>A companhia afirma entrar em 2027 com os contratos bem precificados.</td></tr>
+<tr><td><b>Imposto menor é passageiro.</b> A taxa de 2026 caiu com uma reorganização societária.</td><td><span class="sev medio">Médio</span></td><td>O Base já eleva a alíquota de 18,5% para 27% a partir de 2027.</td></tr>
+<tr><td><b>Controle concentrado.</b> Só 28,2% das ações circulam.</td><td><span class="sev baixo">Baixo</span></td><td>Três dos sete conselheiros são independentes.</td></tr>
+</table></div>
+<p class="src">Fonte: release e teleconferência do 3º trimestre de 2026; apresentação institucional de 2026; Excel, aba Premissas.</p>
+</section><section class="block" id="s11"><div class="block-head"><span class="block-num">06</span><h2>Análise Financeira</h2></div>
+<h3>Resultado: três anos realizados e dois projetados</h3>
+<div class="tablewrap"><table class="fin"><tr><th>R$ milhões (Cenário Base)</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Receita total</td><td>32.298</td><td>36.481</td><td>40.352</td><td class="proj">43.903</td><td class="proj">47.517</td></tr><tr><td>Prêmio ganho de seguros</td><td>24.052</td><td>27.479</td><td>30.045</td><td class="proj">32.254</td><td class="proj">34.956</td></tr><tr><td>Lucro operacional</td><td>3.383</td><td>4.126</td><td>4.414</td><td class="proj">3.970</td><td class="proj">4.739</td></tr><tr><td>Resultado financeiro</td><td>1.020</td><td>918</td><td>1.430</td><td class="proj">1.380</td><td class="proj">1.653</td></tr><tr><td>Lucro antes de impostos</td><td>4.356</td><td>5.000</td><td>5.800</td><td class="proj">5.306</td><td class="proj">6.349</td></tr><tr><td>Imposto de renda e contribuição</td><td>(1.258)</td><td>(1.314)</td><td>(1.254)</td><td class="proj">(793)</td><td class="proj">(1.385)</td></tr><tr><td>Lucro líquido</td><td>2.266</td><td>2.645</td><td>3.381</td><td class="proj">3.464</td><td class="proj">3.690</td></tr><tr><td>Margem líquida</td><td>7,0%</td><td>7,3%</td><td>8,4%</td><td class="proj">7,9%</td><td class="proj">7,8%</td></tr></table></div>
+<p class="src">Fonte: Excel, Cenário Base, linhas 221 a 252. A base de 2023 em diante segue a regra contábil atual de seguros.</p>
+<h3>2026 por trimestre (o ano ainda não fechou)</h3>
+<p>De janeiro a setembro, o lucro cresceu 12% contra 2025. O 4º trimestre, projetado, deve ser bem mais fraco.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 1/3</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Receita total</td><td>10.584</td><td>10.903</td><td>11.369</td><td class="proj">11.047</td><td>32.856</td><td class="proj">43.903</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>9.729</td><td>9.880</td><td>10.344</td><td>10.399</td><td>29.953</td><td>40.352</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+8,8%</td><td style="white-space:nowrap;">+10,4%</td><td style="white-space:nowrap;">+9,9%</td><td style="white-space:nowrap;">+6,2%</td><td style="white-space:nowrap;">+9,7%</td><td style="white-space:nowrap;">+8,8%</td></tr>
+<tr><td style="text-align:left;">Prêmio ganho</td><td>7.744</td><td>7.930</td><td>8.228</td><td class="proj">8.353</td><td>23.901</td><td class="proj">32.254</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>7.151</td><td>7.418</td><td>7.692</td><td>7.784</td><td>22.261</td><td>30.045</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+8,3%</td><td style="white-space:nowrap;">+6,9%</td><td style="white-space:nowrap;">+7,0%</td><td style="white-space:nowrap;">+7,3%</td><td style="white-space:nowrap;">+7,4%</td><td style="white-space:nowrap;">+7,4%</td></tr>
+<tr><td style="text-align:left;">(−) Sinistros retidos</td><td>(4.348)</td><td>(4.524)</td><td>(4.977)</td><td class="proj">(5.007)</td><td>(13.848)</td><td class="proj">(18.855)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>(4.146)</td><td>(4.278)</td><td>(4.508)</td><td>(4.495)</td><td>(12.933)</td><td>(17.428)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+4,9%</td><td style="white-space:nowrap;">+5,7%</td><td style="white-space:nowrap;">+10,4%</td><td style="white-space:nowrap;">+11,4%</td><td style="white-space:nowrap;">+7,1%</td><td style="white-space:nowrap;">+8,2%</td></tr>
+<tr><td style="text-align:left;">(−) Perdas de crédito e riscos financeiros</td><td>(726)</td><td>(867)</td><td>(841)</td><td class="proj">(1.018)</td><td>(2.434)</td><td class="proj">(3.452)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>(503)</td><td>(520)</td><td>(571)</td><td>(711)</td><td>(1.595)</td><td>(2.305)</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+44,3%</td><td style="white-space:nowrap;">+66,7%</td><td style="white-space:nowrap;">+47,3%</td><td style="white-space:nowrap;">+43,3%</td><td style="white-space:nowrap;">+52,7%</td><td style="white-space:nowrap;">+49,8%</td></tr>
+<tr><td style="text-align:left;">Lucro operacional</td><td>1.279</td><td>1.096</td><td>889</td><td class="proj">706</td><td>3.264</td><td class="proj">3.970</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>1.109</td><td>1.157</td><td>1.119</td><td>1.029</td><td>3.385</td><td>4.414</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+15,3%</td><td style="white-space:nowrap;">−5,3%</td><td style="white-space:nowrap;">−20,6%</td><td style="white-space:nowrap;">−31,4%</td><td style="white-space:nowrap;">−3,6%</td><td style="white-space:nowrap;">−10,1%</td></tr>
+</table></div>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 2/3</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">Resultado financeiro</td><td>307</td><td>387</td><td>310</td><td class="proj">377</td><td>1.004</td><td class="proj">1.380</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>383</td><td>376</td><td>383</td><td>289</td><td>1.141</td><td>1.430</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−19,8%</td><td style="white-space:nowrap;">+3,0%</td><td style="white-space:nowrap;">−19,1%</td><td style="white-space:nowrap;">+30,4%</td><td style="white-space:nowrap;">−12,1%</td><td style="white-space:nowrap;">−3,5%</td></tr>
+<tr class="total"><td style="text-align:left;">Lucro líquido (controladores)</td><td>1.134</td><td>879</td><td>839</td><td class="proj">612</td><td>2.852</td><td class="proj">3.464</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>832</td><td>878</td><td>832</td><td>838</td><td>2.542</td><td>3.381</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+36,2%</td><td style="white-space:nowrap;">+0,1%</td><td style="white-space:nowrap;">+0,9%</td><td style="white-space:nowrap;">−27,0%</td><td style="white-space:nowrap;">+12,2%</td><td style="white-space:nowrap;">+2,5%</td></tr>
+<tr><td style="text-align:left;">NII do Porto Bank</td><td>753</td><td>750</td><td>711</td><td class="proj">748</td><td>2.215</td><td class="proj">2.963</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>604</td><td>638</td><td>624</td><td>733</td><td>1.866</td><td>2.599</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+24,7%</td><td style="white-space:nowrap;">+17,5%</td><td style="white-space:nowrap;">+14,0%</td><td style="white-space:nowrap;">+2,1%</td><td style="white-space:nowrap;">+18,7%</td><td style="white-space:nowrap;">+14,0%</td></tr>
+<tr><td style="text-align:left;">Empréstimos — carteira total (fim do trimestre)</td><td>22.856</td><td>23.452</td><td>23.704</td><td class="proj">25.109</td><td>23.704</td><td class="proj">25.109</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>20.094</td><td>20.915</td><td>21.708</td><td>23.504</td><td>21.708</td><td>23.504</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+13,7%</td><td style="white-space:nowrap;">+12,1%</td><td style="white-space:nowrap;">+9,2%</td><td style="white-space:nowrap;">+6,8%</td><td style="white-space:nowrap;">+9,2%</td><td style="white-space:nowrap;">+6,8%</td></tr>
+<tr><td style="text-align:left;">Carteira de 0 a 360 dias (fim do trimestre)</td><td>22.058</td><td>22.553</td><td>22.716</td><td class="proj">24.030</td><td>22.716</td><td class="proj">24.030</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>19.693</td><td>20.437</td><td>21.149</td><td>22.840</td><td>21.149</td><td>22.840</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+12,0%</td><td style="white-space:nowrap;">+10,4%</td><td style="white-space:nowrap;">+7,4%</td><td style="white-space:nowrap;">+5,2%</td><td style="white-space:nowrap;">+7,4%</td><td style="white-space:nowrap;">+5,2%</td></tr>
+</table></div>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Base — ano em curso por trimestre (R$ MM) · 3/3</th>
+<th>1T26A<br><span class="tag hist">reportado</span></th>
+<th>2T26A<br><span class="tag hist">reportado</span></th>
+<th>3T26A<br><span class="tag hist">reportado</span></th>
+<th class="colhead-proj">4T26E<br><span class="tag proj">proj</span></th>
+<th>Acum. realizado</th>
+<th class="colhead-proj">2026E (ano projetado)</th>
+</tr>
+<tr><td style="text-align:left;">NPL >90 dias divulgado (base 360 dias)</td><td>8,23%</td><td>9,35%</td><td>10,24%</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>6,02%</td><td>6,92%</td><td>7,24%</td><td>7,28%</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+2,21 p.p.</td><td style="white-space:nowrap;">+2,43 p.p.</td><td style="white-space:nowrap;">+3,00 p.p.</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+<tr><td style="text-align:left;">Cobertura do NPL divulgada</td><td>82,0%</td><td>78,1%</td><td>77,3%</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>138,2%</td><td>129,4%</td><td>130,1%</td><td>132,5%</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">−56,25 p.p.</td><td style="white-space:nowrap;">−51,30 p.p.</td><td style="white-space:nowrap;">−52,79 p.p.</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+<tr><td style="text-align:left;">ROAE anualizado do trimestre divulgado</td><td>29,01%</td><td>22,08%</td><td>20,68%</td><td class="proj">—</td><td>—</td><td class="proj">—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">2025 (fechado)</td><td>23,86%</td><td>24,62%</td><td>22,98%</td><td>22,52%</td><td>—</td><td>—</td></tr>
+<tr><td style="text-align:left;padding-left:26px;font-size:.92em;">variação a/a</td><td style="white-space:nowrap;">+5,15 p.p.</td><td style="white-space:nowrap;">−2,54 p.p.</td><td style="white-space:nowrap;">−2,30 p.p.</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td><td style="white-space:nowrap;">—</td></tr>
+</table></div>
+
+<p class="methodnote">Colunas marcadas como reportado vêm dos informes de 2026; o 4º trimestre é a diferença até o ano projetado.</p>
+<details class="mais"><summary>por que o 4º trimestre cai</summary><p>Esperamos lucro menor no 4º trimestre por três motivos: mais provisões para calote, um ganho do 3º trimestre que não se repete e imposto maior.</p></details>
+<div class="callout warn"><div class="lbl">Leitura</div><p>Os seguros vão bem. O problema está no cartão e na saúde, e os próximos dois balanços dirão se é passageiro.</p></div>
+<h3>Indicadores padrão do setor</h3>
+<div class="tablewrap"><table class="fin qs-tbl">
+<tr><th style="text-align:left;">Quadro setorial — Bancos, seguradoras e demais financeiras</th><th>2023A</th><th>2024A</th><th>2025A</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th style="text-align:left;">Excel (Cenário Base)</th></tr>
+<tr><td style="text-align:left;">Empréstimos — carteira de crédito (R$ MM)</td><td>17.500</td><td>19.224</td><td>23.504</td><td class="pos">25.109</td><td class="pos">26.970</td><td style="text-align:left;color:var(--ink-faint);">linha 108</td></tr>
+<tr><td style="text-align:left;">Crescimento da carteira (a/a)</td><td>8,2%</td><td>9,9%</td><td>22,3%</td><td class="pos">6,8%</td><td class="pos">7,4%</td><td style="text-align:left;color:var(--ink-faint);">linha 110</td></tr>
+<tr><td style="text-align:left;">NPL >90 dias (% da carteira, def. do release)</td><td>6,62%</td><td>5,20%</td><td>7,28%</td><td class="pos">10,00%</td><td class="pos">9,30%</td><td style="text-align:left;color:var(--ink-faint);">linha 116</td></tr>
+<tr><td style="text-align:left;">Cobertura do NPL (provisões ÷ NPL)</td><td>123,2%</td><td>148,2%</td><td>132,5%</td><td class="pos">87,0%</td><td class="pos">92,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 119</td></tr>
+<tr><td style="text-align:left;">Custo do crédito (PDD ÷ carteira média)</td><td>10,24%</td><td>9,90%</td><td>10,67%</td><td class="pos">14,20%</td><td class="pos">11,56%</td><td style="text-align:left;color:var(--ink-faint);">linha 129</td></tr>
+<tr><td style="text-align:left;">NII — receita líquida de juros (R$ MM)</td><td>1.529</td><td>1.859</td><td>2.599</td><td class="pos">2.963</td><td class="pos">3.083</td><td style="text-align:left;color:var(--ink-faint);">linha 135</td></tr>
+<tr><td style="text-align:left;">NIM (NII ÷ carteira média)</td><td>11,10%</td><td>12,12%</td><td>14,26%</td><td class="pos">14,69%</td><td class="pos">14,01%</td><td style="text-align:left;color:var(--ink-faint);">linha 139</td></tr>
+<tr><td style="text-align:left;">Índice de eficiência (definição do banco)</td><td>31,8%</td><td>30,3%</td><td>29,7%</td><td class="pos">27,2%</td><td class="pos">27,3%</td><td style="text-align:left;color:var(--ink-faint);">linha 157</td></tr>
+<tr><td style="text-align:left;">Lucro líquido (R$ MM)</td><td>2.266</td><td>2.645</td><td>3.381</td><td class="pos">3.464</td><td class="pos">3.690</td><td style="text-align:left;color:var(--ink-faint);">linha 248</td></tr>
+<tr><td style="text-align:left;">CET1 (capital principal ÷ RWA)</td><td colspan="5" style="text-align:center;color:var(--ink-faint);">n/d — não modelado (obrigatório; ver Fontes → Lacunas)</td><td style="text-align:left;color:var(--ink-faint);">—</td></tr>
+<tr><td style="text-align:left;">ROAE (método de média do banco)</td><td>19,6%</td><td>20,0%</td><td>22,7%</td><td class="pos">21,0%</td><td class="pos">20,4%</td><td style="text-align:left;color:var(--ink-faint);">linha 374</td></tr>
+<tr><td style="text-align:left;">ROA</td><td>5,4%</td><td>5,7%</td><td>6,5%</td><td class="pos">5,9%</td><td class="pos">5,7%</td><td style="text-align:left;color:var(--ink-faint);">linha 378</td></tr>
+<tr><td style="text-align:left;">Proventos — dividendos + JCP (R$ MM)</td><td>965</td><td>1.318</td><td>1.843</td><td class="pos">1.905</td><td class="pos">2.140</td><td style="text-align:left;color:var(--ink-faint);">linha 333</td></tr>
+<tr><td style="text-align:left;">Payout (proventos ÷ lucro líquido)</td><td>42,6%</td><td>49,8%</td><td>54,5%</td><td class="pos">55,0%</td><td class="pos">58,0%</td><td style="text-align:left;color:var(--ink-faint);">linha 325</td></tr>
+<tr><td style="text-align:left;">P/VPA</td><td>1,5x</td><td>1,7x</td><td>2,0x</td><td class="pos">1,5x</td><td class="pos">1,4x</td><td style="text-align:left;color:var(--ink-faint);">linha 373</td></tr>
+</table></div>
+<p>Projetamos o calote caindo de 10,0% em 2026 para 9,3% em 2027 e 7,6% em 2030.</p>
+<p>Não localizamos o índice de capital do banco em fonte oficial. A Ativa cita 6,4% em 2025, número que pede conferência. Usamos o capital consolidado.</p>
+<details class="mais"><summary>teste de estresse do calote</summary><p>Se o atraso ficar parado em 10,24% até 2030, o preço-alvo cai para R$ 42,94. Esse teste não entra no preço do Base.</p></details>
+<h3>Dividendos e juros sobre capital próprio</h3>
+<p>A Porto distribuiu entre 40% e 55% do lucro de 2021 a 2025. Projetamos subir aos poucos até 65%.</p>
+<div class="tablewrap"><table class="fin"><tr><th>R$ milhões</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th><th class="colhead-proj">2028E</th><th class="colhead-proj">2029E</th><th class="colhead-proj">2030E</th></tr><tr><td>Dividendos</td><td>285</td><td>0</td><td>60</td><td>389</td><td>567</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td></tr><tr><td>Juros sobre capital próprio</td><td>399</td><td>454</td><td>905</td><td>930</td><td>1.276</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td><td class="proj">—</td></tr><tr><td>Total distribuído</td><td>684</td><td>454</td><td>965</td><td>1.318</td><td>1.843</td><td class="proj">1.905</td><td class="proj">2.140</td><td class="proj">2.511</td><td class="proj">2.851</td><td class="proj">3.164</td></tr><tr><td>Por ação (R$)</td><td>1,06</td><td>0,70</td><td>1,49</td><td>2,03</td><td>2,84</td><td class="proj">2,98</td><td class="proj">3,34</td><td class="proj">3,92</td><td class="proj">4,45</td><td class="proj">4,94</td></tr><tr><td>Parcela do lucro distribuída</td><td>44%</td><td>40%</td><td>43%</td><td>50%</td><td>55%</td><td class="proj">55%</td><td class="proj">58%</td><td class="proj">60%</td><td class="proj">63%</td><td class="proj">65%</td></tr></table></div>
+<p>Passar da faixa histórica é a premissa de maior peso no preço. Sem isso, o preço-alvo seria de R$ 40,61, perto do preço atual.</p>
+<p class="src">Fonte: planilha de dados históricos e avisos aos acionistas; Excel, Cenário Base, linhas 325 a 335.</p>
+<h3>Retorno, capital e múltiplos</h3>
+<div class="tablewrap"><table class="fin"><tr><th>Indicador</th><th>2023</th><th>2024</th><th>2025</th><th class="colhead-proj">2026E</th><th class="colhead-proj">2027E</th></tr><tr><td>Retorno sobre o patrimônio</td><td>19,6%</td><td>20,0%</td><td>22,7%</td><td class="proj">21,0%</td><td class="proj">20,4%</td></tr><tr><td>Retorno sobre o ativo</td><td>5,4%</td><td>5,7%</td><td>6,5%</td><td class="proj">5,9%</td><td class="proj">5,7%</td></tr><tr><td>Capital disponível sobre o exigido (vezes)</td><td>1,46</td><td>1,47</td><td>1,50</td><td class="proj">1,58</td><td class="proj">1,64</td></tr><tr><td>Preço sobre lucro</td><td>8,2x</td><td>9,0x</td><td>9,3x</td><td class="proj">7,6x</td><td class="proj">7,1x</td></tr><tr><td>Preço sobre patrimônio</td><td>1,50x</td><td>1,69x</td><td>1,99x</td><td class="proj">1,52x</td><td class="proj">1,39x</td></tr></table></div>
+<p class="src">Fonte: Excel, Cenário Base, linhas 324 e 372 a 378. Projeções usam o preço atual.</p>
+</section><section class="block" id="s14"><div class="block-head"><span class="block-num">07</span><h2>Valor de Mercado</h2></div>
+<p>Na bolsa, a Porto vale R$ 26,3 bilhões. Nosso valor para o acionista no Base é de R$ 30,5 bilhões.</p>
+<p>O preço atual equivale a 7,6 vezes o lucro projetado de 2026 e 1,52 vez o patrimônio.</p>
+<p class="src">Fonte: BRAPI (fechamento de 29/12/2026); Excel, Cenário Base, linhas 356 e 370 a 373.</p>
+<h3>O Base contra o consenso</h3>
+<p>O lucro do Base bate com o consenso em 2026 e 2027. Onde somos mais otimistas é nas perdas de crédito de 2027.</p>
+<div class="tablewrap"><table class="fin"><tr><th>Indicador</th><th>Consenso 2026E</th><th class="colhead-proj">Base 2026E</th><th>Consenso 2027E</th><th class="colhead-proj">Base 2027E</th><th>Ativa 2027E</th></tr><tr><td>Receita total (R$ milhões)</td><td>n/d</td><td class="proj">43.903</td><td>n/d</td><td class="proj">47.517</td><td>47.465</td></tr><tr><td>Lucro líquido (R$ milhões)</td><td>3.459</td><td class="proj">3.464</td><td>3.707</td><td class="proj">3.690</td><td>3.571</td></tr><tr><td>Perdas de crédito do Porto Bank (R$ milhões)</td><td>n/d</td><td class="proj">3.452</td><td>3.600</td><td class="proj">3.009</td><td>3.408</td></tr><tr><td>Retorno sobre o patrimônio</td><td>n/d</td><td class="proj">21,0%</td><td>21,4%</td><td class="proj">20,4%</td><td>20,2%</td></tr><tr><td>Parcela do lucro distribuída</td><td>n/d</td><td class="proj">55,0%</td><td>n/d</td><td class="proj">58,0%</td><td>64,0%</td></tr></table></div>
+<p>O Base supõe perdas de R$ 3,0 bilhões em 2027, contra R$ 3,6 bilhões do consenso. O custo do crédito fica em 11,6% da carteira; a Ativa usa 14,0%.</p>
+<p>Nosso apoio é o corte de crédito ao perfil mais arriscado. Se o atraso não ceder, o preço-alvo cai para R$ 42,94.</p>
+<p>No preço-alvo, ficamos abaixo da mediana de R$ 54,00. O único alvo posterior ao balanço do 3º trimestre, o da Ativa, é de R$ 48,00.</p>
+<p class="src">Fonte: consenso Bloomberg de 18/12/2026 e projeções, no relatório da Ativa de 22/12/2026; Excel, aba Cenários, bloco 8.</p>
+<h3>O Base contra as metas da companhia</h3>
+<p>O Base fica dentro das treze metas de 2026. No Conservador, só a despesa administrativa do Serviço passa um pouco do teto.</p>
+<div class="tablewrap"><table class="fin"><tr><th>2026</th><th>Meta da companhia</th><th class="colhead-proj">Conservador</th><th class="colhead-proj">Base</th><th class="colhead-proj">Otimista</th></tr><tr><td>Porto Seguro: variação do prêmio ganho</td><td>3,0% a 7,0%</td><td class="proj">4,5%</td><td class="proj">5,0%</td><td class="proj">5,5%</td></tr><tr><td>Porto Seguro: sinistralidade</td><td>50,0% a 54,0%</td><td class="proj">51,2%</td><td class="proj">51,0%</td><td class="proj">50,9%</td></tr><tr><td>Porto Seguro: despesas administrativas</td><td>10,0% a 10,6%</td><td class="proj">10,2%</td><td class="proj">10,1%</td><td class="proj">10,1%</td></tr><tr><td>Porto Saúde: variação do prêmio ganho</td><td>12,0% a 16,0%</td><td class="proj">13,0%</td><td class="proj">14,0%</td><td class="proj">14,5%</td></tr><tr><td>Porto Saúde: sinistralidade</td><td>72,0% a 77,0%</td><td class="proj">76,9%</td><td class="proj">76,8%</td><td class="proj">76,7%</td></tr><tr><td>Porto Saúde: despesas administrativas</td><td>4,7% a 5,7%</td><td class="proj">5,5%</td><td class="proj">5,4%</td><td class="proj">5,4%</td></tr><tr><td>Porto Bank: receita total (R$ milhões)</td><td>7.500 a 7.900</td><td class="proj">7.577</td><td class="proj">7.658</td><td class="proj">7.698</td></tr><tr><td>Porto Bank: perdas de crédito (R$ milhões)</td><td>3.400 a 3.800</td><td class="proj">3.498</td><td class="proj">3.452</td><td class="proj">3.460</td></tr><tr><td>Porto Bank: índice de eficiência</td><td>24,0% a 28,0%</td><td class="proj">27,4%</td><td class="proj">27,2%</td><td class="proj">27,2%</td></tr><tr><td>Porto Serviço: receita total (R$ milhões)</td><td>2.600 a 2.900</td><td class="proj">2.652</td><td class="proj">2.678</td><td class="proj">2.691</td></tr><tr><td>Porto Serviço: despesas administrativas</td><td>9,0% a 10,0%</td><td class="proj">10,2%</td><td class="proj">10,0%</td><td class="proj">10,0%</td></tr><tr><td>Resultado financeiro (R$ milhões)</td><td>1.100 a 1.500</td><td class="proj">1.364</td><td class="proj">1.380</td><td class="proj">1.409</td></tr><tr><td>Taxa efetiva de imposto</td><td>17,0% a 21,0%</td><td class="proj">19,0%</td><td class="proj">18,5%</td><td class="proj">18,0%</td></tr></table></div>
+<p class="src">Fonte: release do 3º trimestre de 2026, página 31; Excel, aba Cenários, bloco 8.</p>
+<h3>Contra a própria história</h3>
+<p>Sobre o lucro, a ação sai a 7,6 vezes. A média de 2022 a 2025 foi de 9,9; em dez anos, de 10,1.</p>
+<p>Sobre o patrimônio, sai a 1,52 vez, contra 1,65 e 1,70 nos mesmos períodos.</p>
+<p class="src">Fonte: Excel, aba Cenários, bloco 8; as médias de dez anos são da Ativa.</p>
+</section><section class="block" id="s15"><div class="block-head"><span class="block-num">08</span><h2>Peers — Comparáveis</h2></div>
+<p>A Porto negocia perto da mediana dos pares no lucro e acima dela no patrimônio, com retorno maior que a mediana.</p>
+<div class="tablewrap"><table class="fin peers-tbl"><tr><th style="text-align:left;">Empresa</th><th style="text-align:left;">Foco</th><th>Preço (R$)</th><th>Valor na bolsa (R$ bi)</th><th>Preço/lucro</th><th>Preço/patrimônio</th><th>Retorno</th><th>Dividendo/preço</th></tr><tr class="total"><td style="text-align:left;">Porto (PSSA3)</td><td style="text-align:left;">Seguros, saúde, banco e serviços</td><td>40,99</td><td>26,3</td><td>7,6x*</td><td>1,52x*</td><td>22,7%</td><td>5,9%</td></tr><tr><td style="text-align:left;">BB Seguridade (BBSE3)</td><td style="text-align:left;">Seguros de vida pelo banco</td><td>37,52</td><td>72,8</td><td>8,1x</td><td>7,01x</td><td>86,8%</td><td>11,4%</td></tr><tr><td style="text-align:left;">Caixa Seguridade (CXSE3)</td><td style="text-align:left;">Seguros habitacionais e previdência</td><td>19,25</td><td>57,8</td><td>13,5x</td><td>4,26x</td><td>31,7%</td><td>6,6%</td></tr><tr><td style="text-align:left;">IRB (Re) (IRBR3)</td><td style="text-align:left;">Resseguro</td><td>58,00</td><td>4,7</td><td>12,1x</td><td>0,90x</td><td>7,4%</td><td>0,0%</td></tr><tr><td style="text-align:left;">Bradesco (BBDC4)</td><td style="text-align:left;">Banco com seguros e saúde</td><td>14,02</td><td>157,0</td><td>6,6x</td><td>0,88x</td><td>13,3%</td><td>10,2%</td></tr><tr><td style="text-align:left;">Itaú Unibanco (ITUB4)</td><td style="text-align:left;">Banco: cartões e consórcio</td><td>39,32</td><td>433,6</td><td>9,7x</td><td>2,12x</td><td>21,9%</td><td>11,3%</td></tr><tr><td style="text-align:left;">Santander Brasil (SANB11)</td><td style="text-align:left;">Banco: cartões e veículos</td><td>27,30</td><td>102,4</td><td>8,0x</td><td>0,82x</td><td>10,2%</td><td>6,9%</td></tr><tr><td style="text-align:left;">Banco do Brasil (BBAS3)</td><td style="text-align:left;">Banco com seguros</td><td>14,92</td><td>85,5</td><td>6,2x</td><td>0,45x</td><td>7,2%</td><td>7,9%</td></tr><tr><td style="text-align:left;">ABC Brasil (ABCB4)</td><td style="text-align:left;">Banco médio de crédito</td><td>23,68</td><td>6,4</td><td>6,4x</td><td>0,94x</td><td>14,8%</td><td>11,1%</td></tr><tr class="total"><td style="text-align:left;">Mediana dos pares</td><td></td><td></td><td></td><td>8,0x</td><td>0,92x</td><td>14,0%</td><td>9,1%</td></tr></table></div>
+<p class="methodnote">* Porto: sobre lucro e patrimônio projetados de 2026. Pares: sobre o lucro dos 12 meses até dezembro de 2025.</p>
+<p class="src">Fonte: BRAPI (29/12/2026) e releases do 4º trimestre de 2025; Excel, aba Peers.</p>
+<h3>Porto contra a média do setor</h3>
+<figure class="radar-fig">
+<svg class="radar" viewBox="0 0 760 510" role="img" aria-labelledby="rd-t rd-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="rd-t">Benchmarking Porto vs Média Setor</title><desc id="rd-d">ROE (ROAE): Porto 76% × Média Setor 48%; Inadimplência acima de 90 dias (NPL): Porto 27% × Média Setor 63%; Sinistralidade (seguros): Porto 35% × Média Setor 70%; Índice combinado (seguros): Porto 23% × Média Setor 62%; Crescimento do lucro (2025): Porto 96% × Média Setor 47%; Proventos distribuídos (payout): Porto 55% × Média Setor 69%</desc>
+<polygon points="380.0,205.0 414.6,225.0 414.6,265.0 380.0,285.0 345.4,265.0 345.4,225.0" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,165.0 449.3,205.0 449.3,285.0 380.0,325.0 310.7,285.0 310.7,205.0" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,125.0 483.9,185.0 483.9,305.0 380.0,365.0 276.1,305.0 276.1,185.0" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<polygon points="380.0,85.0 518.6,165.0 518.6,325.0 380.0,405.0 241.4,325.0 241.4,165.0" fill="none" style="stroke:var(--border,#CFD6CB)" stroke-width="2"/>
+<line x1="380.0" y1="245" x2="380.0" y2="85.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="518.6" y2="165.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="518.6" y2="325.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="380.0" y2="405.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="241.4" y2="325.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<line x1="380.0" y1="245" x2="241.4" y2="165.0" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<polygon points="380.0,167.9 467.3,194.6 477.2,301.1 380.0,344.9 315.2,282.4 284.2,189.7" style="fill:var(--ink-muted,#4A5550);stroke:var(--ink-muted,#4A5550)" fill-opacity="0.1" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="380.0" cy="167.9" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="467.3" cy="194.6" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="477.2" cy="301.1" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="380.0" cy="344.9" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="315.2" cy="282.4" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<circle cx="284.2" cy="189.7" r="4.5" style="fill:var(--ink-muted,#4A5550)"/>
+<polygon points="380.0,124.0 417.7,223.2 428.9,273.3 380.0,281.5 247.5,321.5 304.5,201.4" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.2" stroke-width="4.5" stroke-linejoin="round"/>
+<circle cx="380.0" cy="124.0" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="417.7" cy="223.2" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="428.9" cy="273.3" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="380.0" cy="281.5" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="247.5" cy="321.5" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<circle cx="304.5" cy="201.4" r="4.5" style="fill:var(--accent,#2F5D50)"/>
+<text x="380.0" y="70.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">ROE (ROAE)</tspan></text>
+<text x="535.9" y="147.0" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="535.9" dy="0">Inadimplência acima</tspan><tspan x="535.9" dy="17">de 90 dias (NPL)</tspan></text>
+<text x="535.9" y="327.0" text-anchor="start" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="535.9" dy="0">Sinistralidade</tspan><tspan x="535.9" dy="17">(seguros)</tspan></text>
+<text x="380.0" y="439.0" text-anchor="middle" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="380.0" dy="0">Índice combinado</tspan><tspan x="380.0" dy="17">(seguros)</tspan></text>
+<text x="224.1" y="349.0" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="224.1" dy="0">Crescimento do lucro</tspan><tspan x="224.1" dy="17">(2025)</tspan></text>
+<text x="224.1" y="126.0" text-anchor="end" font-size="15.5" style="fill:var(--ink-muted,#3F4B44)"><tspan x="224.1" dy="0">Proventos</tspan><tspan x="224.1" dy="17">distribuídos</tspan><tspan x="224.1" dy="17">(payout)</tspan></text>
+<line x1="195.0" y1="476" x2="230.0" y2="476" style="stroke:var(--accent,#2F5D50)" stroke-width="5" stroke-linecap="round"/><text x="238.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Porto</text>
+<line x1="400.0" y1="476" x2="435.0" y2="476" style="stroke:var(--ink-muted,#4A5550)" stroke-width="5" stroke-linecap="round"/><text x="443.0" y="482" font-size="17" style="fill:var(--ink,#161F19)">Média Setor</text>
+</svg>
+<figcaption>Benchmarking Porto vs Média Setor — nota de 0 a 100%, em que 100% é o melhor extremo. Valores no quadro abaixo.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin radar-tbl">
+<tr><th style="text-align:left;">Indicador (eixo do radar)</th><th>Porto</th><th>Média Setor</th><th>Score Porto</th><th>Score setor</th></tr>
+<tr><td style="text-align:left;">ROE (ROAE)</td><td>22,7%</td><td>24,8%</td><td>76%</td><td>48%</td></tr>
+<tr><td style="text-align:left;">Inadimplência acima de 90 dias (NPL)</td><td>7,3%</td><td>3,1%</td><td>27%</td><td>63%</td></tr>
+<tr><td style="text-align:left;">Sinistralidade (seguros)</td><td>51,7%</td><td>34,6%</td><td>35%</td><td>70%</td></tr>
+<tr><td style="text-align:left;">Índice combinado (seguros)</td><td>90,2%</td><td>73,1%</td><td>23%</td><td>62%</td></tr>
+<tr><td style="text-align:left;">Crescimento do lucro (2025)</td><td>27,8%</td><td>-4,6%</td><td>96%</td><td>47%</td></tr>
+<tr><td style="text-align:left;">Proventos distribuídos (payout)</td><td>54,5%</td><td>66,5%</td><td>55%</td><td>69%</td></tr>
+</table></div>
+
+<p>A Porto se destaca no retorno e no crescimento do lucro. Fica atrás em calote e em sinistros.</p>
+<details class="mais"><summary>o que pesa na comparação</summary><p>Os pares de seguros vendem principalmente vida e habitacional por meio de bancos, com sinistros menores que os do seguro de carro. Por isso a comparação de sinistros desfavorece a Porto. O calote dos bancos grandes usa carteiras com outra composição.</p></details>
+<div class="callout"><div class="lbl">Leitura da tese</div><p>O mercado paga pela qualidade dos seguros e desconta o ciclo de crédito. Vemos o desconto como justo por enquanto.</p></div>
+</section><section class="block" id="s16"><div class="block-head"><span class="block-num">09</span><h2>Sensibilidade</h2></div>
+<p>Cada ponto no custo de capital pesa um pouco mais no preço que um ponto no crescimento.</p>
+<div class="tablewrap"><table class="sensitivity"><tr><th>Custo de capital (linhas) e crescimento (colunas)</th><th>5,00%</th><th>5,25%</th><th>5,50%</th><th>5,75%</th><th>6,00%</th></tr><tr><th>12,20%</th><td>55,35</td><td>57,00</td><td>58,77</td><td>60,67</td><td>62,73</td></tr><tr><th>12,96%</th><td>49,93</td><td>51,24</td><td>52,65</td><td>54,15</td><td>55,76</td></tr><tr><th>13,71%</th><td>45,44</td><td>46,51</td><td class="hl">47,65</td><td>48,85</td><td>50,14</td></tr><tr><th>14,46%</th><td>41,67</td><td>42,56</td><td>43,49</td><td>44,48</td><td>45,52</td></tr><tr><th>15,21%</th><td>38,46</td><td>39,20</td><td>39,98</td><td>40,80</td><td>41,66</td></tr></table></div>
+<p>Com crescimento de 5,5%, o preço atual equivale a exigir cerca de 15,0% ao ano.</p>
+<p>Mantido o custo de capital de 13,71%, o mercado supõe crescimento de 3,8% ao ano depois de 2030.</p>
+<p>A segunda matriz troca o crescimento pela parcela do lucro distribuída depois de 2030.</p>
+<div class="tablewrap"><table class="sensitivity"><tr><th>Custo de capital (linhas) e lucro distribuído (colunas)</th><th>55%</th><th>60%</th><th>65%</th><th>70%</th><th>75%</th></tr><tr><th>12,20%</th><td>51,65</td><td>55,21</td><td>58,77</td><td>62,33</td><td>65,89</td></tr><tr><th>12,96%</th><td>46,43</td><td>49,54</td><td>52,65</td><td>55,75</td><td>58,86</td></tr><tr><th>13,71%</th><td>42,17</td><td>44,91</td><td class="hl">47,65</td><td>50,39</td><td>53,13</td></tr><tr><th>14,46%</th><td>38,61</td><td>41,05</td><td>43,49</td><td>45,93</td><td>48,37</td></tr><tr><th>15,21%</th><td>35,61</td><td>37,79</td><td>39,98</td><td>42,16</td><td>44,35</td></tr></table></div>
+<p class="src">Fonte: Excel, aba Cenários, linhas 57 a 65 e blocos 7. A célula destacada é o Cenário Base.</p>
+<h3>O que reduz e o que aumenta o preço-alvo</h3>
+<p>Pesam mais dividendos, calote e saúde. Sustentam o Base: distribuição crescente, atraso perto de 9% em 2027 e sinistros da saúde em 76%.</p>
+<p>Preço-alvo Base <b>R$ 47,65</b> contra o consenso (mediana) de <b>R$ 54,00</b>: R$ 6,35 abaixo do consenso.</p>
+<h4>O que reduz o preço-alvo</h4>
+<div class="tablewrap"><table class="fin al-tbl"><tr><th style="text-align:left;">Teste (uma premissa por vez)</th><th>Premissa no Base</th><th>Testado</th><th>Preço-alvo</th><th>Efeito</th><th>vs consenso</th><th>Excel</th></tr>
+<tr><td style="text-align:left;">Payout no teto histórico (54,5%) em todos os anos e na perpetuidade</td><td>55,0% → 65,0%</td><td>54,5%</td><td>R$ 40,61</td><td class="neg">−R$ 7,04</td><td>−24,8%</td><td style="color:var(--ink-faint);">linha 96</td></tr>
+
+<tr><td style="text-align:left;">Atraso do Porto Bank parado no nível do 3T26 (10,24%)</td><td>10,00% → 7,60%</td><td>10,00% → 10,24%</td><td>R$ 42,94</td><td class="neg">−R$ 4,70</td><td>−20,5%</td><td style="color:var(--ink-faint);">linha 97</td></tr>
+<tr><td style="text-align:left;">Sinistralidade da Saúde no nível do 3T26 (82%)</td><td>76,8% → 76,0%</td><td>76,8% → 82,0%</td><td>R$ 43,04</td><td class="neg">−R$ 4,61</td><td>−20,3%</td><td style="color:var(--ink-faint);">linha 99</td></tr>
+<tr><td style="text-align:left;">Ke +0,75 p.p.</td><td>13,71%</td><td>14,46%</td><td>R$ 43,49</td><td class="neg">−R$ 4,16</td><td>−19,5%</td><td style="color:var(--ink-faint);">linha 217</td></tr>
+<tr><td style="text-align:left;">Porto Bank: NPL &gt;90 dias (base 360 dias, % da carteira) +1 p.p. (todos os anos)</td><td>10,00% → 7,60%</td><td>11,00% → 8,60%</td><td>R$ 45,64</td><td class="neg">−R$ 2,00</td><td>−15,5%</td><td style="color:var(--ink-faint);">linha 138</td></tr>
+<tr><td style="text-align:left;">Porto Bank: crescimento das receitas de serviços: repetir 2025 (último ano realizado)</td><td>26,0% → 9,0%</td><td>8,9%</td><td>R$ 45,71</td><td class="neg">−R$ 1,94</td><td>−15,4%</td><td style="color:var(--ink-faint);">linha 158</td></tr>
+<tr><td style="text-align:left;">Porto Seguro: crescimento do prêmio ganho: repetir 2025 (último ano realizado)</td><td>5,0% → 7,0%</td><td>3,5%</td><td>R$ 45,78</td><td class="neg">−R$ 1,87</td><td>−15,2%</td><td style="color:var(--ink-faint);">linha 103</td></tr>
+<tr><td style="text-align:left;">Sinistralidade de seguros no topo do guidance (54%)</td><td>51,0% → 53,0%</td><td>51,0% → 54,0%</td><td>R$ 45,87</td><td class="neg">−R$ 1,78</td><td>−15,1%</td><td style="color:var(--ink-faint);">linha 98</td></tr>
+</table></div>
+<h4>O que aumenta o preço-alvo</h4>
+<div class="tablewrap"><table class="fin al-tbl"><tr><th style="text-align:left;">Teste (uma premissa por vez)</th><th>Premissa no Base</th><th>Testado</th><th>Preço-alvo</th><th>Efeito</th><th>vs consenso</th><th>Excel</th></tr>
+<tr><td style="text-align:left;">Porto Saúde: crescimento do prêmio ganho: repetir 2025 (último ano realizado)</td><td>14,0% → 9,0%</td><td>28,5%</td><td>R$ 54,09</td><td class="pos">+R$ 6,44</td><td>+0,2%</td><td style="color:var(--ink-faint);">linha 117</td></tr>
+<tr><td style="text-align:left;">Aplicações financeiras (ex-previdência): crescimento: repetir 2025 (último ano realizado)</td><td>24,0% → 7,0%</td><td>18,6%</td><td>R$ 50,57</td><td class="pos">+R$ 2,93</td><td>−6,3%</td><td style="color:var(--ink-faint);">linha 192</td></tr>
+<tr><td style="text-align:left;">CDI médio do ano: repetir 2025 (último ano realizado)</td><td>13,86% → 10,15%</td><td>14,33%</td><td>R$ 50,55</td><td class="pos">+R$ 2,90</td><td>−6,4%</td><td style="color:var(--ink-faint);">linha 101</td></tr>
+<tr><td style="text-align:left;">Porto Seguro: sinistralidade: repetir 2025 (último ano realizado)</td><td>51,0% → 53,0%</td><td>51,7%</td><td>R$ 49,67</td><td class="pos">+R$ 2,02</td><td>−8,0%</td><td style="color:var(--ink-faint);">linha 107</td></tr>
+<tr><td style="text-align:left;">Porto Seguro: outras receitas (% do prêmio ganho) +1 p.p. (todos os anos)</td><td>0,24%</td><td>1,24%</td><td>R$ 49,31</td><td class="pos">+R$ 1,66</td><td>−8,7%</td><td style="color:var(--ink-faint);">linha 106</td></tr>
+<tr><td style="text-align:left;">Porto Seguro: comissões (% do prêmio ganho): repetir 2025 (último ano realizado)</td><td>25,3%</td><td>24,4%</td><td>R$ 49,25</td><td class="pos">+R$ 1,60</td><td>−8,8%</td><td style="color:var(--ink-faint);">linha 109</td></tr>
+<tr><td style="text-align:left;">Porto Bank: receita de juros (% da carteira com juros) +1 p.p. (todos os anos)</td><td>18,00% → 16,30%</td><td>19,00% → 17,30%</td><td>R$ 48,88</td><td class="pos">+R$ 1,23</td><td>−9,5%</td><td style="color:var(--ink-faint);">linha 151</td></tr>
+<tr><td style="text-align:left;">Porto Bank: outras receitas (% da carteira com juros) +1 p.p. (todos os anos)</td><td>2,00%</td><td>3,00%</td><td>R$ 48,88</td><td class="pos">+R$ 1,23</td><td>−9,5%</td><td style="color:var(--ink-faint);">linha 157</td></tr>
+<tr><td style="text-align:left;">Resultado financeiro com a conversão de 2025 (0,63)</td><td>0,5200 → 0,6100</td><td>0,5200 → 0,6300</td><td>R$ 48,04</td><td class="pos">+R$ 0,39</td><td>−11,0%</td><td style="color:var(--ink-faint);">linha 100</td></tr>
+</table></div>
+<p class="methodnote">Cada linha muda uma premissa por vez; os efeitos não se somam.</p>
+</section><section class="block" id="s17"><div class="block-head"><span class="block-num">10</span><h2>Dividendos Descontados e Cenários</h2></div>
+<p>Para financeiras, o valor vem dos dividendos que o capital permite pagar. O custo de capital é o mesmo nos três cenários.</p>
+<h3>Premissas que sustentam o preço</h3>
+<style>.pr-tbl details summary{cursor:pointer;color:var(--accent);white-space:nowrap;}.pr-tbl details[open] summary{margin-bottom:4px;}.pr-tbl tr.pr-why td{border-top:0;padding-top:0;text-align:left;white-space:normal;font-size:0.85em;}.pr-tbl tbody.pr-item{break-inside:avoid;page-break-inside:avoid;}@media print{.pr-tbl details summary{display:none;}.pr-tbl details::details-content{content-visibility:visible;display:block;}}</style>
+<div class="tablewrap"><table class="fin pr-tbl">
+<thead><tr><th style="text-align:left;">Premissa que move o preço</th><th>Histórico (último ano)</th><th>Conservador</th><th class="colhead-proj">Base</th><th>Otimista</th><th style="text-align:left;">Base da escolha</th></tr></thead>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: crescimento do prêmio ganho<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>3,5%</td><td>4,5% → 6,5%</td><td class="pos">5,0% → 7,0%</td><td>5,5% → 7,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de 3% a 7% (9 meses: 4,8%). Depois, mercado de automóveis em alta de 6% e preço próximo da inflação.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: crescimento do prêmio ganho<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>28,5%</td><td>13,0% → 8,5%</td><td class="pos">14,0% → 9,0%</td><td>14,5% → 9,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 revisto para 12% a 16% (9 meses: 14%). Desaceleração gradual depois de 47% em 2024 e 29% em 2025.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: outras receitas (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>0,24%</td><td>0,24%</td><td class="pos">0,24%</td><td>0,24%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Mantido o nível dos nove meses de 2026 (0,24%).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: outras receitas (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>1,89%</td><td>1,75%</td><td class="pos">1,75%</td><td>1,75%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nível dos nove meses de 2026 (1,76%).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: crescimento das receitas de serviços<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>8,9%</td><td>25,5% → 8,5%</td><td class="pos">26,0% → 9,0%</td><td>26,2% → 9,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>2026 fecha a receita total perto de R$ 7,7 bilhões, no meio do guidance de 7,5 a 7,9; consórcio sustenta o ritmo depois.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: crescimento da carteira de cartão<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>22,8%</td><td>5,5% → 7,5%</td><td class="pos">6,0% → 8,5%</td><td>6,2% → 9,0%</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>A companhia cortou o rotativo (6% menor em um ano) após a alta do atraso; o ritmo volta aos poucos ao nível de um dígito alto.<br><em>Fonte: F10</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: crescimento do financiamento<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>18,9%</td><td>11,0% → 7,5%</td><td class="pos">12,0% → 8,0%</td><td>12,2% → 8,5%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Liberações do 3T26 56% acima do 3T25; carteira em alta de 9% nos nove meses.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: carteira que gera juros (% da carteira média)<span style="color:var(--ink-faint);"> (%)</span></td><td>85,3%</td><td>83,0% → 84,5%</td><td class="pos">83,0% → 84,5%</td><td>83,0% → 84,5%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Entre 82% e 85% de 2023 a 2025; 83% em 2026 pela queda do rotativo.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: receita de juros (% da carteira com juros)<span style="color:var(--ink-faint);"> (%)</span></td><td>17,44%</td><td>17,90% → 16,60%</td><td class="pos">18,00% → 16,30%</td><td>18,00% → 16,20%</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>18,0% nos nove meses de 2026 (15,5% em 2024); cede com a Selic e com um mix de menor risco.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: custo de captação (% do CDI)<span style="color:var(--ink-faint);"> (% do CDI)</span></td><td>15,5%</td><td>18,5%</td><td class="pos">18,0%</td><td>17,7%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>18% do CDI, entre 24% (2023) e 16% (2025): a maior parte da carteira é financiada por lojistas, sem custo.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">CDI médio do ano<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>14,33%</td><td>13,86% → 11,26%</td><td class="pos">13,86% → 10,15%</td><td>13,86% → 9,04%</td><td style="text-align:left;">Macro (Focus/Bacen)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>2026 é o CDI realizado; de 2027 em diante, média da Selic de início e fim do ano menos 0,10 ponto.<br><em>Fonte: F15</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: comissões (% da carteira com juros)<span style="color:var(--ink-faint);"> (%)</span></td><td>0,96%</td><td>0,82%</td><td class="pos">0,82%</td><td>0,82%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nível dos nove meses de 2026 (0,82%), em queda desde 1,35% em 2023.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: crescimento do prêmio de riscos financeiros<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>14,9%</td><td>12,5% → 7,5%</td><td class="pos">13,0% → 8,0%</td><td>13,3% → 8,5%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>13% nos nove meses de 2026; desacelera.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: outras receitas (% da carteira com juros)<span style="color:var(--ink-faint);"> (%)</span></td><td>2,55%</td><td>1,90%</td><td class="pos">2,00%</td><td>2,10%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Cerca de 2,0% nos nove meses de 2026 (2,2% a 2,6% de 2023 a 2025).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Serviço: crescimento da receita<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>2,1%</td><td>3,5% → 5,0%</td><td class="pos">4,5% → 6,5%</td><td>5,0% → 7,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de R$ 2,6 a 2,9 bilhões; depois, crescimento perto do nominal da economia.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Controladora: receitas<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>443</td><td>450 → 568</td><td class="pos">450 → 566</td><td>450 → 564</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>9 meses de 2026 somam R$ 339 milhões; depois cresce com inflação e PIB.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: sinistralidade<span style="color:var(--ink-faint);"> (%)</span></td><td>51,7%</td><td>51,2% → 53,5%</td><td class="pos">51,0% → 53,0%</td><td>50,9% → 52,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>9 meses em 50,7% e guidance de 50% a 54%. Sobe para 53% com a concorrência em preço.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: sinistralidade<span style="color:var(--ink-faint);"> (%)</span></td><td>74,6%</td><td>76,9% → 76,5%</td><td class="pos">76,8% → 76,0%</td><td>76,7% → 75,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de 72% a 77% (9 meses: 76,1%). A companhia diz que dois terços do salto do 3T26 não se repetem.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: cobertura do NPL (provisão ÷ atraso)<span style="color:var(--ink-faint);"> (% do NPL)</span></td><td>132,5%</td><td>87,5% → 107,0%</td><td class="pos">87,0% → 108,0%</td><td>87,0% → 109,0%</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Caiu para 77% no 3T26 após a baixa de R$ 953 milhões; recomposição gradual, ainda abaixo de 118% a 148% de 2021 a 2025.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: NPL &gt;90 dias (base 360 dias, % da carteira)<span style="color:var(--ink-faint);"> (%)</span></td><td>7,28%</td><td>10,20% → 7,90%</td><td class="pos">10,00% → 7,60%</td><td>10,00% → 7,40%</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>10,2% no 3T26, com formação de atraso começando a cair; volta até 7,6% em 2030, ainda acima de 5,2% em 2024.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: atrasos de 361 a 540 dias (% da carteira total)<span style="color:var(--ink-faint);"> (%)</span></td><td>2,87%</td><td>4,30% → 3,20%</td><td class="pos">4,30% → 3,00%</td><td>4,30% → 2,80%</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Era 4,2% no 3T26 (1,8% em 2024); recua conforme as safras antigas são baixadas.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: baixas líquidas (% do atraso do ano anterior)<span style="color:var(--ink-faint);"> (%)</span></td><td>97,7%</td><td>105,0% → 93,0%</td><td class="pos">105,0% → 92,0%</td><td>105,0% → 91,0%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>98% em 2025; maior em 2026 e 2027, quando as safras ruins são baixadas.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: baixa extraordinária já provisionada<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>953 → 0</td><td class="pos">953 → 0</td><td>953 → 0</td><td style="text-align:left;">Regulatório/contratual</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Baixa de R$ 953 milhões feita no 1T26 (nota do release); não se repete.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: sinistros de riscos financeiros (% do prêmio)<span style="color:var(--ink-faint);"> (%)</span></td><td>37,7%</td><td>43,0%</td><td class="pos">42,0% → 40,0%</td><td>42,0% → 39,0%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>42% nos nove meses; volta à faixa de 38% a 45% de 2023 a 2025.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: comissões (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>24,4%</td><td>25,3% → 25,4%</td><td class="pos">25,3%</td><td>25,3% → 25,0%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nível dos nove meses de 2026 (25,3%), após alta de 22,3% em 2023.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: comissões (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>7,42%</td><td>8,30%</td><td class="pos">8,20%</td><td>8,20%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nível dos nove meses de 2026 (8,2%).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: comercialização (% das receitas de serviços)<span style="color:var(--ink-faint);"> (%)</span></td><td>28,9%</td><td>33,6% → 33,5%</td><td class="pos">33,5% → 33,0%</td><td>33,5% → 32,8%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nove meses de 2026 em 33,6%.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Serviço: comercialização (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>6,87%</td><td>6,00%</td><td class="pos">5,80%</td><td>5,80%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nove meses de 2026 em 5,8%.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Controladora: sinistros, perdas e comissões<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>−158</td><td>−120 → −145</td><td class="pos">−120 → −142</td><td>−120 → −140</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Média de 2023 a 2025 perto de R$ 110 milhões; corrigida pelo IPCA.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: tributos (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>2,62%</td><td>2,50%</td><td class="pos">2,45%</td><td>2,45%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Entre os 2,4% dos nove meses de 2026 e os 2,6% de 2025.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: tributos (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>1,29%</td><td>1,25%</td><td class="pos">1,25%</td><td>1,25%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Estável em torno de 1,25% desde 2023.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: tributos (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>6,58%</td><td>5,60% → 6,40%</td><td class="pos">5,60% → 6,30%</td><td>5,60% → 6,30%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>5,4% nos nove meses de 2026; volta ao nível de 6,6% a 7,0% de 2023 a 2025 de forma parcial.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Serviço: tributos (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>4,73%</td><td>4,80%</td><td class="pos">4,80%</td><td>4,80%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Estável entre 4,7% e 4,9% da receita em 2024, 2025 e nos nove meses de 2026.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Controladora: tributos<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>−181</td><td>−170 → −206</td><td class="pos">−170 → −202</td><td>−170 → −198</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Entre R$ 110 e 181 milhões de 2023 a 2025; corrigidos pelo IPCA.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: outras despesas (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>1,25%</td><td>1,28%</td><td class="pos">1,25%</td><td>1,25%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nível dos nove meses de 2026 e de 2025 (1,25%).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: outras despesas (% do prêmio ganho)<span style="color:var(--ink-faint);"> (%)</span></td><td>2,52%</td><td>2,30%</td><td class="pos">2,20%</td><td>2,20%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nível dos nove meses de 2026 (2,2%).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: outras despesas operacionais (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>9,49%</td><td>8,55% → 8,65%</td><td class="pos">8,50%</td><td>8,50% → 8,30%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>8,4% nos nove meses de 2026; junto com a despesa administrativa mantém o índice de eficiência no guidance de 24% a 28%.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Serviço: custo dos serviços (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>60,76%</td><td>61,50%</td><td class="pos">61,00%</td><td>61,00%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nove meses de 2026 em 60,9%.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Serviço: outras despesas (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>1,09%</td><td>1,20%</td><td class="pos">1,10%</td><td>1,10%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Nove meses de 2026 em 1,1%.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Controladora: outras despesas operacionais<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>−72,10</td><td>−80 → −96,74</td><td class="pos">−80 → −94,88</td><td>−80 → −93,04</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>R$ 72 milhões em 2025; 2023 incluía os serviços. Corrigidas pelo IPCA.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Seguro: despesas administrativas (% das receitas)<span style="color:var(--ink-faint);"> (%)</span></td><td>10,31%</td><td>10,15% → 10,10%</td><td class="pos">10,10% → 10,00%</td><td>10,10% → 9,85%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de 10,0% a 10,6% e 10,0% nos nove meses.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: despesas administrativas (% das receitas)<span style="color:var(--ink-faint);"> (%)</span></td><td>4,99%</td><td>5,45% → 5,30%</td><td class="pos">5,40% → 5,10%</td><td>5,40% → 4,90%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de 4,7% a 5,7%; diluição modesta depois.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Bank: despesas administrativas (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>14,96%</td><td>13,45% → 13,30%</td><td class="pos">13,40% → 13,00%</td><td>13,40% → 12,80%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>13,3% nos nove meses, com leve diluição.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Serviço: despesas administrativas (% da receita)<span style="color:var(--ink-faint);"> (%)</span></td><td>7,39%</td><td>10,20%</td><td class="pos">10,00% → 9,60%</td><td>10,00% → 9,00%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de 9% a 10%; nove meses em 10,2%.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Controladora: despesas administrativas<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>−680</td><td>−650 → −786</td><td class="pos">−650 → −771</td><td>−650 → −756</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Entre R$ 611 e 723 milhões de 2023 a 2025; corrigidas pelo IPCA.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Aplicações financeiras (ex-previdência): crescimento<span style="color:var(--ink-faint);"> (% a.a.)</span></td><td>18,6%</td><td>23,5% → 6,5%</td><td class="pos">24,0% → 7,0%</td><td>24,3% → 7,5%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Saldo de R$ 21,0 bilhões no 3T26 (mais 23% sobre dezembro); depois acompanha as reservas dos seguros.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Resultado financeiro ÷ (aplicações médias × CDI)<span style="color:var(--ink-faint);"> (x)</span></td><td>0,6333</td><td>0,5150 → 0,6000</td><td class="pos">0,5200 → 0,6100</td><td>0,5300 → 0,6150</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>2026 dentro do guidance de R$ 1,1 a 1,5 bilhão; carteira volta a render perto do CDI em 2027 e o índice se aproxima de 0,62 a 0,68 de 2023 a 2025.<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Amortização de intangíveis de aquisições<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>−44,30</td><td>−43,50</td><td class="pos">−43,50</td><td>−43,50</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Estável em cerca de R$ 44 milhões por ano.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Participação nos lucros (% do lucro antes de impostos)<span style="color:var(--ink-faint);"> (%)</span></td><td>19,5%</td><td>19,2%</td><td class="pos">19,2%</td><td>19,2%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>19,5% em 2024 e 2025; 19,0% nos nove meses de 2026.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Alíquota de IR e CSLL (sobre o lucro após participações)<span style="color:var(--ink-faint);"> (%)</span></td><td>26,9%</td><td>19,0% → 28,0%</td><td class="pos">18,5% → 27,0%</td><td>18,0% → 26,5%</td><td style="text-align:left;">Guidance da companhia</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Guidance 2026 de 17% a 21% por reversão de imposto diferido; a partir de 2027, o nível de 2025 (27%).<br><em>Fonte: F04</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Minoritários da Porto Serviço (% do resultado da vertical)<span style="color:var(--ink-faint);"> (%)</span></td><td>8,79%</td><td>6,50%</td><td class="pos">6,50%</td><td>6,50%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>6,5% nos nove meses de 2026 (9% em 2025).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Porto Saúde: lucro líquido ÷ resultado operacional<span style="color:var(--ink-faint);"> (%)</span></td><td>64,7%</td><td>64,7%</td><td class="pos">64,7%</td><td>64,7%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Relação de 2025 (R$ 581 milhões sobre R$ 899 milhões).<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Participação da IFC na Porto Saúde<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>0,00% → 3,66%</td><td class="pos">0,00% → 3,66%</td><td>0,00% → 3,66%</td><td style="text-align:left;">Regulatório/contratual</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Aporte pago em 16/12/2026; pesa a partir de 2027.<br><em>Fonte: F11</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Resultado de investidas<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>−16,30</td><td>0</td><td class="pos">0</td><td>0</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Valores pequenos e irregulares (de menos R$ 17 milhões a mais R$ 19 milhões); projetados em zero.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Payout: proventos (dividendos e JCP) ÷ lucro líquido<span style="color:var(--ink-faint);"> (%)</span></td><td>54,5%</td><td>53,0% → 62,0%</td><td class="pos">55,0% → 65,0%</td><td>56,0% → 67,0%</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Acima da faixa de 40% a 55% de 2021 a 2025: sobe de 54,5% para 65% em 2030. Era 40% a 45% quando a empresa crescia mais; a Ativa usa 64% em 2027; com retorno de 20% e g de 5,5%, caberia até 72%.<br><em>Fonte: F17</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Necessidade de capital (% de prêmio mais carteira)<span style="color:var(--ink-faint);"> (%)</span></td><td>14,82%</td><td>15,00%</td><td class="pos">14,80%</td><td>14,80%</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Caiu de 16,1% em 2021 para 14,8% em 2025 e cerca de 15% em 2026.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Cobertura mínima de capital (PLA ÷ necessidade)<span style="color:var(--ink-faint);"> (x)</span></td><td>1,50</td><td>1,35</td><td class="pos">1,28</td><td>1,27</td><td style="text-align:left;">Regulatório/contratual</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Piso histórico de 1,28 vez (1,58 no 3T26); só restringe os proventos se o capital cair a esse nível.<br><em>Fonte: F07</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Fim do 1º exercício projetado<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>31/12/2026</td><td class="pos">31/12/2026</td><td>31/12/2026</td><td style="text-align:left;">Regulatório/contratual</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>O exercício social é o ano civil.<br><em>Fonte: F01</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Prazo entre o fim do exercício e o pagamento dos proventos<span style="color:var(--ink-faint);"> (meses)</span></td><td>—</td><td>6</td><td class="pos">6</td><td>6</td><td style="text-align:left;">Histórico (média/tendência)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Os proventos de 2025 foram pagos em abril de 2026 (JCP, R$ 1.123 milhões) e até novembro de 2026 (dividendos, R$ 567 milhões): média ponderada perto de 6 meses.<br><em>Fonte: F01</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Proventos de 2026 que já não pertencem a quem compra hoje<span style="color:var(--ink-faint);"> (R$ MM)</span></td><td>—</td><td>1.349</td><td class="pos">1.349</td><td>1.349</td><td style="text-align:left;">Regulatório/contratual</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>JCP por ação já ex vezes as ações em circulação; sai do primeiro fluxo descontado.<br><em>Fonte: F12</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Custo de capital próprio (Ke)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>13,71%</td><td class="pos">13,71%</td><td>13,71%</td><td style="text-align:left;">Benchmark de peers</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Taxa livre de risco, mais beta vezes prêmio de mercado, mais tamanho, risco-país e inflação. Referências: cerca de 15% (companhia), 13,9% (Ativa) e 14,25% (Citi).<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Data do valuation<span style="color:var(--ink-faint);"> (data)</span></td><td>—</td><td>29/12/2026</td><td class="pos">29/12/2026</td><td>29/12/2026</td><td style="text-align:left;">Julgamento do analista</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Data da análise; referência do preço de mercado e do prazo de desconto dos proventos.<br><em>Fonte: ANL</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Crescimento na perpetuidade (g)<span style="color:var(--ink-faint);"> (%)</span></td><td>—</td><td>5,00%</td><td class="pos">5,50%</td><td>6,00%</td><td style="text-align:left;">Macro (Focus/Bacen)</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>IPCA de longo prazo de 4% mais cerca de 1,5% real; a Ativa usa 5,6%.<br><em>Fonte: F15</em></details></td></tr></tbody>
+<tbody class="pr-item"><tr><td style="text-align:left;">Ações em circulação (ex-tesouraria)<span style="color:var(--ink-faint);"> (MM)</span></td><td>—</td><td>640,4</td><td class="pos">640,4</td><td>640,4</td><td style="text-align:left;">Regulatório/contratual</td></tr><tr class="pr-why"><td colspan="6"><details><summary>ver o porquê</summary>Emitidas menos tesouraria.<br><em>Fonte: F03</em></details></td></tr></tbody>
+</table></div>
+<h3>Custo de capital</h3>
+<div class="tablewrap"><table class="fin"><tr><th>Componente</th><th>Valor</th><th>Fonte (consulta em 29/12/2026)</th></tr><tr><td>Taxa livre de risco dos EUA</td><td>4,10%</td><td>Pesquisa Fernandez, via wacc.less.style</td></tr><tr><td>Beta (mediana de oito financeiras da B3)</td><td>0,91</td><td>BRAPI</td></tr><tr><td>Prêmio de risco de mercado</td><td>5,50%</td><td>Pesquisa Fernandez</td></tr><tr><td>Prêmio por tamanho</td><td>0,74%</td><td>Kroll</td></tr><tr><td>Risco-país</td><td>2,13%</td><td>Damodaran, janeiro de 2026</td></tr><tr><td>Diferença de inflação entre Brasil e EUA</td><td>1,73%</td><td>Focus e FRED</td></tr><tr><td><b>Custo de capital próprio</b></td><td><b>13,71%</b></td><td>Soma dos componentes</td></tr></table></div>
+<p>A Porto disse usar internamente perto de 15%. Com esse número, o preço-alvo ficaria perto do preço atual.</p>
+<p class="src">Fonte: wacc.less.style (29/12/2026); teleconferência de 05/11/2026; Excel, aba Premissas, linhas 39 a 46.</p>
+<h3>De onde vem o crescimento</h3>
+<ul class="clean">
+<li><b>Seguros:</b> prêmios perto do crescimento da economia em valores correntes, com sinistros voltando de 51% para 53%.</li>
+<li><b>Saúde:</b> crescimento alto, mas desacelerando, e sinistros em 76% depois do pico.</li>
+<li><b>Banco:</b> carteira crescendo pouco em 2026 e 2027, com calote em queda a partir de 2027.</li>
+<li><b>Aplicações:</b> ganho financeiro acompanhando a queda do juro básico.</li>
+</ul>
+<h3>Três cenários</h3>
+<div class="scenario-cards"><div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 38,18</div><div class="up neg">queda de 6,9%</div><div class="assump">Custo de capital <b>13,71%</b><br>Crescimento final <b>5,0%</b><br>Lucro de 2030 <b>R$ 4,3 bilhões</b><br>Calote em 2030 <b>7,9%</b><br>Carteira em 2030 <b>R$ 33,2 bilhões</b><br>Lucro distribuído em 2030 <b>62%</b></div></div><div class="scenario base"><div class="tt">Base</div><div class="px">R$ 47,65</div><div class="up pos">alta de 16,2%</div><div class="assump">Custo de capital <b>13,71%</b><br>Crescimento final <b>5,5%</b><br>Lucro de 2030 <b>R$ 4,9 bilhões</b><br>Calote em 2030 <b>7,6%</b><br>Carteira em 2030 <b>R$ 34,8 bilhões</b><br>Lucro distribuído em 2030 <b>65%</b></div></div><div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 56,63</div><div class="up pos">alta de 38,2%</div><div class="assump">Custo de capital <b>13,71%</b><br>Crescimento final <b>6,0%</b><br>Lucro de 2030 <b>R$ 5,3 bilhões</b><br>Calote em 2030 <b>7,4%</b><br>Carteira em 2030 <b>R$ 36,0 bilhões</b><br>Lucro distribuído em 2030 <b>67%</b></div></div></div>
+<p class="methodnote">As pontas mudam só a operação até 2030, o crescimento final em meio ponto e a parcela distribuída.</p>
+<h3>Conferência do valor final</h3>
+<p>O preço-alvo equivale a 8,8 vezes o lucro de 2026 e 1,76 vez o patrimônio.</p>
+<p>Pelo retorno de longo prazo, a ação valeria 1,90 vez o patrimônio, ou R$ 51,43.</p>
+<h3>Faixa de preço por método</h3>
+<figure class="ff-fig">
+<svg class="ff" viewBox="0 0 760 333" role="img" aria-labelledby="ff-t ff-d" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif">
+<title id="ff-t">Football field PSSA3</title><desc id="ff-d">DDM: R$ 38,18 a R$ 56,63 (central R$ 47,65); P/VPA justificado pelo ROE terminal: R$ 43,45 a R$ 59,52 (central R$ 51,43); Múltiplos de peers — P/L: R$ 33,77 a R$ 72,79 (central R$ 43,54); preço atual R$ 40,99</desc>
+<line x1="300.0" y1="42" x2="300.0" y2="293" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="300.0" y="311" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">30</text>
+<line x1="384.8" y1="42" x2="384.8" y2="293" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="384.8" y="311" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">40</text>
+<line x1="469.6" y1="42" x2="469.6" y2="293" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="469.6" y="311" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">50</text>
+<line x1="554.4" y1="42" x2="554.4" y2="293" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="554.4" y="311" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">60</text>
+<line x1="639.2" y1="42" x2="639.2" y2="293" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="639.2" y="311" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">70</text>
+<line x1="724.0" y1="42" x2="724.0" y2="293" style="stroke:var(--border,#CFD6CB)" stroke-width="1"/>
+<text x="724.0" y="311" text-anchor="middle" font-size="13" style="fill:var(--ink-muted,#3F4B44)">80</text>
+<text x="512.0" y="329" text-anchor="middle" font-size="12.5" style="fill:var(--ink-muted,#3F4B44)">R$ por ação</text>
+<line x1="393.2" y1="36" x2="393.2" y2="293" style="stroke:var(--kraft,#9C6B3E)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="399.2" y="30" text-anchor="start" font-size="14" font-weight="700" style="fill:var(--kraft,#9C6B3E)">Preço atual R$ 40,99</text>
+<rect x="369.3" y="54" width="156.5" height="22" rx="3" style="fill:var(--accent,#2F5D50)"/>
+<line x1="449.7" y1="51" x2="449.7" y2="79" style="stroke:#FFFFFF" stroke-width="3"/>
+<text x="362.3" y="69.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">38,18</text>
+<text x="532.9" y="69.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">56,63</text>
+<text x="449.7" y="93" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">47,65</text>
+<text x="12" y="68"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">DDM</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Principal — define o preço-alvo</tspan></text>
+<rect x="414.1" y="116.0" width="136.3" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.38" stroke-width="1.5"/>
+<line x1="481.7" y1="113.0" x2="481.7" y2="141.0" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="407.1" y="131.5" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">43,45</text>
+<text x="557.3" y="131.5" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">59,52</text>
+<text x="481.7" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">51,43</text>
+<text x="12" y="130.0"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">P/VPA justificado pelo ROE</tspan><tspan x="12" dy="16" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">terminal</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Conservador · Base · Otimista</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check — retorno sobre o PL (ROE da</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">empresa)</tspan></text>
+<rect x="331.9" y="208.5" width="330.9" height="22" rx="3" style="fill:var(--accent,#2F5D50);stroke:var(--accent,#2F5D50)" fill-opacity="0.18" stroke-width="1.5"/>
+<line x1="414.8" y1="205.5" x2="414.8" y2="233.5" style="stroke:var(--ink,#161F19)" stroke-width="3"/>
+<text x="324.9" y="224.0" text-anchor="end" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">33,77</text>
+<text x="669.9" y="224.0" text-anchor="start" font-size="13.5" style="fill:var(--ink,#161F19);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">72,79</text>
+<text x="414.8" y="247.5" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink-muted,#3F4B44);paint-order:stroke;stroke:var(--surface,#FFFFFF);stroke-width:4px;stroke-linejoin:round">43,54</text>
+<text x="12" y="222.5"><tspan x="12" dy="0" font-size="14.5" font-weight="600" style="fill:var(--ink,#161F19)">Múltiplos de peers — P/L</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">mín · mediana · máx dos peers</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">Cross-check de peso baixo — múltiplo LTM de</tspan><tspan x="12" dy="14.5" font-size="12" style="fill:var(--ink-muted,#3F4B44)">poucos pares</tspan></text>
+</svg>
+<figcaption>Barra: do menor ao maior preço de cada método. Traço: valor central. Linha tracejada: preço atual.</figcaption>
+</figure>
+<div class="tablewrap"><table class="fin ff-tbl">
+<tr><th style="text-align:left;">Método (R$/ação)</th><th>Mínimo</th><th>Central</th><th>Máximo</th><th style="text-align:left;">Papel no valuation</th></tr>
+<tr><td style="text-align:left;">DDM <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 38,18</td><td>R$ 47,65</td><td>R$ 56,63</td><td style="text-align:left;">Principal — define o preço-alvo</td></tr>
+<tr><td style="text-align:left;">P/VPA justificado pelo ROE terminal <span style="color:var(--ink-faint);">(Conservador · Base · Otimista)</span></td><td>R$ 43,45</td><td>R$ 51,43</td><td>R$ 59,52</td><td style="text-align:left;">Cross-check — retorno sobre o PL (ROE da empresa)</td></tr>
+<tr><td style="text-align:left;">Múltiplos de peers — P/L <span style="color:var(--ink-faint);">(mín · mediana · máx dos peers)</span></td><td>R$ 33,77</td><td>R$ 43,54</td><td>R$ 72,79</td><td style="text-align:left;">Cross-check de peso baixo — múltiplo LTM de poucos pares</td></tr>
+<tr class="total"><td style="text-align:left;">Preço atual PSSA3</td><td colspan="3" style="text-align:center;">R$ 40,99</td><td style="text-align:left;">Cotação de referência</td></tr>
+</table></div>
+
+<p>O preço atual está dentro da faixa dos dividendos e da faixa dos pares. Fica abaixo da faixa do retorno sobre o patrimônio.</p>
+<details class="mais"><summary>ver detalhes</summary><p>O método do retorno usa o mesmo custo de capital, então confirma o modelo, mas não é uma prova independente. O preço sobre patrimônio dos pares ficou fora porque o retorno da Porto é muito diferente do da maioria. Não há transações recentes comparáveis no setor.</p></details>
+</section><section class="block" id="s18"><div class="block-head"><span class="block-num">11</span><h2>Conclusão</h2></div>
+<p><b>Recomendação: Neutro.</b> A Porto é um bom negócio de seguros passando por um ciclo ruim no cartão e na saúde.</p>
+<p>O preço atual fica entre o Conservador, de R$ 38,18, e o Base, de R$ 47,65. Ele passa um pouco do teto de R$ 40,50: falta folga para o risco.</p>
+<p>Compraríamos abaixo do teto, de preferência com o calote em queda. Acima de R$ 56,63, o preço passaria do nosso melhor cenário.</p>
+<p>O horizonte é de três a cinco anos. O consenso de quatro casas é de R$ 54,00; três delas fixaram o alvo antes do balanço do 3º trimestre.</p>
+<h3>Ressalvas de auditoria</h3>
+<ul class="clean">
+<li>Demonstrações de 2025 (EY, 04/02/2026): sem ressalva. Destaques do auditor: contratos de seguro e perda esperada de crédito.</li>
+<li>Informe do 3º trimestre de 2026 (04/11/2026): sem ressalva, com ênfase sobre o cancelamento do registro da Porto Serviço.</li>
+<li>Demonstrações de 2023: sem ressalva, com ênfase sobre a reapresentação pela nova regra contábil de seguros.</li>
+</ul>
+<h3>O que não foi possível obter</h3>
+<ul class="clean">
+<li>Índice de capital principal e de Basileia do Porto Bank em fonte oficial.</li>
+<li>Transações recentes comparáveis no setor.</li>
+<li>Indicadores de crédito e de unidades de 2021 e 2022 no formato atual.</li>
+<li>Parte final das notas das demonstrações de 2025: o arquivo veio cortado.</li>
+<li>Consenso detalhado: há preço-alvo de quatro casas, e só lucro, retorno e perdas de crédito citados pela Ativa.</li>
+<li>Calote de três bancos comparados: obtido pela imprensa, com definições que variam.</li>
+</ul>
+<details class="mais"><summary>outras limitações</summary><p>O aporte de R$ 462,9 milhões da IFC na Porto Saúde, concluído em 16/12/2026, não entra no patrimônio projetado; a participação de 3,656% entra nos minoritários a partir de 2027. Os proventos dos pares aproximam o total pago e não separam dividendos extraordinários.</p></details>
+</section><section class="block" id="s20"><div class="block-head"><span class="block-num">12</span><h2>Disclaimer</h2></div>
+<div class="disclaimer">Esta análise não constitui recomendação de investimento. Material de estudo e apoio à decisão, com premissas e fontes declaradas ao longo do documento e no arquivo Excel do modelo (PSSA3_Valuation_Model.xlsx). Antes de investir, consulte um profissional habilitado.</div>
+</section>
+</main>
+</div></div>
+<div class="wrap"><div class="foot">Fontes principais: demonstrações, informes, releases, planilhas e teleconferências da Porto (RI); Banco Central (Focus de 24/12/2026); BRAPI; wacc.less.style; relatório Ativa e matérias sobre BTG, Citi e Bradesco BBI. Modelo completo com fórmulas, três cenários e histórico em PSSA3_Valuation_Model.xlsx.</div></div>
+</body></html>
