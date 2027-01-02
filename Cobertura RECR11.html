@@ -1,0 +1,712 @@
+<!--
+  ============================================================================
+  TEMPLATE DE LAUDO — "Alpha Research House Format" (skill analise-fiis)
+  ============================================================================
+  MESMO design system da skill valuation-credito (fontes Fraunces + IBM Plex,
+  paleta papel/kraft, dark mode). Serve para publicar como Artifact no claude.ai
+  E, embrulhado num <!doctype html>, para renderizar em PDF via Edge headless
+  (ver SKILL.md Parte 6 → "Como gerar e entregar o laudo").
+
+  COMO USAR:
+  1. Copie este arquivo, substitua os {{PLACEHOLDERS}} e o conteúdo dos blocos.
+  2. Mantenha os DOIS blocos <style> INTEIROS — não reescreva cores nem crie CSS próprio. O primeiro é o do
+     valuation-credito, byte a byte; o segundo tem só os ajustes de FII. Na TELA o laudo é ESCURO (padrão fixo,
+     independente do tema do Windows). No PDF: A4 RETRATO, capa verde-escura e páginas brancas com texto escuro
+     (o @media print já faz a troca). Não use @page landscape nem <style media="print"> próprio.
+  3. Ao PUBLICAR COMO ARTIFACT: entregue apenas o miolo (do <style> em diante); o
+     host do Artifact injeta doctype/head/body. Para PDF standalone: mantenha o
+     wrapper completo (<!doctype…>…</body></html>) abaixo.
+  4. Blocos numerados = as seções da Parte 6 do SKILL.md. O Bloco 01 (Painel de
+     Risco / scorecard) é o "artefato" pedido — o resumo de uma página. Use apenas
+     os blocos que fizerem sentido (papel: trocar as linhas de tijolo do Mapa
+     Comparativo e da Carteira pelas de recebíveis — CRI/duration/LTV/rating).
+  5. Componentes disponíveis (classes): .masthead/.stat-row/.reco-chip · .toc ·
+     section.block/.block-num · .card/.grid-2/.grid-3 · ul.clean · table.fin
+     (+ .proj/.total/.neg/.pos/.colhead-proj) · .tag.hist/.tag.proj · .risk-table +
+     .sev.alto/.medio/.baixo · .callout(.warn) · .scenario-cards/.scenario.base ·
+     table.sensitivity (+ td.hl) · .bars (mini-gráfico CSS) · .pillrow/.pill ·
+     .foot/.disclaimer/.src/.methodnote/.two-col-text.
+  6. LEGENDA de cor semântica: verde=--accent (base/positivo), kraft=--kraft (números
+     de destaque/eyebrow), --positive/--negative/--warn para variação e severidade.
+     No Mapa Comparativo, use td.pos/td.neg para marcar melhora/piora da métrica — a seta é a
+     direção real do número, a COR é o juízo: DÍVIDA REDUZIDA (obrigações, alavancagem, saldo de
+     CRI emitido pelo fundo; também LTV, vacância, inadimplência, despesas) = ↓ com td.pos
+     (verde); dívida aumentada = ↑ com td.neg. Ver SKILL.md Parte 6 §3 "Sentido da melhora".
+  0. TEXTO: escreva conforme references/linguagem.md (frases curtas, poucos números por parágrafo,
+     sem sigla ou sinal no lugar de palavra) e confira com scripts/revisar_texto.py.
+  7. Regras de conteúdo (herdadas da skill): série mensal dos 12 meses (Bloco 03) é
+     IMPRESCINDÍVEL; citar fonte (.src) em cada dado; separar recorrente × não
+     recorrente; preço justo com premissas explícitas; disclaimer obrigatório;
+     cotação/VP/P·VP/preço justo/DY 12m no masthead; parecer de viabilidade no chip.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REC Recebíveis RECR11 — Análise de FII</title>
+<link rel="stylesheet" href="tema.css" media="screen">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* Dark por padrão (fundo escuro fixo p/ reduzir cansaço visual na leitura em tela) */
+  --bg:#12160F; --surface:#181D16; --surface-2:#20261C;
+  --ink:#E9ECE4; --ink-muted:#A7B0A0; --ink-faint:#6E766A; --border:#2C332A;
+  --accent:#6FB89A; --accent-ink:#0E1A15; --accent-soft:#1D2D26;
+  --kraft:#D9A164; --kraft-soft:#2B2318;
+  --positive:#63B98A; --positive-soft:#152A1F;
+  --negative:#E28173; --negative-soft:#301A17;
+  --warn:#E0B65F; --warn-soft:#2E2614;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px rgba(0,0,0,0.35);
+}
+/* Variante clara — só entra se alguém forçar data-theme="light" (não é o padrão) */
+:root[data-theme="light"]{
+  --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#EFF1E9;
+  --ink:#161F19; --ink-muted:#54615A; --ink-faint:#8A9690; --border:#DCE1D7;
+  --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+  --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+  --positive:#2F7D4F; --positive-soft:#E3F1E7;
+  --negative:#B3402F; --negative-soft:#FBE7E2;
+  --warn:#B8862B; --warn-soft:#FBF0DA;
+  --shadow: 0 1px 2px rgba(22,31,25,0.06), 0 6px 20px rgba(22,31,25,0.05);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--accent-soft);}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+p{margin:0 0 14px;color:var(--ink);}
+.lede{color:var(--ink-muted);}
+a{color:var(--accent);}
+table{font-variant-numeric:tabular-nums;}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+
+/* Masthead */
+.masthead{background:linear-gradient(180deg, #1D3A31 0%, #10201A 100%);color:var(--accent-ink);padding:56px 28px 44px;}
+:root[data-theme="light"] .masthead{background:linear-gradient(180deg, var(--accent) 0%, #24473D 100%);}
+.masthead-inner{max-width:1180px;margin:0 auto;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.72);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.eyebrow span{display:flex;align-items:center;gap:6px;}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.masthead h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;color:#fff;line-height:1.06;}
+.masthead .ticker{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:500;color:rgba(255,255,255,0.68);vertical-align:middle;margin-left:10px;}
+.masthead .sub{color:rgba(255,255,255,0.78);font-size:17px;max-width:680px;margin-top:14px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,0.16);margin-top:34px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.stat{background:rgba(15,26,21,0.28);padding:16px 18px;}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#fff;}
+.stat .v.pos{color:#9FE0BE;} .stat .v.neg{color:#F3A99B;}
+.stat .d{font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px;}
+.reco-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1D3A31;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-top:22px;}
+.reco-chip .arrow{font-size:15px;}
+
+/* Layout + TOC */
+.layout{display:grid;grid-template-columns:230px 1fr;gap:48px;margin-top:44px;align-items:start;}
+.toc{position:sticky;top:24px;font-size:13.5px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:12px;}
+.toc a{display:block;color:var(--ink-muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--border);transition:color .15s, border-color .15s;}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+.toc a .num{color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;}
+main{min-width:0;}
+
+/* Blocks */
+section.block{padding:40px 0;border-top:1px solid var(--border);}
+section.block:first-child{border-top:none;padding-top:8px;}
+.block-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.block-num{font-family:'IBM Plex Mono',monospace;color:var(--kraft);font-size:14px;font-weight:600;}
+.block h2{font-size:26px;font-weight:600;}
+.block h3{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--ink);}
+.block h4{font-size:14.5px;font-weight:600;margin:18px 0 8px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .toc{display:none;}}
+
+ul.clean{margin:0 0 14px;padding-left:0;list-style:none;}
+ul.clean li{padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--border);}
+ul.clean li:last-child{border-bottom:none;}
+ul.clean li::before{content:"—";position:absolute;left:0;color:var(--kraft);}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:14px 0;}
+table.fin{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+table.fin th{background:var(--surface-2);color:var(--ink-muted);font-weight:600;text-align:right;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;position:sticky;top:0;}
+table.fin th:first-child{text-align:left;}
+table.fin td{padding:8px 12px;text-align:right;border-top:1px solid var(--border);white-space:nowrap;}
+table.fin td:first-child{text-align:left;color:var(--ink-muted);white-space:normal;min-width:180px;}
+table.fin tr.total td{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink-faint);}
+table.fin tr.proj td,table.fin td.proj{color:var(--accent);}
+table.fin .colhead-proj{color:var(--accent);}
+table.fin td.neg{color:var(--negative);} table.fin td.pos{color:var(--positive);}
+
+.tag{display:inline-block;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:2px 8px;border-radius:5px;font-weight:600;letter-spacing:.02em;}
+.tag.hist{background:var(--surface-2);color:var(--ink-muted);}
+.tag.proj{background:var(--accent-soft);color:var(--accent);}
+
+.risk-table{width:100%;border-collapse:collapse;font-size:14px;}
+.risk-table td,.risk-table th{padding:12px 14px;border-top:1px solid var(--border);text-align:left;vertical-align:top;}
+.risk-table th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-muted);}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.sev.alto{background:var(--negative-soft);color:var(--negative);}
+.sev.medio{background:var(--warn-soft);color:var(--warn);}
+.sev.baixo{background:var(--positive-soft);color:var(--positive);}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:18px 0;}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft);}
+.callout p:last-child{margin-bottom:0;}
+.callout .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:6px;}
+
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;}
+.scenario{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--surface);}
+.scenario.base{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.scenario .tt{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:8px;}
+.scenario .px{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+.scenario .up{font-size:13px;margin-top:4px;font-weight:600;}
+.scenario .up.pos{color:var(--positive);} .scenario .up.neg{color:var(--negative);}
+.scenario .assump{margin-top:12px;font-size:12.5px;color:var(--ink-muted);line-height:1.7;}
+.scenario .assump b{color:var(--ink);}
+
+.sensitivity{border-collapse:collapse;font-size:13px;width:100%;}
+.sensitivity th,.sensitivity td{padding:9px 12px;text-align:center;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+.sensitivity th{background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sensitivity td.hl{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:22px 0 8px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--accent-soft);position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.bar-col .bar.proj{background:repeating-linear-gradient(135deg,var(--accent-soft),var(--accent-soft) 5px,var(--surface-2) 5px,var(--surface-2) 8px);border:1px dashed var(--accent);}
+.bar-col .bar .fill{width:100%;background:var(--accent);border-radius:5px 5px 0 0;}
+.bar-col .lbl{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.bar-col .val{font-size:11px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+.pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+.foot{margin-top:60px;padding:26px 0 10px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:12.5px;line-height:1.7;}
+.disclaimer{background:var(--surface-2);border-radius:10px;padding:18px 22px;font-size:13px;color:var(--ink-muted);margin-top:14px;}
+.src{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+.two-col-text{columns:2;column-gap:32px;}
+@media(max-width:700px){.two-col-text{columns:1;} .scenario-cards{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+.methodnote{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:8px;}
+/* Radar de benchmarking (empresa vs média do setor): SVG inline gerado por scripts/radar_benchmark.py a partir do
+   bloco BENCHMARKING do Excel (sem JS). Usa var(--accent)/--ink-muted/--border, então herda o tema escuro da tela
+   e a paleta clara do PDF sozinho — não fixe cores no SVG. */
+figure.radar-fig{margin:16px auto 4px;max-width:620px;text-align:center;}
+figure.radar-fig svg.radar{width:100%;height:auto;display:block;}
+figure.radar-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;}
+table.radar-tbl th,table.radar-tbl td{text-align:right;} table.radar-tbl th:first-child,table.radar-tbl td:first-child{text-align:left;}
+/* Football field (faixa de preço por método vs preço atual): SVG inline gerado por scripts/football_field.py a partir do
+   bloco "4. FOOTBALL FIELD" da aba Cenários (sem JS). Mesmas variáveis de cor do radar — herda tema escuro e paleta do PDF. */
+figure.ff-fig{margin:16px auto 4px;max-width:760px;text-align:center;}
+figure.ff-fig svg.ff{width:100%;height:auto;display:block;}
+figure.ff-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.ff-tbl th,table.ff-tbl td{text-align:right;} table.ff-tbl th:first-child,table.ff-tbl td:first-child{text-align:left;}
+/* Ponte do preço justo (cascata) e tabelas de premissas/quadro setorial: gerados por scripts/ponte_preco.py e
+   scripts/quadro_setorial.py a partir do Excel (sem JS). Mesmas variáveis de cor — herdam tema escuro e paleta do PDF. */
+figure.pp-fig{margin:16px auto 4px;max-width:780px;text-align:center;}
+figure.pp-fig svg.pp{width:100%;height:auto;display:block;}
+figure.pp-fig figcaption{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin-top:4px;text-align:left;}
+table.al-tbl th,table.al-tbl td{text-align:right;} table.al-tbl th:first-child,table.al-tbl td:first-child{text-align:left;}
+table.pp-tbl th,table.pp-tbl td,table.pr-tbl th,table.pr-tbl td,table.qs-tbl th,table.qs-tbl td{text-align:right;}
+table.pp-tbl th:first-child,table.pp-tbl td:first-child,table.pr-tbl th:first-child,table.pr-tbl td:first-child,table.qs-tbl th:first-child,table.qs-tbl td:first-child{text-align:left;}
+
+/* ============================ PRINT / PDF PAGINATION SAFETY ============================
+   Chromium's --print-to-pdf paginates the flow exactly like a browser print preview: it does
+   NOT auto-shrink content or repeat table headers, so anything wider than the printable area
+   is clipped, and any element taller than the remaining space on a page is sliced mid-row.
+   These rules force natural break points (whole tables/cards move to the next page instead of
+   splitting) and keep every visual element inside the printable width. KEEP THIS BLOCK as-is
+   in every laudo generated from this template — do not remove it to "simplify" the file. */
+@page{ size:A4; margin:14mm 12mm; }
+/* PDF = fundo branco, então TODA a paleta vira a clara (texto escuro). Sem isto, o texto herda
+   os tons claros do tema escuro de tela (--ink #E9ECE4) e some no papel branco. A tela (e o
+   Artifact) continuam no tema escuro; só a impressão/PDF muda. */
+@media print{
+  :root, :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF1E9;
+    --ink:#161F19; --ink-muted:#3F4B44; --ink-faint:#66726B; --border:#DCE1D7;
+    --accent:#2F5D50; --accent-ink:#FFFFFF; --accent-soft:#E4EDE8;
+    --kraft:#9C6B3E; --kraft-soft:#F1E4D3;
+    --positive:#2F7D4F; --positive-soft:#E3F1E7;
+    --negative:#B3402F; --negative-soft:#FBE7E2;
+    --warn:#8F6516; --warn-soft:#FBF0DA;
+    --shadow:none;
+  }
+  /* Imprimir os fundos claros (cabeçalhos de tabela, callouts, pills, barras do mini-gráfico)
+     exatamente como definidos — sem isso o Chromium descarta fundos e as barras somem. */
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media print{
+  body{ background:#fff; color:var(--ink); font-size:13.5px; }
+  .wrap{ max-width:100%; padding:0 4mm 24px; }
+  .masthead{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:28px 4mm 22px; }
+  .toc{ display:none; }
+  .layout{ grid-template-columns:1fr; gap:0; margin-top:24px; }
+  section.block{ padding:20px 0; }
+  a{ color:var(--ink); text-decoration:none; }
+}
+/* Never split a table, card, callout or scenario block across a page boundary --
+   if it doesn't fit in the remaining space, push the WHOLE element to the next page. */
+.tablewrap,table.fin,.risk-table,.sensitivity,.card,.callout,.scenario,.scenario-cards,
+.stat-row,.bars,.grid-2,.grid-3,.pillrow,figure.radar-fig,figure.ff-fig,figure.pp-fig,.disclaimer{
+  break-inside:avoid; page-break-inside:avoid;
+}
+table.fin tr,.risk-table tr,.sensitivity tr{ break-inside:avoid; page-break-inside:avoid; }
+/* Never leave a heading alone at the bottom of a page, orphaned from its own content. */
+h2,h3,h4,.block-head{ break-after:avoid; page-break-after:avoid; }
+/* Wide tables (peers, sensitivity) must shrink to the printable width instead of overflowing
+   it -- overflow-x:auto has no effect once printed (there is no scrollbar on paper/PDF). */
+.tablewrap{ overflow-x:visible; }
+table.fin{ width:100%; min-width:0; table-layout:auto; }
+@media print{
+  table.fin,.risk-table,.sensitivity{ font-size:11.5px; }
+  table.fin th,table.fin td{ padding:6px 7px; white-space:normal; }
+  .sensitivity th,.sensitivity td{ padding:6px 8px; }
+}
+</style>
+<style>
+/* AJUSTES SÓ DE FII — o <style> acima é o do valuation-credito, byte a byte. */
+table.fin td.wrap{white-space:normal;text-align:left;}
+/* Tabela de 2 colunas é texto (Painel de Risco etc.): quebra linha em vez de estourar a margem */
+table.fin td:nth-child(2):last-child{white-space:normal;text-align:left;}
+/* Na tela, tabela larga rola dentro do quadro */
+@media screen{ .tablewrap{overflow-x:auto;} }
+table.fin tr.total td.pos{color:var(--positive);}
+table.fin tr.total td.neg{color:var(--negative);}
+@media print{
+  .stat-row{grid-template-columns:repeat(5,1fr);}
+  .stat{padding:12px 10px;}
+  .stat .v{font-size:18px;}
+  /* Tabela com 8 colunas ou mais (carteira): compacta, para o Edge não encolher a página toda */
+  table.fin:has(tr>:nth-child(8)){font-size:8.4px;}
+  table.fin:has(tr>:nth-child(8)) th{font-size:7.4px;padding:3px;letter-spacing:0;}
+  table.fin:has(tr>:nth-child(8)) td{padding:3px;}
+  table.fin:has(tr>:nth-child(8)) td:first-child{min-width:0;}
+  table.fin:has(tr>:nth-child(8)),.tablewrap:has(tr>:nth-child(8)){break-inside:auto;page-break-inside:auto;}
+  .foot{margin-top:12px;padding:8px 0 0;font-size:10px;line-height:1.5;}
+  .scenario.base{box-shadow:none;border-width:2px;}
+  /* Tabela pequena dentro de caixa ou lista: letra normal, mesmo dentro do bloco do Mapa */
+  #s3 .callout table.fin,#mapa .callout table.fin{font-size:11px;}
+  #s3 .callout table.fin th,#s3 .callout table.fin td,#mapa .callout table.fin th,#mapa .callout table.fin td{font-size:11px;padding:4px 6px;}
+  .callout table.fin td:first-child,li table.fin td:first-child{min-width:0!important;}
+  /* Gráficos de barras lado a lado: encolher em vez de sair da página */
+  .grid-2>*,.grid-3>*,.bar-col{min-width:0;}
+  .bars{gap:3px;}
+  .bar-col .lbl,.bar-col .val{font-size:7px;text-align:center;line-height:1.3;}
+  /* O Mapa começa em página nova, para o título não ficar separado da tabela */
+  #s3{break-before:page;}
+  /* Mapa longo (fundo de papel) pode continuar na página seguinte; o cabeçalho se repete */
+  #s3 .tablewrap,#s3 table.fin{break-inside:auto;page-break-inside:auto;}
+  /* Mapa Comparativo de 12 meses: compacta para caber no A4 retrato */
+  #s3 table.fin{font-size:7.6px;}
+  #s3 table.fin th{font-size:7px;padding:3px 2px;letter-spacing:0;}
+  #s3 table.fin td{padding:2px;line-height:1.35;}
+  #s3 table.fin td:first-child,#s3 table.fin th:first-child{min-width:105px;padding-left:5px;}
+}
+</style>
+
+<!-- ============================ MASTHEAD ============================ -->
+<a hidden class="voltar-indice" href="index.html#fiis">← Página principal</a>
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow">
+      <span>Análise de FIIs — Viabilidade &amp; Renda</span><span class="dot"></span>
+      <span>Papel · Recebíveis (CRI)</span><span class="dot"></span>
+      <span>Data-base: nov/2026</span>
+    </div>
+    <h1>FII REC Recebíveis Imobiliários<span class="ticker">RECR11</span></h1>
+    <p class="sub">Fundo de papel de gestão ativa, que empresta ao setor imobiliário por meio de CRIs. Reavaliação com os relatórios até novembro de 2026 e preço de 30 de dezembro. O preço-alvo vem dos juros da carteira trazidos a valor de hoje.</p>
+    <div class="reco-chip"><span class="arrow">●</span> Não investir por ora. Quem já tem: acompanhar, sem aumentar</div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Preço atual</div><div class="v">R$ 54,43</div><div class="d">30/12/2026</div></div>
+      <div class="stat"><div class="k">Preço-alvo</div><div class="v pos">R$ 79,28</div><div class="d">FCD de papel</div></div>
+      <div class="stat"><div class="k">Margem de segurança</div><div class="v pos">+31,4%</div><div class="d">vs. preço atual</div></div>
+      <div class="stat"><div class="k">DY 12m</div><div class="v">19,85%</div><div class="d">payout 99,6%</div></div>
+      <div class="stat"><div class="k">P/VP</div><div class="v">0,61</div><div class="d">VP/cota R$ 89,18</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="layout">
+
+<!-- ============================ SUMÁRIO (TOC) ============================ -->
+<nav class="toc">
+  <div class="toc-title">Sumário</div>
+  <a href="#s1"><span class="num">01</span>Painel de Risco</a>
+  <a href="#s2"><span class="num">02</span>O Fundo</a>
+  <a href="#s3"><span class="num">03</span>Mapa 12 meses</a>
+  <a href="#s4"><span class="num">04</span>Carteira</a>
+  <a href="#s5"><span class="num">05</span>Vacância / Crédito</a>
+  <a href="#s6"><span class="num">06</span>Alavancagem</a>
+  <a href="#s7"><span class="num">07</span>Parâmetros</a>
+  <a href="#s8"><span class="num">08</span>Checklist</a>
+  <a href="#s9"><span class="num">09</span>Preço-alvo</a>
+  <a href="#s10"><span class="num">10</span>Parecer</a>
+  <a href="#s11"><span class="num">11</span>Disclaimer</a>
+</nav>
+
+<main>
+
+<section class="block" id="s1">
+  <div class="block-head"><span class="block-num">01</span><h2>Painel de Risco</h2></div>
+  <p class="lede">O fundo compra CRIs, que são dívidas do setor imobiliário, e repassa os juros ao cotista. Em dezembro a cota caiu 23% e passou a valer bem menos que o patrimônio por cota. O modelo mostra desconto grande, mas depende de informações que ainda não saíram.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:22%;text-align:left;">Dimensão</th><th style="width:78%;text-align:left;">Situação</th></tr>
+<tr><td style="text-align:left;">Tipo de fundo</td><td style="text-align:left;">Papel (carteira de CRI), gestão ativa</td></tr>
+<tr><td style="text-align:left;">Segmento</td><td style="text-align:left;">Recebíveis: incorporação, loteamento, investimento imobiliário, hotéis e outros</td></tr>
+<tr><td style="text-align:left;">Gestão</td><td style="text-align:left;">Apex (ex-BRL Trust) administra; REC Gestão escolhe o crédito. Taxas de 1,20% ao ano</td></tr>
+<tr><td style="text-align:left;">Prazo</td><td style="text-align:left;">Duration (prazo médio dos recebimentos) de 3,5 anos</td></tr>
+<tr><td style="text-align:left;">Vacância</td><td style="text-align:left;">Único imóvel 100% vago (informe de 30/09/26); estável em 12 meses</td></tr>
+<tr><td style="text-align:left;">Alavancagem</td><td style="text-align:left;">Cerca de 3,1% do patrimônio (estimativa); LTV médio 53%; cronograma não divulgado</td></tr>
+<tr><td style="text-align:left;">Indexação</td><td style="text-align:left;">77% IPCA · 21% CDI · 2% IGP-M</td></tr>
+<tr><td style="text-align:left;">Concentração</td><td style="text-align:left;">Maior grupo: Rosewood, 9,1% do patrimônio ajustado · 99 CRIs, 6 FIIs, 1 imóvel</td></tr>
+<tr><td style="text-align:left;">Renda</td><td style="text-align:left;">DY 12m 19,85% · payout 99,6% · recorrência média-baixa · caixa 2,7%</td></tr>
+<tr><td style="text-align:left;">Liquidez</td><td style="text-align:left;">R$ 3,30 milhões por dia na média de 12 meses</td></tr>
+<tr class="total"><td style="text-align:left;">Score checklist</td><td style="text-align:left;">58,75%: pode ser que valha a pena</td></tr>
+<tr class="total"><td style="text-align:left;">Valuation</td><td style="text-align:left;">P/VP 0,61 · preço-alvo R$ 79,28 · margem de segurança 31,4%</td></tr>
+</table></div>
+  <p class="methodnote">Patrimônio ajustado: o de novembro (R$ 2,36 bilhões) mais os R$ 165,9 milhões da 13ª emissão, ainda não incorporados no balanço.</p>
+  <h3>Principais riscos correntes</h3>
+<div class="tablewrap"><table class="risk-table">
+<tr><th style="width:46%;text-align:left;">Risco</th><th style="width:11%;">Severidade</th><th style="width:43%;text-align:left;">Mitigante e o que monitorar</th></tr>
+<tr><td style="text-align:left;"><b>Cortel: R$ 183,7 mi (7,3% do patrimônio ajustado), quase o dobro de outubro, em renegociação de prazos e garantias.</b></td><td><span class="sev alto">Alto</span></td><td style="text-align:left;">Comprado com desconto sobre a curva, diz o relatório. Cobrar preço pago, novo cronograma e garantias.</td></tr>
+<tr><td style="text-align:left;"><b>Emissão: fundos do Pátria receberam cotas a R$ 89 ao sair do Cortel e já informaram que vão vender. A 14ª emissão foi cancelada em 9 dias.</b></td><td><span class="sev alto">Alto</span></td><td style="text-align:left;">Venda anunciada como gradual. Acompanhar volume diário e posição desses fundos.</td></tr>
+<tr><td style="text-align:left;"><b>Informação incompleta: nenhum CRI com rating; Olimpo (R$ 53,1 mi) em vencimento antecipado, com dação acertada em dez/25 e não concluída.</b></td><td><span class="sev alto">Alto</span></td><td style="text-align:left;">Garantias reais; a gestora diz que a dação supera o saldo. Gatilho: provisão ou perda.</td></tr>
+<tr><td style="text-align:left;"><b>Concentração: Rosewood, Realiza e Ativos Residenciais somam R$ 674,8 mi (26,7% do patrimônio ajustado).</b></td><td><span class="sev medio">Médio</span></td><td style="text-align:left;">Nenhum em atraso no relatório de nov/26. Gatilho: mudança de status ou grupo acima de 10% do ativo.</td></tr>
+<tr><td style="text-align:left;"><b>Renda oscila com o IPCA: a distribuição foi de R$ 0,62 (set/26) a R$ 1,12 (mai/26).</b></td><td><span class="sev medio">Médio</span></td><td style="text-align:left;">Olhar a média de 12 meses, não o mês. 21% da carteira já é CDI.</td></tr>
+<tr><td style="text-align:left;"><b>LTV alto em algumas posições (Grupo Cem 102%, Realiza 2 94%, Viverde 88%); LTV médio subiu de 48% para 53% em 12 meses.</b></td><td><span class="sev medio">Médio</span></td><td style="text-align:left;">LTV médio ainda abaixo de 70%. Gatilho: acima de 60%.</td></tr>
+<tr><td style="text-align:left;"><b>Dívida em compromissadas (cerca de R$ 78 mi, estimativa), sem saldo, custo ou prazo divulgados.</b></td><td><span class="sev medio">Médio</span></td><td style="text-align:left;">Cerca de 3% do patrimônio; custo de R$ 13,3 mi em 12 meses cabe no resultado.</td></tr>
+<tr><td style="text-align:left;"><b>Imóvel Morumbi Plaza (R$ 75,9 mi, 3,0% do patrimônio ajustado) vago e sem venda assinada.</b></td><td><span class="sev baixo">Baixo</span></td><td style="text-align:left;">Peso pequeno; a única proposta conhecida (R$ 60 mi) não virou contrato.</td></tr>
+</table></div>
+  <h3>O que mudou desde o laudo de 31/10/2026</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:24%;text-align:left;">Item</th><th style="width:18%;">31/10/2026</th><th style="width:22%;">Hoje</th><th style="width:36%;text-align:left;">Leitura</th></tr>
+<tr><td style="text-align:left;">Cotação</td><td>R$ 71,03</td><td>R$ 54,43</td><td style="text-align:left;">Queda de 23%</td></tr>
+<tr><td style="text-align:left;">Patrimônio por cota</td><td>R$ 88,94</td><td>R$ 89,18</td><td style="text-align:left;">Estável</td></tr>
+<tr><td style="text-align:left;">P/VP</td><td>0,80</td><td>0,61</td><td style="text-align:left;">Desconto quase dobrou</td></tr>
+<tr><td style="text-align:left;">DY 12m</td><td>15,09%</td><td>19,85%</td><td style="text-align:left;">Sobe pelo preço menor</td></tr>
+<tr><td style="text-align:left;">Última distribuição</td><td>R$ 0,62</td><td>R$ 0,94</td><td style="text-align:left;">Novembro forte</td></tr>
+<tr><td style="text-align:left;">Exposição à Cortel</td><td>R$ 99,1 mi</td><td>R$ 183,7 mi</td><td style="text-align:left;">Quase dobrou</td></tr>
+<tr><td style="text-align:left;">LTV médio</td><td>51%</td><td>53%</td><td style="text-align:left;">Piorou</td></tr>
+<tr><td style="text-align:left;">Parte em CDI</td><td>17%</td><td>21%</td><td style="text-align:left;">Menos inflação</td></tr>
+<tr><td style="text-align:left;">13ª emissão</td><td>Em andamento</td><td>R$ 165,9 mi</td><td style="text-align:left;">Encerrada em 09/11</td></tr>
+<tr><td style="text-align:left;">14ª emissão</td><td>Não existia</td><td>Cancelada</td><td style="text-align:left;">Aprovada em 08/12</td></tr>
+<tr><td style="text-align:left;">Perda assumida</td><td>5%</td><td>8%</td><td style="text-align:left;">Mais conservador</td></tr>
+<tr><td style="text-align:left;">Taxa de desconto</td><td>12,84%</td><td>13,40%</td><td style="text-align:left;">Inflação esperada maior</td></tr>
+<tr><td style="text-align:left;">Preço-alvo</td><td>R$ 82,41</td><td>R$ 79,28</td><td style="text-align:left;">Queda de 4%</td></tr>
+<tr><td style="text-align:left;">Margem de segurança</td><td>13,8%</td><td>31,4%</td><td style="text-align:left;">Maior pelo preço</td></tr>
+<tr><td style="text-align:left;">Parecer</td><td>Com cautela</td><td>Não investir por ora</td><td style="text-align:left;">Piorou</td></tr>
+</table></div>
+  <p><b>Sobre os gatilhos do laudo anterior.</b> O do Olimpo pode ser dado como atingido: voltou de repactuação para vencimento antecipado. Não é calote novo, porque já estava assim até janeiro de 2026.</p>
+  <p>Os demais não dispararam: patrimônio por cota, maior posição, dívida do fundo e distribuição de outubro ficaram dentro dos limites.</p>
+  <div class="pillrow">
+    <span class="pill">Balanço: nov/2026</span>
+    <span class="pill">Preço atual: R$ 54,43 (30/12/2026)</span>
+    <span class="pill">Preço-alvo: R$ 79,28</span>
+    <span class="pill">DY 12m: 19,85%</span>
+  </div>
+</section>
+
+<section class="block" id="s2">
+  <div class="block-head"><span class="block-num">02</span><h2>O Fundo</h2></div>
+  <p class="lede">É um fundo de crédito com quase nove anos de mercado, que voltou a emitir cotas em 2026.</p>
+  <div class="two-col-text"><p>O FII REC Recebíveis Imobiliários começou em outubro de 2017 e negocia na B3 desde dezembro daquele ano. Investe principalmente em CRIs. A meta é render 1% ao ano acima do índice de títulos públicos ligados à inflação (IMA-B).</p><p>A Apex é a administradora e gestora formal. Quem escolhe o crédito é a REC Gestão, autorizada pela CVM desde 2015. Não há taxa de performance.</p></div>
+  <p>A 13ª emissão terminou em 9 de novembro e captou R$ 165,9 milhões, cerca de 40% do ofertado. Ao menos uma parte foi paga com CRIs da Cortel, em vez de dinheiro.</p>
+  <p>A 14ª emissão foi aprovada em 8 de dezembro e cancelada nove dias depois. O fundo citou mudanças relevantes e imprevisíveis no mercado, e nenhuma ordem havia chegado.</p>
+  <div class="grid-3" style="margin-top:12px;">
+    <div class="card"><h4 style="margin-top:0;">Patrimônio</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">R$ 2,36 bi</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">Novembro. Com a 13ª emissão: R$ 2,52 bi e 28,3 milhões de cotas.</p></div>
+    <div class="card"><h4 style="margin-top:0;">Taxas</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">1,20% a.a.</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">0,20% de administração e 1,00% de consultoria.</p></div>
+    <div class="card"><h4 style="margin-top:0;">Gestão</h4><p class="num" style="font-size:22px;font-weight:600;margin-bottom:2px;">Ativa</p><p style="font-size:13px;color:var(--ink-muted);margin-bottom:0;">171 mil cotistas em novembro.</p></div>
+  </div>
+  <p class="src">Fonte: Relatório Gerencial nov/2026; Anúncio de Encerramento de 09/11/2026; Fato Relevante de 08/12/2026 e comunicado de 17/12/2026. CNPJ 28.152.272/0001-26.</p>
+</section>
+
+<section class="block" id="s3">
+  <div class="block-head"><span class="block-num">03</span><h2>Mapa Comparativo — 12 Meses</h2></div>
+  <p class="lede">A renda se recuperou em novembro, mas o crédito ficou mais concentrado e a cota caiu.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th></th><th>Dez/25</th><th>Jan/26</th><th>Fev/26</th><th>Mar/26</th><th>Abr/26</th><th>Mai/26</th><th>Jun/26</th><th>Jul/26</th><th>Ago/26</th><th>Set/26</th><th>Out/26</th><th>Nov/26</th><th>Δ 12m</th></tr>
+<tr class="total"><td colspan="14">Resultado em caixa (R$ mi)</td></tr>
+<tr><td>Receita CRI e FII</td><td>25,4</td><td>23,8</td><td>22,2</td><td>30,2</td><td>31,3</td><td>33,0</td><td>32,4</td><td>33,7</td><td>23,3</td><td>20,1</td><td>24,2</td><td>29,7</td><td class="pos">↑</td></tr>
+<tr><td>Outras receitas</td><td>0,3</td><td>0,5</td><td>0,4</td><td>0,4</td><td>0,3</td><td>0,3</td><td>0,3</td><td>0,4</td><td>0,5</td><td>0,4</td><td>0,3</td><td>0,6</td><td class="pos">↑</td></tr>
+<tr><td>Despesas</td><td>3,5</td><td>3,3</td><td>3,1</td><td>3,7</td><td>3,5</td><td>3,7</td><td>4,3</td><td>4,6</td><td>4,1</td><td>4,1</td><td>4,3</td><td>3,0</td><td class="pos">↓</td></tr>
+<tr><td>Resultado caixa</td><td>22,6</td><td>20,8</td><td>19,2</td><td>27,3</td><td>27,8</td><td>29,6</td><td>28,4</td><td>29,7</td><td>19,5</td><td>16,5</td><td>20,2</td><td>26,8</td><td class="pos">↑</td></tr>
+<tr><td>Ajuste a mercado</td><td>-16</td><td>-5</td><td>19</td><td>-14</td><td>-1</td><td>-13</td><td>-51</td><td>13</td><td>19</td><td>33</td><td>-28</td><td>34</td><td class="">↑</td></tr>
+<tr class="total"><td colspan="14">Por cota (R$)</td></tr>
+<tr><td>Resultado</td><td>0,85</td><td>0,79</td><td>0,73</td><td>1,03</td><td>1,05</td><td>1,12</td><td>1,08</td><td>1,12</td><td>0,74</td><td>0,62</td><td>0,76</td><td>0,96</td><td class="pos">↑</td></tr>
+<tr><td>Distribuição</td><td>0,81</td><td>0,83</td><td>0,73</td><td>1,03</td><td>1,05</td><td>1,12</td><td>1,08</td><td>1,10</td><td>0,74</td><td>0,62</td><td>0,76</td><td>0,94</td><td class="pos">↑</td></tr>
+<tr><td>Payout %</td><td>95</td><td>105</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>98</td><td>100</td><td>99</td><td>100</td><td>99</td><td class="">↑</td></tr>
+<tr class="total"><td colspan="14">Carteira (R$ mi)</td></tr>
+<tr><td>CRI</td><td>2.212</td><td>2.220</td><td>2.229</td><td>2.213</td><td>2.275</td><td>2.267</td><td>2.242</td><td>2.223</td><td>2.243</td><td>2.304</td><td>2.270</td><td>2.411</td><td class="">↑</td></tr>
+<tr><td>Cotas de FII</td><td>94</td><td>90</td><td>92</td><td>103</td><td>89</td><td>82</td><td>80</td><td>80</td><td>78</td><td>79</td><td>76</td><td>72</td><td class="">↓</td></tr>
+<tr><td>Imóvel</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td>76</td><td class="">→</td></tr>
+<tr><td>Caixa</td><td>62</td><td>53</td><td>60</td><td>60</td><td>40</td><td>49</td><td>33</td><td>67</td><td>60</td><td>29</td><td>34</td><td>67</td><td class="">↑</td></tr>
+<tr><td>Nº de CRIs</td><td>99</td><td>99</td><td>99</td><td>98</td><td>100</td><td>100</td><td>100</td><td>93</td><td>99</td><td>99</td><td>99</td><td>99</td><td class="">→</td></tr>
+<tr class="total"><td colspan="14">Crédito e indexadores</td></tr>
+<tr><td>LTV %</td><td>48</td><td>48</td><td>48</td><td>48</td><td>48</td><td>48</td><td>52</td><td>50</td><td>50</td><td>51</td><td>52</td><td>53</td><td class="neg">↑</td></tr>
+<tr><td>Duration (anos)</td><td>3,8</td><td>3,8</td><td>3,8</td><td>3,8</td><td>3,9</td><td>3,9</td><td>3,7</td><td>3,6</td><td>3,6</td><td>3,6</td><td>3,6</td><td>3,5</td><td class="">↓</td></tr>
+<tr><td>% IPCA</td><td>84</td><td>84</td><td>84</td><td>83</td><td>83</td><td>83</td><td>81</td><td>82</td><td>81</td><td>80</td><td>79</td><td>77</td><td class="">↓</td></tr>
+<tr><td>% CDI</td><td>12</td><td>13</td><td>13</td><td>14</td><td>15</td><td>15</td><td>16</td><td>16</td><td>17</td><td>17</td><td>18</td><td>21</td><td class="">↑</td></tr>
+<tr><td>% IGP-M</td><td>3</td><td>3</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td class="">↓</td></tr>
+<tr><td>% corporativo</td><td>70</td><td>71</td><td>71</td><td>71</td><td>73</td><td>73</td><td>73</td><td>73</td><td>73</td><td>74</td><td>74</td><td>75</td><td class="">↑</td></tr>
+<tr class="total"><td colspan="14">Imóvel, dívida e mercado</td></tr>
+<tr><td>Vacância %</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>n.d.</td><td>n.d.</td><td>—</td></tr>
+<tr><td>A pagar (R$ mi)</td><td>73</td><td>74</td><td>75</td><td>76</td><td>107</td><td>108</td><td>117</td><td>119</td><td>120</td><td>121</td><td>112</td><td>243</td><td class="">↑</td></tr>
+<tr><td>Valor patrim./cota</td><td>89,0</td><td>88,7</td><td>89,5</td><td>88,9</td><td>88,9</td><td>88,4</td><td>86,5</td><td>87,0</td><td>87,7</td><td>88,9</td><td>87,9</td><td>89,2</td><td class="pos">↑</td></tr>
+<tr><td>Cotação</td><td>82,0</td><td>83,0</td><td>82,4</td><td>80,8</td><td>83,4</td><td>82,5</td><td>81,7</td><td>80,0</td><td>78,7</td><td>74,3</td><td>71,0</td><td>70,5</td><td class="neg">↓</td></tr>
+<tr><td>Volume/dia (R$ mi)</td><td>3,0</td><td>2,9</td><td>3,8</td><td>3,2</td><td>2,9</td><td>3,6</td><td>3,8</td><td>2,5</td><td>2,9</td><td>3,2</td><td>4,6</td><td>3,3</td><td class="pos">↑</td></tr>
+</table></div>
+  <p class="methodnote">Janela de dezembro de 2025 a novembro de 2026; setembro a novembro de 2025 estão na aba Histórico. Verde é melhora e vermelho é piora para o cotista. "A pagar" de novembro inclui o dinheiro da 13ª emissão. Vacância só sai nos informes trimestrais.</p>
+  <h3>Distribuição por cota (R$)</h3>
+  <div class="bars">
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:62%;"></div></div><div class="val">0,81</div><div class="lbl">dez</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:63%;"></div></div><div class="val">0,83</div><div class="lbl">jan</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:55%;"></div></div><div class="val">0,73</div><div class="lbl">fev</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:79%;"></div></div><div class="val">1,03</div><div class="lbl">mar</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:80%;"></div></div><div class="val">1,05</div><div class="lbl">abr</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:85%;"></div></div><div class="val">1,12</div><div class="lbl">mai</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:82%;"></div></div><div class="val">1,08</div><div class="lbl">jun</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:84%;"></div></div><div class="val">1,10</div><div class="lbl">jul</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:56%;"></div></div><div class="val">0,74</div><div class="lbl">ago</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:47%;"></div></div><div class="val">0,62</div><div class="lbl">set</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:58%;"></div></div><div class="val">0,76</div><div class="lbl">out</div></div>
+<div class="bar-col"><div class="bar" style="height:100%;"><div class="fill" style="height:72%;"></div></div><div class="val">0,94</div><div class="lbl">nov</div></div>
+  </div>
+  <div class="callout warn"><div class="lbl">Recorrente e não recorrente</div>
+  <p><b>A renda veio dos juros, não de ganhos pontuais.</b> Em 12 meses o fundo gerou R$ 288,4 milhões em caixa e distribuiu R$ 287,2 milhões.</p>
+  <p>O ajuste a preço de mercado não mexe no caixa. Ele oscilou muito de um mês a outro e somou R$ 10,5 milhões negativos no período.</p>
+  <p>O resultado de agosto e setembro caiu porque a inflação baixa demora a aparecer. Novembro teve o maior resultado desde julho.</p></div>
+</section>
+
+<section class="block" id="s4">
+  <div class="block-head"><span class="block-num">04</span><h2>Carteira de Recebíveis</h2></div>
+  <p class="lede">Quase todo o dinheiro está em CRIs, e três grupos devedores somam mais de um quarto do patrimônio.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Composição em nov/26</th><th>R$ mi</th><th>% do ativo</th></tr>
+<tr><td style="text-align:left;">CRIs (99 operações)</td><td>2.410,6</td><td>91,7%</td></tr>
+<tr><td style="text-align:left;">Imóvel Morumbi Plaza</td><td>75,9</td><td>2,9%</td></tr>
+<tr><td style="text-align:left;">Cotas de 6 FIIs</td><td>72,5</td><td>2,8%</td></tr>
+<tr><td style="text-align:left;">Caixa aplicado</td><td>67,4</td><td>2,6%</td></tr>
+<tr><td style="text-align:left;">Outros</td><td>1,9</td><td>0,1%</td></tr>
+<tr class="total"><td style="text-align:left;">Ativo total</td><td>2.628,3</td><td>100%</td></tr>
+</table></div>
+  <h3>Maiores grupos devedores</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:38%;text-align:left;">Grupo</th><th style="width:12%;">R$ mi</th><th style="width:18%;">% do patrimônio ajustado</th><th style="width:32%;text-align:left;">Situação</th></tr>
+<tr><td style="text-align:left;">Hotel Rosewood 1 e 2</td><td>230,5</td><td>9,1%</td><td style="text-align:left;">Em dia; LTV 38%</td></tr>
+<tr><td style="text-align:left;">Realiza</td><td>224,9</td><td>8,9%</td><td style="text-align:left;">Em dia; uma operação com LTV 94%</td></tr>
+<tr><td style="text-align:left;">Ativos Residenciais Diversificados</td><td>219,4</td><td>8,7%</td><td style="text-align:left;">Em dia; vence parte em 2027</td></tr>
+<tr><td style="text-align:left;">Cortel 1, 2 e 3</td><td>183,7</td><td>7,3%</td><td style="text-align:left;">Em renegociação</td></tr>
+<tr><td style="text-align:left;">H2 Energy 1 e 2</td><td>116,9</td><td>4,6%</td><td style="text-align:left;">Em dia; sem LTV</td></tr>
+<tr><td style="text-align:left;">Cipasa</td><td>94,8</td><td>3,8%</td><td style="text-align:left;">Em dia</td></tr>
+<tr><td style="text-align:left;">VIC</td><td>84,6</td><td>3,4%</td><td style="text-align:left;">Em dia</td></tr>
+<tr><td style="text-align:left;">VCA</td><td>74,9</td><td>3,0%</td><td style="text-align:left;">Em dia</td></tr>
+</table></div>
+  <h3>Maiores posições individuais</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Devedor</th><th>Índice e taxa</th><th>Vence</th><th>LTV</th><th>Prazo (anos)</th><th>R$ mi</th></tr>
+<tr><td style="text-align:left;">Hotel Rosewood</td><td>IPCA + 7,49%</td><td>nov/33</td><td>38%</td><td>3,3</td><td>163,8</td></tr>
+<tr><td style="text-align:left;">Realiza 80</td><td>IPCA + 10,50%</td><td>mar/37</td><td>43%</td><td>4,4</td><td>128,9</td></tr>
+<tr><td style="text-align:left;">Cipasa</td><td>IPCA + 8,00%</td><td>mar/33</td><td>35%</td><td>2,8</td><td>94,8</td></tr>
+<tr><td style="text-align:left;">H2 Energy</td><td>IPCA + 10,50%</td><td>dez/45</td><td>n.d.</td><td>8,0</td><td>89,2</td></tr>
+<tr><td style="text-align:left;">Ativos Resid. Diversificados</td><td>CDI + 3,00%</td><td>out/27</td><td>73%</td><td>2,4</td><td>86,4</td></tr>
+<tr><td style="text-align:left;">Ativos Resid. Diversificados</td><td>CDI + 8,00%</td><td>out/27</td><td>73%</td><td>1,0</td><td>85,6</td></tr>
+<tr><td style="text-align:left;">Cortel</td><td>IPCA + 7,00%</td><td>dez/31</td><td>66%</td><td>2,8</td><td>83,5</td></tr>
+<tr><td style="text-align:left;">Hotel Rosewood 2</td><td>IPCA + 7,50%</td><td>nov/33</td><td>38%</td><td>3,3</td><td>66,6</td></tr>
+</table></div>
+  <h3>Perfil da carteira de CRI</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Por devedor</th><th>%</th><th style="text-align:left;">Por índice</th><th>%</th><th>Taxa média</th></tr>
+<tr><td style="text-align:left;">Incorporação</td><td>33,7%</td><td style="text-align:left;">IPCA</td><td>77%</td><td>IPCA + 8,72%</td></tr>
+<tr><td style="text-align:left;">Loteamento</td><td>15,9%</td><td style="text-align:left;">CDI</td><td>21%</td><td>CDI + 4,40%</td></tr>
+<tr><td style="text-align:left;">Invest. imobiliário</td><td>15,3%</td><td style="text-align:left;">IGP-M</td><td>2%</td><td>IGP-M + 9,45%</td></tr>
+<tr><td style="text-align:left;">Hotel</td><td>12,8%</td><td style="text-align:left;">TR e prefixado</td><td>0,1%</td><td>TR + 11,57%; 12,50%</td></tr>
+<tr><td style="text-align:left;">Pessoa física</td><td>9,0%</td><td style="text-align:left;"><b>Por risco</b></td><td></td><td></td></tr>
+<tr><td style="text-align:left;">Varejo, utilities, logística</td><td>13,2%</td><td style="text-align:left;">Corporativo</td><td>75%</td><td>Pulverizado: 25%</td></tr>
+</table></div>
+  <p>Por prioridade de pagamento, 84,0% são séries únicas, 13,3% sêniores, 1,9% mezanino e 0,8% subordinadas.</p>
+  <p class="src">Fonte: Relatório Gerencial nov/2026 (carteira CRI a CRI; a soma confere com o Informe Mensal) e RECR11_Analise.xlsx, aba Portfólio.</p>
+</section>
+
+<section class="block" id="s5">
+  <div class="block-head"><span class="block-num">05</span><h2>Qualidade de Crédito e Vacância</h2></div>
+  <p class="lede">O ponto que decide o parecer é a Cortel, empresa de cemitérios e serviços funerários.</p>
+  <h3>Cortel</h3>
+  <p>Em novembro o fundo comprou R$ 82,6 milhões em CRIs da Cortel, com desconto sobre o valor de curva (o saldo devedor atualizado). A posição total foi a R$ 183,7 milhões.</p>
+  <p>O relatório diz que o crédito está em reperfilamento, ou seja, com prazos sendo refeitos, e recebendo novas garantias. Os novos termos não foram divulgados.</p>
+  <p>Do outro lado, dois fundos do Pátria (PCIP11 e PSEC11) saíram da Cortel e receberam cotas do RECR11. Os dois tratam o crédito como estressado, e o PCIP11 o acompanhava desde dezembro de 2024.</p>
+  <p>Os dois avisaram que vão vender as cotas aos poucos. Pelos valores que informam, são mais de 1 milhão de cotas, contra cerca de 40 mil negociadas num dia comum.</p>
+  <div class="callout"><div class="lbl">A versão da gestora</div><p>Segundo o Seu Dinheiro (18/12/2026), a gestora defende que comprou os CRIs em boas condições, para recuperar o crédito. Ela considera a Cortel economicamente viável e aposta na renegociação. A reportagem fala em dificuldade temporária de caixa na empresa.</p></div>
+  <h3>Olimpo</h3>
+  <p>Os dois CRIs Olimpo somam R$ 53,1 milhões e aparecem como vencidos antecipadamente. Em dezembro de 2025 o fundo acertou receber imóveis e créditos como pagamento (dação).</p>
+  <p>A gestora informou que o valor a receber supera o saldo. Um ano depois, a troca ainda não aparece como concluída.</p>
+  <h3>Garantias e notas de risco</h3>
+  <p>A dívida em relação à garantia (LTV) média subiu de 48% para 53% em um ano. Nenhum CRI informa rating, a nota dada por agência de risco.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Posições com LTV de 80% ou mais</th><th>LTV</th></tr>
+<tr><td style="text-align:left;">Grupo Cem</td><td>102%</td></tr>
+<tr><td style="text-align:left;">Realiza 2</td><td>94%</td></tr>
+<tr><td style="text-align:left;">Viverde</td><td>88%</td></tr>
+<tr><td style="text-align:left;">Catuaí Shopping 1 e 2</td><td>86%</td></tr>
+<tr><td style="text-align:left;">Fasano Salvador</td><td>85%</td></tr>
+<tr><td style="text-align:left;">Ativos Residenciais Diversificados 2</td><td>84%</td></tr>
+<tr><td style="text-align:left;">Pulverizado Projetos Residenciais</td><td>80%</td></tr>
+</table></div>
+  <h3>Imóvel</h3>
+  <p>O Morumbi Plaza segue 100% vago no último informe trimestral. A proposta de compra por R$ 60 milhões perdeu a exclusividade em maio sem virar contrato; o fundo o registra por R$ 75,9 milhões.</p>
+  <div class="callout warn"><div class="lbl">Leitura</div><p>Não há atraso novo em novembro. O que piorou foi a aposta maior em um devedor em renegociação, sem os dados para medir a perda possível.</p></div>
+  <p class="src">Fonte: Relatórios Gerenciais do RECR11 (set/2025 a nov/2026), PCIP11 e PSEC11 (out e nov/2026); Informe Trimestral de 30/09/2026.</p>
+</section>
+
+<section class="block" id="s6">
+  <div class="block-head"><span class="block-num">06</span><h2>Alavancagem e Obrigações</h2></div>
+  <p class="lede">A dívida do fundo é pequena, mas mal detalhada.</p>
+  <p>Ela vem de compromissadas: o fundo vende um CRI com promessa de recomprar e paga juros por isso. O saldo de novembro não é divulgado à parte.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:60%;text-align:left;">Valores a pagar no balanço</th><th style="width:18%;">R$ mi</th><th style="width:22%;">% do patrimônio</th></tr>
+<tr><td style="text-align:left;">Setembro/26</td><td>121,1</td><td>5,2%</td></tr>
+<tr><td style="text-align:left;">Outubro/26</td><td>112,3</td><td>4,8%</td></tr>
+<tr><td style="text-align:left;">Novembro/26, como publicado (inclui a 13ª emissão)</td><td>243,2</td><td>10,3%</td></tr>
+<tr class="total"><td style="text-align:left;">Novembro/26, compromissadas estimadas</td><td>78,1</td><td>3,1% do ajustado</td></tr>
+</table></div>
+  <p class="methodnote">Estimativa: saldo de outubro menos R$ 34,2 milhões amortizados em novembro. Somada à 13ª emissão, bate com o balanço com diferença de menos de R$ 1 milhão.</p>
+  <p>Em outubro o fundo fez R$ 43,5 milhões em operações que vencem em janeiro de 2027. Elas serão pagas com o retorno dos próprios ativos, segundo o relatório.</p>
+  <p>O custo foi de R$ 13,3 milhões em 12 meses. Não há dívida por compra de imóveis.</p>
+  <p>Com LTV médio de 53%, as garantias poderiam perder pouco menos da metade do valor antes de ficarem menores que a dívida. A média não cobre os CRIs sem imóvel em garantia.</p>
+</section>
+
+<section class="block" id="s7">
+  <div class="block-head"><span class="block-num">07</span><h2>Parâmetros Quantitativos</h2></div>
+  <p class="lede">A renda sobre o preço é muito alta porque o preço caiu, e ela tende a diminuir com juros e inflação menores.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:28%;text-align:left;">Métrica</th><th style="width:18%;">RECR11</th><th style="width:22%;">Referência</th><th style="width:32%;text-align:left;">Leitura</th></tr>
+<tr><td style="text-align:left;">DY de novembro sobre a cotação</td><td>1,73% ao mês</td><td>CDI: 0,97%</td><td style="text-align:left;">Mês forte; não anualizar</td></tr>
+<tr><td style="text-align:left;">DY 12m</td><td>19,85%</td><td>CDI 12m: 14,14%</td><td style="text-align:left;">Isento de IR para pessoa física</td></tr>
+<tr><td style="text-align:left;">DY projetado, ano 1</td><td>18,05%</td><td>R$ 9,82 por cota</td><td style="text-align:left;">Cenário base</td></tr>
+<tr><td style="text-align:left;">DY projetado, ano 2</td><td>16,33%</td><td>R$ 8,89 por cota</td><td style="text-align:left;">Juros e inflação caindo</td></tr>
+<tr><td style="text-align:left;">P/VP</td><td>0,61</td><td>1,00</td><td style="text-align:left;">Desconto de 39%</td></tr>
+<tr><td style="text-align:left;">Patrimônio por cota</td><td>R$ 89,18</td><td>R$ 89,19 no balanço</td><td style="text-align:left;">Ajustado pela 13ª emissão</td></tr>
+<tr><td style="text-align:left;">Payout</td><td>99,6%</td><td>mínimo legal: 95%</td><td style="text-align:left;">Distribui quase tudo</td></tr>
+<tr><td style="text-align:left;">Perda embutida no preço</td><td>36,8%</td><td>base: 8%</td><td style="text-align:left;">Mercado vê muito mais risco</td></tr>
+<tr><td style="text-align:left;">Retorno embutido no preço</td><td>IPCA + 23,1%</td><td>base: IPCA + 8,61%</td><td style="text-align:left;">Já com 8% de perda</td></tr>
+<tr><td style="text-align:left;">Liquidez diária</td><td>R$ 3,30 mi</td><td>R$ 1 mi</td><td style="text-align:left;">Suficiente para pessoa física</td></tr>
+</table></div>
+  <p class="methodnote">Preço do m², aluguel por m² e tempo de consumo de caixa não se aplicam a um fundo de CRI. Não há média de pares nesta análise.</p>
+  <h3>A queda de dezembro</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:12%;text-align:left;">Data</th><th style="width:18%;">Cotação</th><th style="width:70%;text-align:left;">O que aconteceu</th></tr>
+<tr><td style="text-align:left;">30/11</td><td>R$ 70,50</td><td style="text-align:left;">Antes dos eventos</td></tr>
+<tr><td style="text-align:left;">10/12</td><td>R$ 64,34</td><td style="text-align:left;">Cotas da 13ª emissão liberadas para venda</td></tr>
+<tr><td style="text-align:left;">15/12</td><td>R$ 62,61</td><td style="text-align:left;">Volume ainda normal</td></tr>
+<tr><td style="text-align:left;">16/12</td><td>R$ 51,71</td><td style="text-align:left;">449 mil cotas negociadas</td></tr>
+<tr><td style="text-align:left;">17/12</td><td>R$ 45,05</td><td style="text-align:left;">562 mil cotas; 14ª emissão cancelada</td></tr>
+<tr><td style="text-align:left;">18/12</td><td>R$ 50,42</td><td style="text-align:left;">Administrador diz desconhecer motivo</td></tr>
+<tr><td style="text-align:left;">30/12</td><td>R$ 54,43</td><td style="text-align:left;">Cotação usada neste laudo</td></tr>
+</table></div>
+  <p>O volume disparou dias depois de as cotas novas poderem ser vendidas. Ligar a queda a essas vendas é uma hipótese nossa, não um fato confirmado.</p>
+  <p class="src">Fonte: RECR11_Analise.xlsx; Alpha Vantage e Fundamentus (30/12/2026); Banco Central.</p>
+</section>
+
+<section class="block" id="s8">
+  <div class="block-head"><span class="block-num">08</span><h2>Checklist de Qualidade</h2></div>
+  <p class="lede">A qualidade é mediana, com o mesmo score do laudo anterior.</p>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:24%;text-align:left;">Critério</th><th style="width:8%;">Nota</th><th style="width:8%;">Peso</th><th style="width:60%;text-align:left;">Comentário</th></tr>
+<tr><td style="text-align:left;">Tipo de crédito</td><td>2</td><td>20%</td><td style="text-align:left;">Incorporação 34%, loteamento 16% e pessoa física 9%: a maior parte é crédito residencial, de obra e venda.</td></tr>
+<tr><td style="text-align:left;">Duration (prazo médio)</td><td>3</td><td>15%</td><td style="text-align:left;">Prazo médio de 3,5 anos (era 3,8 em dez/25).</td></tr>
+<tr><td style="text-align:left;">Rating</td><td>1</td><td>15%</td><td style="text-align:left;">Nenhum CRI da carteira informa rating.</td></tr>
+<tr><td style="text-align:left;">Indexadores</td><td>2</td><td>15%</td><td style="text-align:left;">IPCA 77%, CDI 21%, IGP-M 2%: predomina o IPCA, abaixo do corte de 90%.</td></tr>
+<tr><td style="text-align:left;">Gestão</td><td>3</td><td>20%</td><td style="text-align:left;">Fundo desde 2017, consultora na CVM desde 2015. Nota mantida pela régua, com ressalva: 13ª emissão captou 40% da oferta e a 14ª foi cancelada.</td></tr>
+<tr><td style="text-align:left;">LTV (dívida e garantia)</td><td>3</td><td>15%</td><td style="text-align:left;">LTV consolidado de 53% (48% em dez/25); faixa de 50% a 70%.</td></tr>
+<tr class="total"><td style="text-align:left;">Score final</td><td>58,75%</td><td></td><td style="text-align:left;">Pode ser que valha a pena (entre 50% e 75%)</td></tr>
+</table></div>
+  <p>O score mede a qualidade da carteira e da gestão, não o momento. Os fatos de dezembro entram nos riscos e no parecer.</p>
+  <p class="src">Fonte: RECR11_Analise.xlsx, aba Checklist.</p>
+</section>
+
+<section class="block" id="s9">
+  <div class="block-head"><span class="block-num">09</span><h2>Preço-alvo e Margem de Segurança</h2></div>
+  <p class="lede">No cenário base o preço-alvo é R$ 79,28, com margem de segurança de 31,4%. Ele supõe perda de 8% da carteira, e o preço de tela supõe quase 37%.</p>
+  <h3>Modelo e premissas</h3>
+  <ul class="clean"><li><b>Modelo</b>: fluxo de caixa descontado para fundo de papel. Soma a renda líquida do prazo médio e o patrimônio devolvido no fim, a valor de hoje.</li><li><b>Renda líquida</b>: R$ 10,82 por cota ao ano, calculada sobre a carteira de novembro.</li><li><b>Taxa de desconto</b>: 13,40% ao ano, que é a inflação esperada de 4,41% somada a 8,61% de retorno real.</li><li><b>Perda esperada</b>: 8%. Metade de Cortel e Olimpo, mais 3% para o restante da carteira.</li><li><b>Prazo e valor final</b>: 3,5 anos e patrimônio de R$ 89,18 por cota.</li></ul>
+  <h3>Do fluxo ao preço-alvo</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="width:72%;text-align:left;">Passo (por cota)</th><th style="width:28%;">Valor</th></tr>
+<tr><td style="text-align:left;">Renda líquida recorrente ao ano, antes da perda</td><td>R$ 10,82</td></tr>
+<tr><td style="text-align:left;">Renda líquida ao ano, já descontada a perda de 8%</td><td>R$ 9,95</td></tr>
+<tr><td style="text-align:left;">Valor de hoje dessa renda por 3,5 anos</td><td>R$ 26,45</td></tr>
+<tr><td style="text-align:left;">(+) Patrimônio devolvido no fim, com a perda, a valor de hoje</td><td>R$ 52,83</td></tr>
+<tr class="total"><td style="text-align:left;">Preço-alvo</td><td>R$ 79,28</td></tr>
+<tr><td style="text-align:left;">(−) Preço atual</td><td>R$ 54,43</td></tr>
+<tr class="total"><td style="text-align:left;">Margem de segurança</td><td>31,4%</td></tr>
+</table></div>
+  <h3>E se a renda for a já realizada?</h3>
+<div class="tablewrap"><table class="fin">
+<tr><th style="text-align:left;">Renda usada</th><th>Por cota ao ano</th><th>Preço-alvo</th></tr>
+<tr><td style="text-align:left;">Teórica da carteira (base)</td><td>R$ 10,82</td><td>R$ 79,28</td></tr>
+<tr><td style="text-align:left;">Realizada em 12 meses</td><td>R$ 10,85</td><td>R$ 79,36</td></tr>
+<tr><td style="text-align:left;">Realizada em 6 meses, anualizada</td><td>R$ 10,56</td><td>R$ 78,65</td></tr>
+<tr><td style="text-align:left;">Realizada de set a nov, anualizada</td><td>R$ 9,37</td><td>R$ 75,74</td></tr>
+</table></div>
+  <p>A renda realizada muda pouco o resultado, porque a maior parte do valor vem do patrimônio devolvido no fim.</p>
+  <h3>Cenários</h3>
+  <div class="scenario-cards">
+    <div class="scenario"><div class="tt">Conservador</div><div class="px">R$ 65,43</div><div class="up pos">16,8% margem</div><div class="assump">taxa <b>15,90%</b> · perda <b>15%</b><br>Cortel e Olimpo perdidos; renda de set a nov</div></div>
+    <div class="scenario base"><div class="tt">Base</div><div class="px">R$ 79,28</div><div class="up pos">31,4% margem</div><div class="assump">taxa <b>13,40%</b> · perda <b>8%</b><br>Metade de Cortel e Olimpo perdida</div></div>
+    <div class="scenario"><div class="tt">Otimista</div><div class="px">R$ 84,30</div><div class="up pos">35,4% margem</div><div class="assump">taxa <b>12,35%</b> · perda <b>5%</b><br>Cortel se recupera; renda de 12 meses</div></div>
+  </div>
+  <h3>Sensibilidade: perda da carteira e taxa de desconto (R$ por cota)</h3>
+<div class="tablewrap"><table class="sensitivity">
+<tr><th>perda \ taxa</th><th>11,4%</th><th>12,4%</th><th>13,4%</th><th>14,4%</th><th>15,4%</th><th>17,4%</th></tr>
+<tr><th>0%</th><td>90,98</td><td>88,53</td><td>86,18</td><td>83,91</td><td>81,72</td><td>77,58</td></tr>
+<tr><th>3%</th><td>88,25</td><td>85,88</td><td>83,59</td><td>81,39</td><td>79,27</td><td>75,25</td></tr>
+<tr><th>5%</th><td>86,43</td><td>84,11</td><td>81,87</td><td>79,71</td><td>77,63</td><td>73,70</td></tr>
+<tr><th>8%</th><td>83,71</td><td>81,45</td><td class="hl">79,28</td><td>77,19</td><td>75,18</td><td>71,38</td></tr>
+<tr><th>12%</th><td>80,07</td><td>77,91</td><td>75,84</td><td>73,84</td><td>71,91</td><td>68,27</td></tr>
+<tr><th>15%</th><td>77,34</td><td>75,25</td><td>73,25</td><td>71,32</td><td>69,46</td><td>65,94</td></tr>
+<tr><th>20%</th><td>72,79</td><td>70,83</td><td>68,94</td><td>67,13</td><td>65,38</td><td>62,07</td></tr>
+</table></div>
+  <p class="methodnote">Célula destacada: cenário base. A conta é a mesma da aba Preço Justo, mudando as células amarelas. Nenhuma célula fica abaixo da cotação: para chegar a ela, a perda teria de ser perto de 37%.</p>
+  <div class="callout warn"><div class="lbl">Margem alta não basta</div><p>Se o mercado estiver certo sobre perdas que ainda não aparecem nos relatórios, o desconto é justificado.</p></div>
+</section>
+
+<section class="block" id="s10">
+  <div class="block-head"><span class="block-num">10</span><h2>Parecer de Viabilidade</h2></div>
+  <p><b>Parecer: não investir por ora.</b> A queda parece maior do que os problemas conhecidos explicam. Mas a peça principal, a Cortel, não pode ser avaliada com o que foi divulgado.</p>
+  <p>Quem já tem a cota pode acompanhar, sem aumentar. Três fatos novos pedem espera: a troca de créditos, o cancelamento da 14ª emissão e a venda anunciada por quem recebeu cotas.</p>
+  <ul class="clean"><li><b>Passa a ser investir com cautela</b> se os termos da Cortel saírem e a perda couber nos 8% assumidos.</li><li><b>Passa a ser vender</b> se houver perda grande registrada na Cortel ou atraso em um dos três maiores grupos.</li></ul>
+  <div class="grid-2" style="margin-top:14px;">
+    <div class="card"><h4 style="margin-top:0;">Pontos fortes</h4><ul class="clean"><li>Renda de R$ 10,80 por cota em 12 meses, praticamente toda de resultado em caixa.</li><li>Preço 39% abaixo do patrimônio; o cenário conservador ainda fica acima da cotação.</li><li>Prazo médio curto, de 3,5 anos, e boa liquidez.</li><li>Entre os CRIs, só os dois do Olimpo aparecem como vencidos.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;">O que monitorar no próximo ciclo</h4><ul class="clean"><li>Relatório de dezembro, no começo de janeiro: distribuição e notícias da Cortel.</li><li>Termos da Cortel: preço pago, novo cronograma e garantias.</li><li>Distribuição média abaixo de R$ 0,80 por seis meses enfraquece o modelo.</li><li>Olimpo: conclusão da dação ou registro de perda.</li><li>Volume negociado e posição dos fundos do Pátria.</li><li>Compromissadas acima de R$ 150 milhões ou patrimônio por cota abaixo de R$ 85.</li></ul></div>
+  </div>
+  <h3>Lacunas de dados</h3>
+<div class="tablewrap"><table class="risk-table">
+<tr><th style="width:50%;text-align:left;">O que não foi possível obter</th><th style="width:50%;text-align:left;">Como foi tratado</th></tr>
+<tr><td style="text-align:left;">Relatório e distribuição de dezembro/26 ainda não publicados.</td><td style="text-align:left;">Série vai até nov/26; cotação é de 30/12/26.</td></tr>
+<tr><td style="text-align:left;">Rating dos CRIs não divulgado.</td><td style="text-align:left;">n.d.; nota 1 no checklist.</td></tr>
+<tr><td style="text-align:left;">Preço pago, desconto e novos termos dos CRIs Cortel não divulgados.</td><td style="text-align:left;">Perda assumida nos cenários de 8% e 15% da carteira.</td></tr>
+<tr><td style="text-align:left;">Saldo, custo e prazo das compromissadas de nov/26 não divulgados à parte.</td><td style="text-align:left;">Estimativa de R$ 78,1 mi (saldo a pagar de out/26 menos R$ 34,2 mi amortizados; bate com o balanço somando a 13ª emissão).</td></tr>
+<tr><td style="text-align:left;">Vacância do imóvel em out e nov/26 (só sai no informe trimestral).</td><td style="text-align:left;">n.d. na série; último dado (30/09/26) era 100%.</td></tr>
+<tr><td style="text-align:left;">LTV de H2 Energy e consolidação por sênior/subordinada não informados.</td><td style="text-align:left;">n.d.; série de cada CRI está no nome.</td></tr>
+<tr><td style="text-align:left;">Quem são os demais fundos que subscreveram a 13ª emissão e quanto já venderam.</td><td style="text-align:left;">Só PCIP11 e PSEC11 foram identificados; o vínculo com a queda é hipótese.</td></tr>
+<tr><td style="text-align:left;">Causa oficial da queda de dezembro.</td><td style="text-align:left;">O administrador respondeu à B3 que desconhece fato que a justifique.</td></tr>
+<tr><td style="text-align:left;">Informe da CVM marca os CRIs Olimpo como adimplentes; o relatório do fundo, como vencidos.</td><td style="text-align:left;">Vale o relatório do fundo.</td></tr>
+<tr><td style="text-align:left;">Venda do imóvel: sem novidade desde 14/05/26.</td><td style="text-align:left;">Mantido ao valor contábil; risco baixo.</td></tr>
+</table></div>
+</section>
+
+<section class="block" id="s11">
+  <div class="block-head"><span class="block-num">11</span><h2>Disclaimer</h2></div>
+  <div class="disclaimer">Esta análise não constitui recomendação de investimento. É material de estudo/apoio à decisão, com premissas e fontes declaradas ao longo do documento e nos arquivos Excel do estudo (RECR11_Analise.xlsx). As simulações de preço justo dependem de premissas que podem estar erradas. Antes de investir, consulte um profissional habilitado.</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div class="wrap"><div class="foot">Fontes: relatórios e informes no Fundos.net/B3, Fundamentus, Alpha Vantage e Banco Central. Detalhes em RECR11_Analise.xlsx.</div></div>
+
+</body></html>
